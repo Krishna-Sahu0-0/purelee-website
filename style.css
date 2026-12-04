@@ -25,40 +25,6 @@ body {
 a { text-decoration: none; color: inherit; }
 img { max-width: 100%; }
 
-/* ── NAVBAR ── */
-nav {
-  background: var(--navy);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 40px;
-  height: 56px;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-}
-.nav-logo {
-  font-family: 'Montserrat', sans-serif;
-  font-size: 22px;
-  font-weight: 800;
-  color: var(--white);
-  letter-spacing: 1px;
-}
-.nav-links {
-  display: flex;
-  gap: 32px;
-  list-style: none;
-}
-.nav-links a {
-  color: rgba(255,255,255,0.88);
-  font-size: 14px;
-  font-weight: 500;
-  font-family: 'Montserrat', sans-serif;
-  letter-spacing: 0.3px;
-  transition: color 0.2s;
-}
-.nav-links a:hover { color: var(--white); }
-
 /* ── HERO / BANNER ── */
 .hero {
   background: linear-gradient(135deg, #e8f0fe 0%, #bbdefb 100%);
@@ -499,8 +465,6 @@ footer {
 
 /* ── RESPONSIVE ── */
 @media (max-width: 768px) {
-  nav { padding: 0 20px; }
-  .nav-links { gap: 16px; }
   .hero { flex-direction: column; padding: 24px 20px; text-align: center; }
   .hero-left { justify-content: center; }
   .hero-right { align-items: center; }

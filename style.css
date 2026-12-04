@@ -25,112 +25,6 @@ body {
 a { text-decoration: none; color: inherit; }
 img { max-width: 100%; }
 
-/* ── HERO / BANNER ── */
-.hero {
-  background: linear-gradient(135deg, #e8f0fe 0%, #bbdefb 100%);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 30px 60px;
-  min-height: 180px;
-  overflow: hidden;
-}
-.hero-left {
-  display: flex;
-  gap: 20px;
-  align-items: center;
-}
-.purifier-img-placeholder {
-  width: 90px;
-  height: 130px;
-  background: linear-gradient(180deg, #455a64 0%, #263238 100%);
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #90a4ae;
-  font-size: 11px;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.18);
-}
-.purifier-img-placeholder.tall {
-  height: 150px;
-  background: linear-gradient(180deg, #bf360c 0%, #7f0000 100%);
-  color: #ef9a9a;
-}
-.hero-badge {
-  width: 60px;
-  height: 60px;
-  background: var(--orange);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  font-size: 10px;
-  font-weight: 700;
-  text-align: center;
-  line-height: 1.2;
-  font-family: 'Montserrat', sans-serif;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-  flex-shrink: 0;
-}
-.hero-right {
-  text-align: right;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
-}
-.hero-brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.pureit-logo {
-  font-family: 'Montserrat', sans-serif;
-  font-size: 28px;
-  font-weight: 800;
-  color: #1565c0;
-}
-.pureit-logo span { color: #43a047; }
-.eco-tag {
-  background: #43a047;
-  color: white;
-  font-size: 10px;
-  font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 3px;
-}
-.hero-subtitle {
-  font-size: 13px;
-  color: #1565c0;
-  font-weight: 600;
-  font-family: 'Montserrat', sans-serif;
-}
-.hero-tagline {
-  font-size: 20px;
-  font-weight: 800;
-  color: var(--navy);
-  font-family: 'Montserrat', sans-serif;
-  line-height: 1.2;
-}
-.hero-vs {
-  font-size: 13px;
-  color: #555;
-}
-.pureit-small-logo {
-  width: 44px;
-  height: 44px;
-  background: #1565c0;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  font-size: 9px;
-  font-weight: 700;
-}
-
 /* ── SECTION WRAPPER ── */
 .section { padding: 52px 40px; }
 .section-gray { background: var(--bg-light); }
@@ -465,9 +359,6 @@ footer {
 
 /* ── RESPONSIVE ── */
 @media (max-width: 768px) {
-  .hero { flex-direction: column; padding: 24px 20px; text-align: center; }
-  .hero-left { justify-content: center; }
-  .hero-right { align-items: center; }
   .products-grid { grid-template-columns: 1fr; }
   .uv-block { flex-direction: column; }
   .service-item { flex-direction: column; }

@@ -13,12 +13,14 @@
   <link rel="stylesheet" href="assets/css/home-products.css"/>
   <link rel="stylesheet" href="assets/css/filtration.css"/>
   <link rel="stylesheet" href="assets/css/iot-commercial.css"/>
+  <link rel="stylesheet" href="assets/css/home-trust.css"/>
   <script src="https://unpkg.com/lucide@latest" defer></script>
   <script src="assets/js/ui-core.js" defer></script>
   <script src="assets/js/products-data.js" defer></script>
   <script src="assets/js/home-products.js" defer></script>
   <script src="assets/js/filtration.js" defer></script>
   <script src="assets/js/iot-commercial.js" defer></script>
+  <script src="assets/js/home-trust.js" defer></script>
   <script src="assets/js/navigation.js" defer></script>
   <script src="assets/js/hero.js" defer></script>
 </head>
@@ -398,83 +400,212 @@
   <noscript><p class="pl-specialty-noscript">PureLee offers UV + UF home purifier options and site-configured Commercial RO plants. Call +91 7008804323 for availability, specifications and a commercial quote.</p></noscript>
 </section>
 
-<!-- ── CALL CTA ── -->
-<div id="amc" class="call-cta">
-  <h2>For AMC plans &amp; additional details</h2>
-  <a href="tel:+917008804323">Call us at: +91 7008804323</a>
-</div>
+<section id="services" class="pl-services pl-section" aria-labelledby="pl-services-title">
+  <div class="pl-trust-container">
+    <header class="pl-trust-heading">
+      <span class="pl-trust-eyebrow"><i data-lucide="map-pin" aria-hidden="true"></i>Doorstep Water Care • All RO Brands</span>
+      <h2 id="pl-services-title">Fast Installation, Repair &amp; Filter Servicing</h2>
+      <p>Practical water-care support from local technicians, with clear booking details and service matched to your purifier and water source.</p>
+    </header>
 
-<!-- ── SERVICES ── -->
-<div id="services" class="section section-gray">
-  <h2 class="section-title">Services We Provide</h2>
+    <div class="pl-services-grid">
+      <article class="pl-service-card">
+        <span class="pl-service-icon"><i data-lucide="hammer" aria-hidden="true"></i></span>
+        <h3>New RO Installation &amp; Relocation</h3>
+        <p>Same-day wall mounting, plumbing checks and TDS calibration for a clean, dependable setup.</p>
+        <div class="pl-service-benefits"><span class="pl-service-benefit">Same-day slots</span><span class="pl-service-benefit">Berhampur service</span></div>
+        <button class="pl-btn pl-btn-primary pl-service-book" type="button" data-pl-open-service="New RO Installation &amp; Relocation" aria-label="Book Service: New RO Installation &amp; Relocation">Quick Book</button>
+      </article>
 
-  <!-- Purifier Service -->
-  <div class="service-item" style="margin-top:32px;">
-    <div class="service-text">
-      <h3>Purifier Service</h3>
-      <p>We provide a complete assistance to the RO users regarding any kind of technical assistance for the same. RO purifiers have become an important part of every user as the increasing level of water pollution has completely contaminated the drinking water sources.</p>
-      <a href="#" class="btn-view">View</a>
-    </div>
-    <div class="service-img purifier-svc">
-      <svg width="90" height="80" viewBox="0 0 90 80" fill="none">
-        <rect x="14" y="6" width="30" height="68" rx="7" fill="#90caf9"/>
-        <rect x="18" y="10" width="22" height="14" rx="4" fill="#64b5f6"/>
-        <circle cx="29" cy="44" r="11" fill="#42a5f5"/>
-        <rect x="56" y="18" width="20" height="44" rx="10" fill="#4dd0e1" opacity="0.7"/>
-      </svg>
+      <article class="pl-service-card">
+        <span class="pl-service-icon"><i data-lucide="wrench" aria-hidden="true"></i></span>
+        <h3>Multi-Brand RO Repair &amp; Servicing</h3>
+        <p>Trained technicians support PureLee and major domestic RO/UV purifier brands.</p>
+        <div class="pl-service-benefits"><span class="pl-service-benefit">Multi-brand support</span><span class="pl-service-benefit">On-site diagnosis</span></div>
+        <button class="pl-btn pl-btn-primary pl-service-book" type="button" data-pl-open-service="Multi-Brand RO Repair &amp; Servicing" aria-label="Book Service: Multi-Brand RO Repair &amp; Servicing">Quick Book</button>
+      </article>
+
+      <article class="pl-service-card">
+        <span class="pl-service-icon"><i data-lucide="filter" aria-hidden="true"></i></span>
+        <h3>6-Stage Genuine Filter Replacement</h3>
+        <p>Replace individual Pre, Sediment, Pre/Post Carbon, UF and UV cartridges; compatible Smart IoT counters can be reset.</p>
+        <div class="pl-service-benefits"><span class="pl-service-benefit">Stage-wise options</span><span class="pl-service-benefit">Genuine spares</span></div>
+        <button class="pl-btn pl-btn-primary pl-service-book" type="button" data-pl-open-service="6-Stage Genuine Filter Replacement" aria-label="Book Service: 6-Stage Genuine Filter Replacement">Quick Book</button>
+      </article>
+
+      <article class="pl-service-card">
+        <span class="pl-service-icon"><i data-lucide="droplets" aria-hidden="true"></i></span>
+        <h3>Free Home Water TDS Testing</h3>
+        <p>Check raw and purified water TDS at your doorstep before choosing a purifier or booking service.</p>
+        <div class="pl-service-benefits"><span class="pl-service-benefit">Free home check</span><span class="pl-service-benefit">Before you buy</span></div>
+        <button class="pl-btn pl-btn-primary pl-service-book" type="button" data-pl-open-service="Free Home Water TDS Testing" aria-label="Book Service: Free Home Water TDS Testing">Quick Book</button>
+      </article>
+
+      <article class="pl-service-card">
+        <span class="pl-service-icon"><i data-lucide="wifi" aria-hidden="true"></i></span>
+        <h3>Smart IoT Setup &amp; Wi-Fi Support</h3>
+        <p>Get Dual AP+STA setup, purelee.in portal linking and sensor diagnostics for compatible PureLee Smart models.</p>
+        <div class="pl-service-benefits"><span class="pl-service-benefit">Local + cloud setup</span><span class="pl-service-benefit">Smart RO support</span></div>
+        <button class="pl-btn pl-btn-primary pl-service-book" type="button" data-pl-open-service="Smart IoT Setup &amp; Wi-Fi Support" aria-label="Book Service: Smart IoT Setup &amp; Wi-Fi Support">Quick Book</button>
+      </article>
+
+      <article class="pl-service-card">
+        <span class="pl-service-icon"><i data-lucide="factory" aria-hidden="true"></i></span>
+        <h3>Commercial RO Plant Maintenance</h3>
+        <p>Scheduled maintenance for 25–500+ LPH school, clinic, hostel and office water-treatment systems.</p>
+        <div class="pl-service-benefits"><span class="pl-service-benefit">Site-based service</span><span class="pl-service-benefit">Commercial plants</span></div>
+        <button class="pl-btn pl-btn-primary pl-service-book" type="button" data-pl-open-service="Commercial RO Plant Maintenance" aria-label="Book Service: Commercial RO Plant Maintenance">Quick Book</button>
+      </article>
     </div>
   </div>
+</section>
 
-  <!-- RO Spare Parts -->
-  <div class="service-item">
-    <div class="service-text">
-      <h3>RO Spare Parts</h3>
-      <p>We provide a complete assistance to the RO users regarding any kind of technical assistance for the same.</p>
-      <a href="#" class="btn-view">View</a>
-    </div>
-    <div class="service-img spare-parts">
-      <svg width="90" height="80" viewBox="0 0 90 80" fill="none">
-        <rect x="10" y="28" width="70" height="12" rx="6" fill="#a5d6a7"/>
-        <rect x="18" y="20" width="12" height="40" rx="6" fill="#81c784"/>
-        <rect x="36" y="16" width="12" height="48" rx="6" fill="#66bb6a"/>
-        <rect x="54" y="20" width="12" height="40" rx="6" fill="#81c784"/>
-      </svg>
+<section class="pl-compare-section pl-section" aria-labelledby="pl-compare-title">
+  <div class="pl-trust-container">
+    <header class="pl-trust-heading">
+      <span class="pl-trust-eyebrow">Built for Clearer Water Care</span>
+      <h2 id="pl-compare-title">Why PureLee Smart RO?</h2>
+      <p>Compare connected, stage-by-stage purifier care with the basic monitoring and service experience of ordinary purifiers.</p>
+    </header>
+
+    <div class="pl-compare-wrap">
+      <table class="pl-compare-table">
+        <caption>PureLee Smart RO compared with ordinary purifiers</caption>
+        <colgroup><col/><col/><col/></colgroup>
+        <thead>
+          <tr><th scope="col">Feature</th><th scope="col">PureLee Smart RO</th><th scope="col">Ordinary Purifiers</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Filter Tracking</th>
+            <td data-label="PureLee Smart RO">6 individual cartridge counters, from 3,500 L to 7,000 L.</td>
+            <td data-label="Ordinary Purifiers">A single generic timer or manual guesswork.</td>
+          </tr>
+          <tr>
+            <th scope="row">High TDS Handling</th>
+            <td data-label="PureLee Smart RO">Live warning above 500 ppm with a blinking LED and cloud alert while the pump keeps running.</td>
+            <td data-label="Ordinary Purifiers">Limited visibility or an abrupt shutdown without a clear warning.</td>
+          </tr>
+          <tr>
+            <th scope="row">Remote Monitoring</th>
+            <td data-label="PureLee Smart RO">Live TDS, flow and daily usage through the PureLee customer portal.</td>
+            <td data-label="Ordinary Purifiers">No cloud app; readings require manual checks.</td>
+          </tr>
+          <tr>
+            <th scope="row">Mineral Health</th>
+            <td data-label="PureLee Smart RO">3-in-1 Copper, Zinc and Alkaline infusion on compatible models.</td>
+            <td data-label="Ordinary Purifiers">Plain RO water without a comparable mineral infusion feature.</td>
+          </tr>
+          <tr>
+            <th scope="row">Offline Reliability</th>
+            <td data-label="PureLee Smart RO">Built-in Setup AP and local safety functions work without internet.</td>
+            <td data-label="Ordinary Purifiers">May lack local access or connected diagnostics when offline.</td>
+          </tr>
+          <tr>
+            <th scope="row">Local Service</th>
+            <td data-label="PureLee Smart RO">Direct Berhampur and Odisha technician support at +91 7008804323.</td>
+            <td data-label="Ordinary Purifiers">Service may depend on third-party call centers.</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </div>
+</section>
 
-  <!-- Commercial RO Plant -->
-  <div class="service-item">
-    <div class="service-text">
-      <h3>Commercial RO Plant</h3>
-      <p>RO purifiers have become an important part of every user as the increasing level of water pollution has completely contaminated the drinking water sources. Care Service Center has the team of the best expertise executive who provides the best online solution. The RO technology is a completely modern one which produces safe and pure drinking water in a complete natural process without the use of any chemicals. RO purifiers are used in every sector like for residential used along with commercial and industrial use also.</p>
-      <a href="#" class="btn-view">View</a>
-    </div>
-    <div class="service-img commercial">
-      <svg width="90" height="80" viewBox="0 0 90 80" fill="none">
-        <rect x="8" y="24" width="74" height="32" rx="6" fill="#ffcc80"/>
-        <rect x="14" y="8" width="18" height="48" rx="5" fill="#ffa726"/>
-        <rect x="36" y="4" width="18" height="52" rx="5" fill="#fb8c00"/>
-        <rect x="58" y="10" width="18" height="46" rx="5" fill="#ffa726"/>
-      </svg>
+<section id="amc" class="pl-amc-preview pl-section" aria-labelledby="pl-amc-title">
+  <div class="pl-trust-container">
+    <header class="pl-trust-heading pl-amc-heading">
+      <span class="pl-trust-eyebrow"><i data-lucide="shield-check" aria-hidden="true"></i>Scheduled Care, Clear Coverage</span>
+      <h2 id="pl-amc-title">Annual Maintenance Plans</h2>
+      <p>Choose the coverage period that suits your purifier. Each plan displays its catalog pricing and inclusions transparently.</p>
+      <div class="pl-amc-billing" data-pl-amc-billing role="tablist" aria-label="AMC billing duration">
+        <button id="pl-amc-tab-1" type="button" role="tab" data-pl-amc-duration="1" aria-selected="true" aria-controls="pl-amc-grid" tabindex="0">1 Year</button>
+        <button id="pl-amc-tab-2" type="button" role="tab" data-pl-amc-duration="2" aria-selected="false" aria-controls="pl-amc-grid" tabindex="-1">2 Years</button>
+      </div>
+    </header>
+
+    <div id="pl-amc-grid" class="pl-amc-grid" data-pl-amc-grid role="tabpanel" aria-labelledby="pl-amc-tab-1" aria-live="polite"></div>
+    <noscript>
+      <div class="pl-amc-noscript">
+        <strong>PureLee AMC plans and catalog pricing</strong>
+        <ul>
+          <li>Silver — ₹1,499 for 1 year; ₹2,699 for 2 years. Preventive service visit, system cleaning and performance check, local service support.</li>
+          <li>Gold — ₹2,499 for 1 year; ₹4,499 for 2 years. Two scheduled visits per year, water TDS and performance checks, priority local service support.</li>
+          <li>Smart IoT Platinum — ₹3,499 for 1 year; ₹6,399 for 2 years. Scheduled preventive service, Smart IoT filter and TDS monitoring, priority service coordination.</li>
+        </ul>
+        <p>For enrollment, call +91 7008804323.</p>
+      </div>
+    </noscript>
+  </div>
+</section>
+
+<section class="pl-local-trust pl-section" aria-labelledby="pl-local-trust-title">
+  <div class="pl-trust-container">
+    <div class="pl-local-trust-card">
+      <div class="pl-local-trust-copy">
+        <span class="pl-local-trust-eyebrow">Local Store &amp; Authorized Service Hub</span>
+        <h2 id="pl-local-trust-title">Trusted Across Berhampur &amp; Odisha</h2>
+        <div class="pl-local-trust-details">
+          <p><i data-lucide="map-pin" aria-hidden="true"></i><span>Ngo Tower Square, Berhampur, Odisha</span></p>
+          <p><i data-lucide="phone" aria-hidden="true"></i><span>Direct Helpline: <a href="tel:+917008804323">+91 7008804323</a></span></p>
+          <p><i data-lucide="navigation" aria-hidden="true"></i><span>Service coverage across Berhampur, Gopalpur, Chhatrapur, Hinjilicut and nearby Odisha regions.</span></p>
+        </div>
+        <div class="pl-local-commitments" aria-label="PureLee service commitments">
+          <span class="pl-local-commitment"><i data-lucide="badge-check" aria-hidden="true"></i>Genuine Food-Grade Spares</span>
+          <span class="pl-local-commitment"><i data-lucide="receipt" aria-hidden="true"></i>Transparent INR Pricing</span>
+          <span class="pl-local-commitment"><i data-lucide="droplets" aria-hidden="true"></i>Doorstep TDS Check</span>
+          <span class="pl-local-commitment"><i data-lucide="users-round" aria-hidden="true"></i>Dedicated Local Technicians</span>
+        </div>
+        <div class="pl-local-actions">
+          <a class="pl-btn pl-btn-aqua" href="tel:+917008804323"><i data-lucide="phone" aria-hidden="true"></i>Call +91 7008804323</a>
+          <a class="pl-btn pl-btn-local-glass" href="https://wa.me/917008804323?text=Hi%20PureLee%2C%20I%20would%20like%20to%20speak%20with%20your%20Berhampur%20service%20team." target="_blank" rel="noopener noreferrer"><i data-lucide="message-circle" aria-hidden="true"></i>Chat on WhatsApp</a>
+          <button class="pl-btn pl-btn-local-glass" type="button" data-pl-open-service="Free Home Water TDS Testing"><i data-lucide="droplets" aria-hidden="true"></i>Book Free Home TDS Test</button>
+        </div>
+      </div>
     </div>
   </div>
+</section>
 
-  <!-- Service Based on Brand -->
-  <div class="service-item">
-    <div class="service-text">
-      <h3>Service Based on Brand</h3>
-      <p>We provide a complete assistance to the RO users regarding any kind of technical assistance for the same. RO purifiers have become an important part of every user as the increasing level of water pollution has completely contaminated the drinking water sources. Care Service Center has the team of the best expertise executive who provides the best online solution.</p>
-      <a href="#" class="btn-view" style="margin-left:0;">View</a>
+<div class="pl-service-modal" data-pl-service-modal hidden>
+  <div class="pl-service-backdrop" data-pl-close-service aria-hidden="true"></div>
+  <section class="pl-service-dialog" role="dialog" aria-modal="true" aria-labelledby="pl-service-dialog-title" tabindex="-1">
+    <div class="pl-service-dialog-header">
+      <div>
+        <h2 id="pl-service-dialog-title">Request a Service</h2>
+        <p>Share a few details and continue with PureLee on WhatsApp.</p>
+      </div>
+      <button class="pl-service-modal-close" type="button" data-pl-close-service aria-label="Close service request"><i data-lucide="x" aria-hidden="true"></i></button>
     </div>
-    <div class="service-img brand-svc">
-      <svg width="90" height="80" viewBox="0 0 90 80" fill="none">
-        <circle cx="45" cy="40" r="28" fill="#f48fb1" opacity="0.4"/>
-        <rect x="25" y="20" width="40" height="40" rx="8" fill="#f06292"/>
-        <circle cx="45" cy="40" r="12" fill="#e91e63"/>
-        <circle cx="45" cy="40" r="5" fill="#f8bbd9"/>
-      </svg>
-    </div>
-  </div>
+    <form class="pl-service-form" data-pl-service-form>
+      <label>Service Type
+        <select name="serviceType" required>
+          <option value="" selected disabled>Choose a service</option>
+          <option value="New RO Installation &amp; Relocation">New RO Installation &amp; Relocation</option>
+          <option value="Multi-Brand RO Repair &amp; Servicing">Multi-Brand RO Repair &amp; Servicing</option>
+          <option value="6-Stage Genuine Filter Replacement">6-Stage Genuine Filter Replacement</option>
+          <option value="Free Home Water TDS Testing">Free Home Water TDS Testing</option>
+          <option value="Smart IoT Setup &amp; Wi-Fi Support">Smart IoT Setup &amp; Wi-Fi Support</option>
+          <option value="Commercial RO Plant Maintenance">Commercial RO Plant Maintenance</option>
+        </select>
+      </label>
+      <label>Purifier Brand / Model
+        <input type="text" name="purifier" autocomplete="off" placeholder="e.g. PureLee Smart RO"/>
+      </label>
+      <label>Area / Pincode
+        <input type="text" name="area" autocomplete="postal-code" placeholder="Berhampur, Odisha"/>
+      </label>
+      <label>Preferred Time Slot
+        <select name="preferredTime">
+          <option value="Flexible">Any convenient time</option>
+          <option value="Morning, 9 AM–12 PM">Morning, 9 AM–12 PM</option>
+          <option value="Afternoon, 12–4 PM">Afternoon, 12–4 PM</option>
+          <option value="Evening, 4–7 PM">Evening, 4–7 PM</option>
+        </select>
+      </label>
+      <button class="pl-btn pl-btn-primary" type="submit"><i data-lucide="message-circle" aria-hidden="true"></i>Continue on WhatsApp</button>
+      <a class="pl-service-callout" href="tel:+917008804323"><i data-lucide="phone" aria-hidden="true"></i>Prefer to call? +91 7008804323</a>
+    </form>
+  </section>
 </div>
 
 <!-- ── ABOUT US ── -->

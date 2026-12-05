@@ -11,10 +11,12 @@
   <link rel="stylesheet" href="assets/css/navigation.css"/>
   <link rel="stylesheet" href="assets/css/hero.css"/>
   <link rel="stylesheet" href="assets/css/home-products.css"/>
+  <link rel="stylesheet" href="assets/css/filtration.css"/>
   <script src="https://unpkg.com/lucide@latest" defer></script>
   <script src="assets/js/ui-core.js" defer></script>
   <script src="assets/js/products-data.js" defer></script>
   <script src="assets/js/home-products.js" defer></script>
+  <script src="assets/js/filtration.js" defer></script>
   <script src="assets/js/navigation.js" defer></script>
   <script src="assets/js/hero.js" defer></script>
 </head>
@@ -246,6 +248,81 @@
   <noscript><p class="pl-products-noscript">Enable JavaScript to explore PureLee models, compare finishes, and browse current product information. Call +91 7008804323 for help choosing a purifier.</p></noscript>
 </section>
 
+<section id="filtration" class="pl-filtration pl-section" aria-labelledby="pl-filtration-title" data-pl-filtration-root>
+  <div class="pl-filtration-inner">
+    <header class="pl-filtration-heading">
+      <span class="pl-filtration-eyebrow"><i data-lucide="activity" aria-hidden="true"></i>Smart 6-Stage Architecture • v2.2.0 Logic</span>
+      <h2 id="pl-filtration-title">6 Individual Stages. Zero Guesswork.</h2>
+      <p>PureLee tracks each cartridge’s rated life independently, instead of hiding every filter behind one generic timer. Explore how the six stages work and how the Smart IoT system signals service needs.</p>
+    </header>
+
+    <div class="pl-stage-rail-wrap">
+      <div class="pl-stage-rail" data-pl-stage-rail role="tablist" aria-label="Explore the six PureLee filtration stages"></div>
+    </div>
+
+    <div class="pl-filtration-grid">
+      <section class="pl-stage-inspector" id="pl-stage-inspector" data-pl-stage-inspector role="tabpanel" tabindex="0" aria-live="polite"></section>
+
+      <section class="pl-lifecycle-sim" aria-labelledby="pl-lifecycle-title">
+        <div class="pl-lifecycle-heading">
+          <span class="pl-simulator-icon"><i data-lucide="cpu" aria-hidden="true"></i></span>
+          <div>
+            <h3 id="pl-lifecycle-title">Live Lifecycle Simulator</h3>
+            <p>Experience the ESP32 v2.2.0 filter and TDS warning logic.</p>
+          </div>
+        </div>
+
+        <div class="pl-consumption-readout">
+          <label for="pl-water-slider">Water consumed</label>
+          <output data-pl-water-output for="pl-water-slider">1,200 L</output>
+        </div>
+        <input class="pl-water-slider" id="pl-water-slider" data-pl-water-slider type="range" min="0" max="7200" step="100" value="1200" aria-label="Simulated water consumed" aria-valuetext="1,200 litres consumed"/>
+        <div class="pl-simulator-presets" aria-label="Water consumption presets">
+          <button class="pl-simulator-preset" type="button" data-pl-simulator-preset="1200" aria-pressed="true">1,200 L Normal</button>
+          <button class="pl-simulator-preset" type="button" data-pl-simulator-preset="3600" aria-pressed="false">3,600 L Pre-Filter Due</button>
+          <button class="pl-simulator-preset" type="button" data-pl-simulator-preset="6200" aria-pressed="false">6,200 L Mid-Stages Due</button>
+          <button class="pl-simulator-preset" type="button" data-pl-simulator-preset="7000" aria-pressed="false">7,000 L UV Lock</button>
+        </div>
+
+        <div class="pl-tds-control">
+          <span class="pl-tds-label">Water TDS mode</span>
+          <div class="pl-tds-options" role="group" aria-label="Choose simulated water TDS">
+            <button class="pl-tds-option" type="button" data-pl-tds-mode="safe" aria-pressed="true">Safe TDS (85 ppm)</button>
+            <button class="pl-tds-option" type="button" data-pl-tds-mode="high" aria-pressed="false">High TDS (560 ppm)</button>
+          </div>
+        </div>
+
+        <div class="pl-hardware-status" aria-live="polite">
+          <div class="pl-hardware-status-card">
+            <span class="pl-led-indicator" data-pl-led data-led-mode="off" aria-hidden="true"></span>
+            <span class="pl-hardware-copy"><small>Physical Red Service LED</small><strong data-pl-led-text>LED Off</strong></span>
+          </div>
+          <div class="pl-hardware-status-card">
+            <i data-lucide="zap" aria-hidden="true"></i>
+            <span class="pl-hardware-copy"><small>Pump relay</small><strong class="pl-pump-status" data-pl-pump-status data-pump-state="running">Pump Running</strong></span>
+          </div>
+        </div>
+        <p class="pl-lifecycle-heading-copy" data-pl-simulator-note aria-live="polite">Safe TDS (85 ppm) and all lifecycle thresholds are within the normal operating range.</p>
+        <div class="pl-lifecycle-list" data-pl-lifecycle-bars aria-label="Individual filter life remaining"></div>
+        <a class="pl-simulator-portal" href="smart-purifier.html">Open Live Smart Purifier Portal <span aria-hidden="true">→</span></a>
+      </section>
+    </div>
+  </div>
+  <noscript>
+    <div class="pl-filtration-noscript">
+      <h3>PureLee’s Six Independently Tracked Filter Stages</h3>
+      <ol>
+        <li>Pre-Filter — 3,500 L</li>
+        <li>Sediment Filter — 6,000 L</li>
+        <li>Pre-Carbon — 6,000 L</li>
+        <li>Post-Carbon — 6,500 L</li>
+        <li>UF Membrane — 6,500 L</li>
+        <li>UV Filter — 7,000 L</li>
+      </ol>
+    </div>
+  </noscript>
+</section>
+
 <!-- ── CALL CTA ── -->
 <div id="amc" class="call-cta">
   <h2>For AMC plans &amp; additional details</h2>
@@ -271,7 +348,7 @@
 </div>
 
 <!-- ── BUY RO ── -->
-<div id="filtration" class="section">
+<div id="buy-ro-legacy" class="section">
   <div class="buy-ro-header">
     <h3>Buy RO Purifier</h3>
     <div class="filter-tabs">

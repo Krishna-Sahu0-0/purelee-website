@@ -27,13 +27,9 @@
   var colors = [];
   var searchInput = null;
   var previousSheetFocus = null;
-  var previousModalFocus = null;
   var bodyOverflowBeforeSheet = '';
-  var bodyOverflowBeforeModal = '';
   var sheetCloseTimer = 0;
   var sheetIsOpen = false;
-  var modalIsOpen = false;
-  var modalProductId = '';
 
   function escapeHtml(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function (character) {
@@ -74,6 +70,12 @@
       return item.id === categoryId;
     })[0];
     return category ? textOrEmpty(category.label) : 'PureLee';
+  }
+
+  function productUrl(product) {
+    return product.slug
+      ? 'product.html?slug=' + encodeURIComponent(product.slug)
+      : 'product.html?id=' + encodeURIComponent(product.id);
   }
 
   function categoryIsValid(categoryId) {
@@ -404,9 +406,7 @@
     }
 
     var imageMarkup = image
-      ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(alt) + '" loading="lazy"/>' +
-        '<span class="pl-shop-card-image-fallback" hidden><i data-lucide="' +
-        escapeHtml(textOrEmpty(product.visualIcon) || 'droplets') + '" aria-hidden="true"></i></span>'
+      ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(alt) + '" loading="lazy"/>'
       : '<i data-lucide="' + escapeHtml(textOrEmpty(product.visualIcon) || 'droplets') +
         '" aria-hidden="true"></i>';
     var specsHtml = specs.map(function (spec) {
@@ -428,7 +428,8 @@
 
     return '<article class="pl-shop-card" data-shop-card="' + escapeHtml(product.id) + '">' +
       '<div class="pl-shop-card-media" style="--pl-card-accent:' + escapeHtml(accent) + '">' +
-      imageMarkup +
+      '<a class="pl-shop-card-image-link" href="' + escapeHtml(productUrl(product)) +
+      '" aria-label="View details for ' + escapeHtml(name) + '">' + imageMarkup + '</a>' +
       '<div class="pl-shop-card-badges">' + badgeHtml + '</div>' +
       '<button class="pl-shop-wishlist' + (wishlistActive ? ' is-active' : '') +
       '" type="button" data-pl-wishlist-product="' + escapeHtml(product.id) +
@@ -437,7 +438,8 @@
       '"><i data-lucide="heart" aria-hidden="true"></i></button></div>' +
       '<div class="pl-shop-card-body">' +
       '<p class="pl-shop-card-category">' + escapeHtml(category) + '</p>' +
-      '<h2 class="pl-shop-card-title">' + escapeHtml(name) + '</h2>' +
+      '<h2 class="pl-shop-card-title"><a href="' + escapeHtml(productUrl(product)) + '">' +
+      escapeHtml(name) + '</a></h2>' +
       '<p class="pl-shop-card-technology">' + escapeHtml(technology || textOrEmpty(product.shortDesc)) + '</p>' +
       variantMarkup(product) +
       '<div class="pl-shop-specs">' + specsHtml + '</div>' +
@@ -446,7 +448,7 @@
       '<button class="pl-shop-add" type="button" data-add-to-cart="' + escapeHtml(product.id) +
       '"><i data-lucide="shopping-bag" aria-hidden="true"></i>Add to Cart</button>' +
       '<button type="button" data-quick-specs="' + escapeHtml(product.id) +
-      '"><i data-lucide="list-checks" aria-hidden="true"></i>Quick Specs</button>' +
+      '"><i data-lucide="scan-search" aria-hidden="true"></i>Quick View</button>' +
       '<a class="pl-shop-whatsapp" href="' + escapeHtml(whatsappUrl(product)) +
       '" target="_blank" rel="noopener noreferrer" aria-label="Order ' +
       escapeHtml(name) + ' on WhatsApp"><i data-lucide="message-circle" aria-hidden="true"></i></a>' +
@@ -646,163 +648,6 @@
     return true;
   }
 
-  function specLabel(key) {
-    var labels = {
-      stages: 'Stages',
-      technology: 'Technology',
-      tankCapacity: 'Tank capacity',
-      cabinetMaterial: 'Cabinet / finish',
-      maxInputTds: 'Maximum input TDS',
-      purificationRate: 'Purification rate',
-      warranty: 'Warranty',
-      installation: 'Installation',
-      powerConsumption: 'Power consumption',
-      filterStage: 'Filter stage',
-      ratedLifeLitres: 'Rated filter life',
-      ratedLifeLabel: 'Rated life label',
-      warningBehavior: 'Warning behavior',
-      pumpContinues: 'Pump continues during warning',
-      autoServiceLock: 'Automatic service lock',
-      firmwareVersion: 'Firmware',
-      includedFilters: 'Included filters'
-    };
-    return labels[key] || key.replace(/([A-Z])/g, ' $1').replace(/^./, function (letter) {
-      return letter.toUpperCase();
-    });
-  }
-
-  function specValue(value) {
-    if (value === null || value === undefined || value === '') {
-      return '';
-    }
-    if (typeof value === 'boolean') {
-      return value ? 'Yes' : 'No';
-    }
-    if (Array.isArray(value)) {
-      return value.map(textOrEmpty).filter(Boolean).join(', ');
-    }
-    return String(value);
-  }
-
-  function specsRows(product) {
-    var specs = product.specs || {};
-    return Object.keys(specs).map(function (key) {
-      var value = specValue(specs[key]);
-      if (!value) {
-        return '';
-      }
-      return '<tr><th scope="row">' + escapeHtml(specLabel(key)) +
-        '</th><td>' + escapeHtml(value) + '</td></tr>';
-    }).filter(Boolean).join('');
-  }
-
-  function modalMarkup(product) {
-    var name = textOrEmpty(product.name) || 'PureLee product';
-    var image = textOrEmpty(product.images && product.images.primary);
-    var alt = textOrEmpty(product.images && product.images.alt) || name;
-    var accent = textOrEmpty(product.visualAccent) || 'linear-gradient(135deg,#F4F9FD,#FFFFFF)';
-    var highlights = Array.isArray(product.highlights) ? product.highlights : [];
-    var percent = discountPercent(product);
-    var price = validNumber(product.price);
-    var mrp = validNumber(product.mrp);
-    var highlightMarkup = highlights.map(function (highlight) {
-      var text = textOrEmpty(highlight);
-      return text
-        ? '<li><i data-lucide="check" aria-hidden="true"></i><span>' +
-          escapeHtml(text) + '</span></li>'
-        : '';
-    }).filter(Boolean).join('');
-    var badges = (Array.isArray(product.badges) ? product.badges : []).map(function (badge) {
-      var text = textOrEmpty(badge);
-      return text ? '<span class="pl-shop-card-badge">' + escapeHtml(text) + '</span>' : '';
-    }).filter(Boolean).join('');
-    var wishlisted = isWishlisted(product.id);
-    var imageMarkup = image
-      ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(alt) + '" loading="lazy"/>'
-      : '<i data-lucide="' + escapeHtml(textOrEmpty(product.visualIcon) || 'droplets') +
-        '" aria-hidden="true"></i>';
-    return '<button class="pl-shop-modal-close" type="button" data-close-shop-modal aria-label="Close product specifications"><i data-lucide="x" aria-hidden="true"></i></button>' +
-      '<h2 class="pl-shop-modal-heading" id="pl-shop-modal-title">' + escapeHtml(name) + '</h2>' +
-      '<p class="pl-shop-modal-category">' + escapeHtml(categoryLabel(product.category)) +
-      (textOrEmpty(product.sku) ? ' · ' + escapeHtml(product.sku) : '') + '</p>' +
-      '<div class="pl-shop-modal-product"><div>' +
-      '<div class="pl-shop-modal-media" style="--pl-card-accent:' + escapeHtml(accent) + '">' +
-      imageMarkup + '<div class="pl-shop-card-badges">' + badges +
-      (percent > 0 ? '<span class="pl-shop-card-badge pl-shop-card-badge-discount">' +
-        percent + '% OFF</span>' : '') + '</div></div></div>' +
-      '<div class="pl-shop-modal-copy"><p class="pl-shop-modal-price"><strong>' +
-      escapeHtml(formatPrice(price)) + '</strong>' +
-      (mrp !== null && price !== null && mrp > price
-        ? '<del>' + escapeHtml(formatPrice(mrp)) + '</del>'
-        : '') + '</p>' +
-      (textOrEmpty(product.description)
-        ? '<p class="pl-shop-card-technology">' + escapeHtml(product.description) + '</p>'
-        : '') +
-      '<h3 class="pl-shop-modal-section-title">Specifications</h3>' +
-      '<table class="pl-shop-spec-table"><tbody>' + specsRows(product) + '</tbody></table>' +
-      (highlightMarkup
-        ? '<h3 class="pl-shop-modal-section-title">Highlights</h3><ul class="pl-shop-highlights">' +
-          highlightMarkup + '</ul>'
-        : '') +
-      '<div class="pl-shop-modal-actions">' +
-      '<button class="pl-btn pl-btn-primary" type="button" data-add-to-cart="' +
-      escapeHtml(product.id) + '"><i data-lucide="shopping-bag" aria-hidden="true"></i>Add to Cart</button>' +
-      '<button class="pl-btn pl-btn-outline pl-shop-modal-wishlist" type="button" data-pl-wishlist-product="' +
-      escapeHtml(product.id) + '" aria-pressed="' + String(wishlisted) + '">' +
-      '<i data-lucide="heart" aria-hidden="true"></i>Wishlist</button>' +
-      '<a class="pl-btn pl-btn-whatsapp" href="' + escapeHtml(whatsappUrl(product)) +
-      '" target="_blank" rel="noopener noreferrer"><i data-lucide="message-circle" aria-hidden="true"></i>Order on WhatsApp</a>' +
-      '</div></div></div>';
-  }
-
-  function openQuickSpecs(productId) {
-    var product = catalog.getById(productId);
-    var modal = document.querySelector('[data-shop-modal]');
-    var content = document.querySelector('[data-shop-modal-content]');
-    var dialog = document.querySelector('[data-shop-modal-dialog]');
-    if (!product || !modal || !content || !dialog) {
-      return false;
-    }
-    previousModalFocus = document.activeElement;
-    bodyOverflowBeforeModal = document.body.style.overflow;
-    modalProductId = product.id;
-    content.innerHTML = modalMarkup(product);
-    dialog.setAttribute('aria-labelledby', 'pl-shop-modal-title');
-    modal.hidden = false;
-    modalIsOpen = true;
-    document.body.style.overflow = 'hidden';
-    if (window.lucide) {
-      window.lucide.createIcons();
-    }
-    window.requestAnimationFrame(function () {
-      var closeButton = modal.querySelector('[data-close-shop-modal]');
-      if (closeButton) {
-        closeButton.focus();
-      }
-    });
-    return true;
-  }
-
-  function closeQuickSpecs(restoreFocus) {
-    var modal = document.querySelector('[data-shop-modal]');
-    if (!modal || !modalIsOpen) {
-      return false;
-    }
-    modal.hidden = true;
-    modalIsOpen = false;
-    modalProductId = '';
-    document.body.style.overflow = bodyOverflowBeforeModal;
-    if (restoreFocus !== false) {
-      var focusTarget = previousModalFocus && previousModalFocus.isConnected
-        ? previousModalFocus
-        : null;
-      if (focusTarget) {
-        focusTarget.focus();
-      }
-    }
-    return true;
-  }
-
   function wishlistToggle(productId) {
     var product = catalog.getById(productId);
     if (!product) {
@@ -837,10 +682,6 @@
       button.classList.toggle('is-active', active);
       button.setAttribute('aria-pressed', String(active));
       button.setAttribute('aria-label', active ? 'Remove from wishlist' : 'Add to wishlist');
-      if (button.classList.contains('pl-shop-modal-wishlist')) {
-        button.innerHTML = '<i data-lucide="heart" aria-hidden="true"></i>' +
-          (active ? 'Saved to Wishlist' : 'Wishlist');
-      }
     });
     if (window.lucide) {
       window.lucide.createIcons();
@@ -975,7 +816,6 @@
     var openFiltersButton = target.closest('[data-open-filter-sheet]');
     var closeFiltersButton = target.closest('[data-close-filter-sheet]');
     var showProductsButton = target.closest('[data-shop-show-count]');
-    var closeModalButton = target.closest('[data-close-shop-modal]');
     var addButton = target.closest('[data-add-to-cart]');
     var wishlistButton = target.closest('[data-pl-wishlist-product]');
     var specsButton = target.closest('[data-quick-specs]');
@@ -1014,14 +854,16 @@
       if (results) {
         results.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
-    } else if (closeModalButton || target.matches('[data-shop-modal-backdrop]')) {
-      closeQuickSpecs(true);
     } else if (addButton) {
       addToCart(addButton.getAttribute('data-add-to-cart'), addButton);
     } else if (wishlistButton) {
       wishlistToggle(wishlistButton.getAttribute('data-pl-wishlist-product'));
     } else if (specsButton) {
-      openQuickSpecs(specsButton.getAttribute('data-quick-specs'));
+      if (window.PureLeeQuickView && typeof window.PureLeeQuickView.open === 'function') {
+        window.PureLeeQuickView.open(specsButton.getAttribute('data-quick-specs'));
+      } else {
+        notify('Quick View is temporarily unavailable. Please open the product details page.');
+      }
     } else if (variantButton) {
       var variant = catalog.getById(variantButton.getAttribute('data-card-variant'));
       var card = variantButton.closest('[data-shop-card]');
@@ -1151,18 +993,13 @@
     document.addEventListener('input', handleRangeInput);
     document.addEventListener('keydown', function (event) {
       if (event.key === 'Escape') {
-        if (modalIsOpen) {
-          event.preventDefault();
-          closeQuickSpecs(true);
-        } else if (sheetIsOpen) {
+        if (sheetIsOpen) {
           event.preventDefault();
           closeFilterSheet(true);
         }
         return;
       }
-      if (modalIsOpen) {
-        focusTrap(event, document.querySelector('[data-shop-modal-dialog]'));
-      } else if (sheetIsOpen) {
+      if (sheetIsOpen) {
         focusTrap(event, document.querySelector('[data-filter-sheet-dialog]'));
       }
     });
@@ -1193,8 +1030,6 @@
     state: state,
     openFilterSheet: openFilterSheet,
     closeFilterSheet: closeFilterSheet,
-    openQuickSpecs: openQuickSpecs,
-    closeQuickSpecs: closeQuickSpecs,
     resetFilters: resetFilters
   };
 

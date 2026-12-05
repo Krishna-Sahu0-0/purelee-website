@@ -193,6 +193,12 @@
     return 'https://wa.me/917008804323?text=' + encodeURIComponent(message);
   }
 
+  function productUrl(product) {
+    return product.slug
+      ? 'product.html?slug=' + encodeURIComponent(product.slug)
+      : 'product.html?id=' + encodeURIComponent(product.id);
+  }
+
   function productQuoteMessage(product) {
     var rate = product.specs && product.specs.purificationRate;
     var capacity = typeof rate === 'number' && Number.isFinite(rate)
@@ -240,11 +246,11 @@
     return '<article class="pl-specialty-card" data-specialty-card="' + escapeHtml(product.id) + '">' +
       '<div class="pl-specialty-visual" style="--specialty-accent:' + escapeHtml(accent) + '">' +
         '<span class="pl-specialty-badge">' + escapeHtml(badge) + '</span>' +
-        '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(alt) + '" loading="lazy"/>' +
+        '<a class="pl-specialty-image-link" href="' + escapeHtml(productUrl(product)) + '" aria-label="' + escapeHtml('View details for ' + product.name) + '"><img src="' + escapeHtml(image) + '" alt="' + escapeHtml(alt) + '" loading="lazy"/></a>' +
         '<span class="pl-specialty-icon"><i data-lucide="' + escapeHtml(icon) + '" aria-hidden="true"></i></span>' +
       '</div>' +
       '<div class="pl-specialty-card-body">' +
-        '<h3>' + escapeHtml(product.name) + '</h3>' +
+        '<h3><a href="' + escapeHtml(productUrl(product)) + '">' + escapeHtml(product.name) + '</a></h3>' +
         '<p class="pl-specialty-card-description">' + escapeHtml(product.shortDesc || product.specs.technology || '') + '</p>' +
         '<div class="pl-specialty-specs">' + productSpecsChips(product) + '</div>' +
         '<div class="pl-specialty-pricing">' +
@@ -254,7 +260,8 @@
         '</div>' +
         '<div class="pl-specialty-actions">' +
           '<button class="pl-btn pl-btn-primary" type="button" data-pl-specialty-cart="' + escapeHtml(product.id) + '"><i data-lucide="shopping-bag" aria-hidden="true"></i>Add to Cart</button>' +
-          '<button class="pl-btn pl-btn-outline" type="button" data-pl-specialty-specs="' + escapeHtml(product.id) + '"><i data-lucide="scan-search" aria-hidden="true"></i>Quick Specs</button>' +
+          '<button class="pl-btn pl-btn-outline" type="button" data-pl-specialty-specs="' + escapeHtml(product.id) + '"><i data-lucide="scan-search" aria-hidden="true"></i>Quick View</button>' +
+          '<a class="pl-btn pl-btn-outline" href="' + escapeHtml(productUrl(product)) + '">View Details <span aria-hidden="true">→</span></a>' +
           (isCommercial ? '<a class="pl-btn pl-btn-whatsapp" href="' + escapeHtml(whatsappUrl(productQuoteMessage(product))) + '" target="_blank" rel="noopener noreferrer"><i data-lucide="message-circle" aria-hidden="true"></i>Get Commercial Quote</a>' : '') +
         '</div>' +
       '</div>' +
@@ -407,9 +414,9 @@
           }
         } else if (specsButton) {
           var selectedProduct = catalog.getById(specsButton.getAttribute('data-pl-specialty-specs'));
-          if (selectedProduct && window.PureLeeHomeProducts &&
-            typeof window.PureLeeHomeProducts.openQuickSpecs === 'function') {
-            window.PureLeeHomeProducts.openQuickSpecs(selectedProduct.id);
+          if (selectedProduct && window.PureLeeQuickView &&
+            typeof window.PureLeeQuickView.open === 'function') {
+            window.PureLeeQuickView.open(selectedProduct.id);
           } else {
             showToast('Product specifications are temporarily unavailable. Contact PureLee for details.');
           }

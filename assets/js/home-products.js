@@ -237,6 +237,7 @@
         '</div>' +
         '<div class="pl-series-actions">' +
           '<button class="pl-btn pl-btn-primary" type="button" data-add-to-cart="' + escapeHtml(product.id) + '"><i data-lucide="shopping-bag" aria-hidden="true"></i>Add to Cart</button>' +
+          '<button class="pl-compare-btn" type="button" data-pl-compare-toggle="' + escapeHtml(product.id) + '" aria-pressed="false"><i data-lucide="scale" aria-hidden="true"></i><span data-pl-compare-label>Compare</span></button>' +
           '<button class="pl-btn pl-btn-outline" type="button" data-quick-specs="' + escapeHtml(product.id) + '"><i data-lucide="scan-search" aria-hidden="true"></i>Quick View</button>' +
           '<a class="pl-btn pl-btn-outline" href="' + escapeHtml(productUrl(product)) + '">View Details <span aria-hidden="true">→</span></a>' +
           '<a class="pl-btn pl-btn-whatsapp" href="' + escapeHtml(whatsappUrl(product)) + '" target="_blank" rel="noopener noreferrer"><i data-lucide="message-circle" aria-hidden="true"></i>Order on WhatsApp</a>' +
@@ -247,6 +248,9 @@
       window.lucide.createIcons();
     }
     syncWishlistButtons();
+    if (window.PureLeeCompare) {
+      window.PureLeeCompare.syncButtons();
+    }
   }
 
   function selectSeriesModel(productId, restoreFocus) {
@@ -381,6 +385,7 @@
         '<div class="pl-product-actions">' +
           '<button class="pl-btn pl-btn-primary" type="button" data-add-to-cart="' + escapeHtml(product.id) + '"><i data-lucide="shopping-bag" aria-hidden="true"></i>Add to Cart</button>' +
           '<button class="pl-card-quick-specs" type="button" data-quick-specs="' + escapeHtml(product.id) + '"><i data-lucide="scan-search" aria-hidden="true"></i>Quick View</button>' +
+          (product.category !== 'spares' ? '<button class="pl-compare-btn" type="button" data-pl-compare-toggle="' + escapeHtml(product.id) + '" aria-pressed="false"><i data-lucide="scale" aria-hidden="true"></i><span data-pl-compare-label>Compare</span></button>' : '') +
         '</div>' +
       '</div>' +
     '</article>';
@@ -400,6 +405,9 @@
     syncWishlistButtons();
     if (window.lucide) {
       window.lucide.createIcons();
+    }
+    if (window.PureLeeCompare) {
+      window.PureLeeCompare.syncButtons();
     }
   }
 
@@ -423,6 +431,10 @@
     card.querySelector('[data-product-discount]').innerHTML = discountBadge(product);
     card.querySelector('[data-add-to-cart]').setAttribute('data-add-to-cart', product.id);
     card.querySelector('[data-quick-specs]').setAttribute('data-quick-specs', product.id);
+    var compareButton = card.querySelector('[data-pl-compare-toggle]');
+    if (compareButton) {
+      compareButton.setAttribute('data-pl-compare-toggle', product.id);
+    }
     card.querySelector('.pl-product-media').style.setProperty('--product-accent', product.visualAccent);
     card.querySelectorAll('[data-card-variant="' + productId + '"]').forEach(function (variantButton) {
       variantButton.setAttribute('aria-pressed', String(variantButton.getAttribute('data-variant-id') === product.id));
@@ -430,6 +442,9 @@
     card.querySelector('.pl-product-meta').textContent = categoryLabel(product.category) + ' · ' + product.series;
     card.querySelector('.pl-product-technology').textContent = product.specs.technology || product.shortDesc;
     syncWishlistButtons();
+    if (window.PureLeeCompare) {
+      window.PureLeeCompare.syncButtons();
+    }
   }
 
   function updateCarouselControls() {

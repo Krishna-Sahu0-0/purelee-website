@@ -261,6 +261,7 @@
         '<div class="pl-specialty-actions">' +
           '<button class="pl-btn pl-btn-primary" type="button" data-pl-specialty-cart="' + escapeHtml(product.id) + '"><i data-lucide="shopping-bag" aria-hidden="true"></i>Add to Cart</button>' +
           '<button class="pl-btn pl-btn-outline" type="button" data-pl-specialty-specs="' + escapeHtml(product.id) + '"><i data-lucide="scan-search" aria-hidden="true"></i>Quick View</button>' +
+          '<button class="pl-compare-btn" type="button" data-pl-compare-toggle="' + escapeHtml(product.id) + '" aria-pressed="false"><i data-lucide="scale" aria-hidden="true"></i><span data-pl-compare-label>Compare</span></button>' +
           '<a class="pl-btn pl-btn-outline" href="' + escapeHtml(productUrl(product)) + '">View Details <span aria-hidden="true">→</span></a>' +
           (isCommercial ? '<a class="pl-btn pl-btn-whatsapp" href="' + escapeHtml(whatsappUrl(productQuoteMessage(product))) + '" target="_blank" rel="noopener noreferrer"><i data-lucide="message-circle" aria-hidden="true"></i>Get Commercial Quote</a>' : '') +
         '</div>' +
@@ -278,6 +279,9 @@
       ? products.map(productCard).join('')
       : '<p class="pl-specialty-empty">No products are currently listed in this specialty. Contact PureLee to discuss an appropriate solution.</p>';
     createIcons();
+    if (window.PureLeeCompare) {
+      window.PureLeeCompare.syncButtons();
+    }
   }
 
   function setSpecialtyFilter(filter) {

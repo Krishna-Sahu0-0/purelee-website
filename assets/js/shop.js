@@ -452,6 +452,9 @@
       '<a class="pl-shop-whatsapp" href="' + escapeHtml(whatsappUrl(product)) +
       '" target="_blank" rel="noopener noreferrer" aria-label="Order ' +
       escapeHtml(name) + ' on WhatsApp"><i data-lucide="message-circle" aria-hidden="true"></i></a>' +
+      (product.category !== 'spares'
+        ? '<button class="pl-compare-btn" type="button" data-pl-compare-toggle="' + escapeHtml(product.id) + '" aria-pressed="false"><i data-lucide="scale" aria-hidden="true"></i><span data-pl-compare-label>Compare</span></button>'
+        : '') +
       '</div></div></article>';
   }
 
@@ -570,6 +573,9 @@
     if (window.lucide) {
       window.lucide.createIcons();
     }
+    if (window.PureLeeCompare) {
+      window.PureLeeCompare.syncButtons();
+    }
   }
 
   function resetFilters() {
@@ -685,6 +691,9 @@
     });
     if (window.lucide) {
       window.lucide.createIcons();
+    }
+    if (window.PureLeeCompare) {
+      window.PureLeeCompare.syncButtons();
     }
   }
 
@@ -871,6 +880,9 @@
         card.outerHTML = cardMarkup(variant);
         if (window.lucide) {
           window.lucide.createIcons();
+        }
+        if (window.PureLeeCompare) {
+          window.PureLeeCompare.syncButtons();
         }
         var variantFocus = Array.prototype.filter.call(
           document.querySelectorAll('[data-card-variant]'),

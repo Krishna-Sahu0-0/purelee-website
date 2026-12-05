@@ -263,6 +263,10 @@
         '<button class="pl-btn pl-btn-outline pl-pdp-wishlist' + (isWishlisted(product.id) ? ' is-active' : '') +
           '" type="button" data-pdp-wishlist aria-pressed="' + String(isWishlisted(product.id)) +
           '"><i data-lucide="heart" aria-hidden="true"></i>Save to Wishlist</button>' +
+        (product.category !== 'spares'
+          ? '<button class="pl-compare-btn" type="button" data-pl-compare-toggle="' + escapeHtml(product.id) +
+            '" aria-pressed="false"><i data-lucide="scale" aria-hidden="true"></i><span data-pl-compare-label>Compare</span></button>'
+          : '') +
       '</div>' +
       '<div class="pl-pdp-assurances" aria-label="PureLee purchase assurances">' +
         '<div><i data-lucide="shield-check" aria-hidden="true"></i><span>1-Yr Warranty</span></div>' +
@@ -346,7 +350,12 @@
       '<div class="pl-pdp-related-copy"><p>' + escapeHtml(categoryLabel(item.category)) + '</p>' +
         '<h3><a href="' + escapeHtml(productUrl(item)) + '">' + escapeHtml(item.name) + '</a></h3>' +
         '<strong>' + escapeHtml(formatPrice(price)) + '</strong>' +
-        '<div><button type="button" data-related-qv="' + escapeHtml(item.id) +
+        '<div>' +
+        (item.category !== 'spares'
+          ? '<button class="pl-compare-btn" type="button" data-pl-compare-toggle="' + escapeHtml(item.id) +
+            '" aria-pressed="false"><i data-lucide="scale" aria-hidden="true"></i><span data-pl-compare-label>Compare</span></button>'
+          : '') +
+        '<button type="button" data-related-qv="' + escapeHtml(item.id) +
           '">Quick View</button><button type="button" data-related-add="' +
           escapeHtml(item.id) + '">Add to Cart</button></div></div></article>';
   }
@@ -361,6 +370,9 @@
       ? related.map(relatedMarkup).join('')
       : '<p class="pl-pdp-related-empty">More compatible products are coming soon. Contact PureLee for help choosing.</p>';
     createIcons();
+    if (window.PureLeeCompare) {
+      window.PureLeeCompare.syncButtons();
+    }
   }
 
   function updateBreadcrumb() {
@@ -419,6 +431,9 @@
     attachGalleryGestures();
     if (window.lucide) {
       window.lucide.createIcons();
+    }
+    if (window.PureLeeCompare) {
+      window.PureLeeCompare.syncButtons();
     }
   }
 

@@ -289,6 +289,10 @@
             '<button class="pl-btn pl-btn-outline pl-qv-wishlist' + (wishlisted ? ' is-active' : '') +
               '" type="button" data-qv-wishlist aria-pressed="' + String(wishlisted) +
               '"><i data-lucide="heart" aria-hidden="true"></i>Wishlist</button>' +
+            (product.category !== 'spares'
+              ? '<button class="pl-compare-btn" type="button" data-pl-compare-toggle="' + escapeHtml(product.id) +
+                '" aria-pressed="false"><i data-lucide="scale" aria-hidden="true"></i><span data-pl-compare-label>Compare</span></button>'
+              : '') +
             '<a class="pl-btn pl-btn-outline" href="' + escapeHtml(productUrl(product)) +
               '">View Full Details <span aria-hidden="true">→</span></a>' +
             '<a class="pl-btn pl-btn-whatsapp" href="' + escapeHtml(whatsappUrl(product, quantity, whatsappPin)) +
@@ -298,6 +302,9 @@
       '</div>';
     if (window.lucide) {
       window.lucide.createIcons();
+    }
+    if (window.PureLeeCompare) {
+      window.PureLeeCompare.syncButtons();
     }
   }
 

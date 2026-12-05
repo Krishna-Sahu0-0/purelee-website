@@ -10,9 +10,11 @@
   <link rel="stylesheet" href="assets/css/design-system.css"/>
   <link rel="stylesheet" href="assets/css/navigation.css"/>
   <link rel="stylesheet" href="assets/css/hero.css"/>
+  <link rel="stylesheet" href="assets/css/home-products.css"/>
   <script src="https://unpkg.com/lucide@latest" defer></script>
   <script src="assets/js/ui-core.js" defer></script>
   <script src="assets/js/products-data.js" defer></script>
+  <script src="assets/js/home-products.js" defer></script>
   <script src="assets/js/navigation.js" defer></script>
   <script src="assets/js/hero.js" defer></script>
 </head>
@@ -213,61 +215,36 @@
   </div>
 </section>
 
-<!-- ── POPULAR PRODUCTS ── -->
-<div id="products" class="section section-gray">
-  <h2 class="section-title">Popular Product of the Month</h2>
-  <p class="section-subtitle">The easiest way to your favourite purifier</p>
+<section id="products" class="pl-products-hub" aria-labelledby="pl-products-title">
+  <div class="pl-products-inner">
+    <section class="pl-products-section" aria-labelledby="pl-products-title">
+      <header class="pl-products-heading">
+        <span class="pl-products-eyebrow">PureLee 500-Series</span>
+        <h2 id="pl-products-title">Find your signature finish</h2>
+        <p>Explore connected purification, thoughtfully designed in four distinctive colors.</p>
+      </header>
+      <div class="pl-series-explorer" data-pl-series-explorer aria-live="polite"></div>
+    </section>
 
-  <div class="products-grid">
-    <!-- Card 1 -->
-    <div class="product-card">
-      <div class="product-img">
-        <svg width="70" height="120" viewBox="0 0 70 120" fill="none">
-          <rect x="15" y="8" width="40" height="88" rx="8" fill="#cfd8dc"/>
-          <rect x="20" y="14" width="30" height="18" rx="4" fill="#b0bec5"/>
-          <circle cx="35" cy="56" r="14" fill="#90a4ae"/>
-          <rect x="26" y="98" width="7" height="14" rx="3" fill="#b0bec5"/>
-          <rect x="37" y="98" width="7" height="14" rx="3" fill="#b0bec5"/>
-        </svg>
+    <section class="pl-products-section pl-bestsellers" aria-labelledby="pl-bestsellers-title">
+      <header class="pl-products-heading">
+        <span class="pl-products-eyebrow">Made for every home</span>
+        <h2 id="pl-bestsellers-title">Popular Water Purifiers</h2>
+        <p>Browse PureLee’s featured purifiers, trusted classics, and genuine filter essentials.</p>
+      </header>
+      <div class="pl-category-strip" data-pl-category-pills aria-label="Filter products by category"></div>
+      <div class="pl-carousel-toolbar">
+        <span class="pl-carousel-status" data-pl-carousel-status aria-live="polite"></span>
+        <div class="pl-carousel-controls" aria-label="Product carousel controls">
+          <button type="button" data-pl-carousel-prev aria-label="Show previous products"><i data-lucide="chevron-left" aria-hidden="true"></i></button>
+          <button type="button" data-pl-carousel-next aria-label="Show next products"><i data-lucide="chevron-right" aria-hidden="true"></i></button>
+        </div>
       </div>
-      <div class="product-name">AQUA EDGE 7</div>
-      <div class="product-desc">RO+UV+UF+TDS CONTROL+AAA<br/>Bio Mineral Catridge</div>
-      <a href="#" class="btn-details">See details</a>
-    </div>
-
-    <!-- Card 2 -->
-    <div class="product-card">
-      <div class="product-img">
-        <svg width="70" height="120" viewBox="0 0 70 120" fill="none">
-          <rect x="12" y="6" width="46" height="92" rx="10" fill="#cfd8dc"/>
-          <rect x="18" y="12" width="34" height="20" rx="5" fill="#b0bec5"/>
-          <circle cx="35" cy="58" r="16" fill="#90a4ae"/>
-          <rect x="26" y="100" width="7" height="14" rx="3" fill="#b0bec5"/>
-          <rect x="37" y="100" width="7" height="14" rx="3" fill="#b0bec5"/>
-        </svg>
-      </div>
-      <div class="product-name">AQUA NATURAL GRAND</div>
-      <div class="product-desc">RO+UV+UF+TDS<br/>CONTROL+MINERALS</div>
-      <a href="#" class="btn-details">See details</a>
-    </div>
-
-    <!-- Card 3 -->
-    <div class="product-card">
-      <div class="product-img">
-        <svg width="70" height="120" viewBox="0 0 70 120" fill="none">
-          <rect x="15" y="8" width="40" height="86" rx="8" fill="#cfd8dc"/>
-          <rect x="20" y="14" width="30" height="16" rx="4" fill="#b0bec5"/>
-          <circle cx="35" cy="55" r="13" fill="#90a4ae"/>
-          <rect x="26" y="96" width="7" height="14" rx="3" fill="#b0bec5"/>
-          <rect x="37" y="96" width="7" height="14" rx="3" fill="#b0bec5"/>
-        </svg>
-      </div>
-      <div class="product-name">AQUA ALFA</div>
-      <div class="product-desc">RO+UV+UF+TDS CONTROL+AAA<br/>Mineral Catridge</div>
-      <a href="#" class="btn-details">See details</a>
-    </div>
+      <div class="pl-product-track" data-pl-product-track aria-label="Featured PureLee products"></div>
+    </section>
   </div>
-</div>
+  <noscript><p class="pl-products-noscript">Enable JavaScript to explore PureLee models, compare finishes, and browse current product information. Call +91 7008804323 for help choosing a purifier.</p></noscript>
+</section>
 
 <!-- ── CALL CTA ── -->
 <div id="amc" class="call-cta">

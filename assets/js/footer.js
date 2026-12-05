@@ -59,7 +59,8 @@
     }
     var products = document.getElementById('products');
     if (products) {
-      if (window.history && typeof window.history.replaceState === 'function') {
+      if (!document.querySelector('[data-shop-categories]') &&
+        window.history && typeof window.history.replaceState === 'function') {
         window.history.replaceState(null, '', '#products');
       }
       scrollToElement(products);

@@ -146,6 +146,11 @@
       return;
     }
 
+    if (trigger.hasAttribute('data-pl-search-trigger')) {
+      window.location.href = 'shop.html#shop-search';
+      return;
+    }
+
     fallbackToProducts(message);
   }
 
@@ -303,7 +308,8 @@
   window.PureLeeNav = {
     openDrawer: openDrawer,
     closeDrawer: closeDrawer,
-    syncBadges: syncBadges
+    syncBadges: syncBadges,
+    showToast: showToast
   };
 
   if (document.readyState === 'loading') {

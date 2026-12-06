@@ -518,8 +518,11 @@
     var continueButton = totals.itemCount
       ? '<button class="pl-btn pl-cart-continue" type="button" data-pl-cart-continue>Continue Shopping</button>'
       : '<a class="pl-btn pl-cart-continue" href="shop.html">Continue Shopping</a>';
+    var checkoutAction = totals.itemCount
+      ? '<a class="pl-btn pl-btn-primary pl-cart-checkout" href="checkout.html" data-pl-cart-checkout>Proceed to Checkout<i data-lucide="arrow-right" aria-hidden="true"></i></a>'
+      : '';
     var whatsappAction = totals.itemCount
-      ? '<a class="pl-btn pl-btn-whatsapp" href="' + escapeHtml(buildWhatsAppOrderUrl()) + '" target="_blank" rel="noopener noreferrer" data-pl-cart-whatsapp><i data-lucide="message-circle" aria-hidden="true"></i>Order on WhatsApp</a>'
+      ? '<a class="pl-btn pl-cart-whatsapp" href="' + escapeHtml(buildWhatsAppOrderUrl()) + '" target="_blank" rel="noopener noreferrer" data-pl-cart-whatsapp><i data-lucide="message-circle" aria-hidden="true"></i>Order on WhatsApp</a>'
       : '<button class="pl-btn pl-btn-whatsapp pl-cart-order-disabled" type="button" disabled><i data-lucide="message-circle" aria-hidden="true"></i>Order on WhatsApp</button>';
     return '<div class="pl-cart-summary" aria-label="Order summary">' +
         '<div class="pl-cart-summary-row"><span>Items Subtotal</span><strong>' + formatPrice(totals.subtotal) + '</strong></div>' +
@@ -528,7 +531,7 @@
         '<div class="pl-cart-summary-row is-total"><span>Order Total</span><strong>' + formatPrice(totals.subtotal) + '</strong></div>' +
       '</div>' +
       (pin ? '<p class="pl-cart-pincode">' + escapeHtml(pin) + '</p>' : '') +
-      '<div class="pl-cart-actions">' + whatsappAction + continueButton + '</div>';
+      '<div class="pl-cart-actions">' + checkoutAction + whatsappAction + continueButton + '</div>';
   }
 
   function render() {
@@ -670,6 +673,15 @@
   function handleClick(event) {
     var target = event.target instanceof Element ? event.target : null;
     if (!target) {
+      return;
+    }
+    var checkoutLink = target.closest('[data-pl-cart-checkout]');
+    if (checkoutLink && /(?:^|\/)checkout\.html$/.test(window.location.pathname)) {
+      event.preventDefault();
+      close();
+      if (window.PureLeeCheckout && typeof window.PureLeeCheckout.scrollToCheckout === 'function') {
+        window.PureLeeCheckout.scrollToCheckout();
+      }
       return;
     }
     var closeButton = target.closest('[data-pl-cart-close], [data-pl-cart-backdrop], [data-pl-cart-continue]');

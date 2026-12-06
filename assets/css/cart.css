@@ -499,6 +499,17 @@
   min-height: 48px;
 }
 
+.pl-cart-whatsapp {
+  border-color: #BBF7D0;
+  color: #166534;
+  background: #F0FDF4;
+}
+
+.pl-cart-whatsapp:hover {
+  border-color: #86EFAC;
+  background: #DCFCE7;
+}
+
 .pl-cart-order-disabled {
   opacity: 0.55;
   cursor: not-allowed;

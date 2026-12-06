@@ -31,7 +31,7 @@
         return total + 1;
       }
 
-      var quantity = Number(item.quantity);
+      var quantity = Number(item.qty || item.quantity);
       return total + (Number.isFinite(quantity) && quantity > 0 ? quantity : 1);
     }, 0);
   }

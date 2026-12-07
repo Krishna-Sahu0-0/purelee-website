@@ -178,6 +178,18 @@
     if (code) els.claimCode.value = code.trim().toUpperCase();
   }
 
+  const tdsCard = els.tdsValue.closest("[data-tds-state]");
+  const pumpCard = els.pumpStatusValue.closest("[data-pump-state]");
+  const ledIndicator = document.getElementById("hwLedIndicator");
+  const ledText = document.getElementById("hwLedText");
+
+  function showHardwareState(tds, pump, led, label) {
+    if (tdsCard) tdsCard.dataset.tdsState = tds;
+    if (pumpCard) pumpCard.dataset.pumpState = pump;
+    if (ledIndicator) ledIndicator.dataset.ledState = led;
+    if (ledText) ledText.textContent = label;
+  }
+
   function renderConnectionState() {
     const dev = getActiveDevice();
     if (!dev) {
@@ -187,6 +199,11 @@
 
     const tz = dev.timezone || "Asia/Kolkata";
     const online = isDeviceOnline(latestTelemetry);
+
+    if (!online) {
+      showHardwareState("neutral", "neutral", "off", latestTelemetry
+        ? "Service LED: Device offline" : "Service LED: Waiting for telemetry");
+    }
 
     els.devLastSeen.textContent = latestTelemetry
       ? formatDisplayTimestamp(latestTelemetry.last_seen_at, tz)
@@ -545,6 +562,34 @@
       uvLocked,
       "UV Filter limit reached \u2014 machine locked (Red LED solid ON)"
     );
+
+    if (online) {
+      const running = !uvLocked && !t.startup_hold && t.pump_running;
+      const filterDue = t.pre_expired || (t.pre_remaining_l != null && els.preBar.classList.contains("bar-bad")) ||
+        [els.sedBar, els.preCarbBar, els.postCarbBar, els.ufBar].some(bar => bar.classList.contains("bar-bad"));
+      const tdsState = highTdsWarn || t.tds_sensor_fault ? "warn" : "good";
+      const pumpState = running ? "running" : "stopped";
+      if (uvLocked) {
+        showHardwareState(tdsState, pumpState, "solid", "Red LED Solid ON (7,000 L UV Lock • Pump Stopped)");
+      } else if (running && (highTdsWarn || filterDue)) {
+        showHardwareState(tdsState, pumpState, "blink", "Red LED Blinking (Warning Active • Pump Running)");
+      } else {
+        const label = t.tds_sensor_fault || t.unexpected_flow ? "Service LED: Check purifier" :
+          running ? "Service LED: Off (Normal Operation)" : "Service LED: Off";
+        showHardwareState(tdsState, pumpState, "off", label);
+      }
+    }
+  }
+
+  function chartGradient(topColor, bottomColor) {
+    return ({ chart }) => {
+      const area = chart.chartArea;
+      if (!area) return bottomColor;
+      const gradient = chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
+      gradient.addColorStop(0, topColor);
+      gradient.addColorStop(1, bottomColor);
+      return gradient;
+    };
   }
 
   function renderCharts() {
@@ -568,6 +613,17 @@
       dayValues.push(Number((usageMap.get(key) || 0).toFixed(2)));
     }
 
+    const tickFont = { family: "Inter, sans-serif", size: 11 };
+    const ticks = { font: tickFont, color: "#475569", autoSkip: true, maxTicksLimit: 7, maxRotation: 0 };
+    const grid = { color: "rgba(15, 23, 42, 0.07)" };
+    const tooltip = {
+      backgroundColor: "#061529",
+      cornerRadius: 10,
+      padding: 10,
+      titleFont: { family: "'Plus Jakarta Sans', sans-serif" },
+      bodyFont: tickFont
+    };
+
     const usageCtx = document.getElementById("usageChart").getContext("2d");
     if (usageChartInstance) usageChartInstance.destroy();
     usageChartInstance = new window.Chart(usageCtx, {
@@ -578,17 +634,22 @@
           {
             label: "Litres Used",
             data: dayValues,
-            backgroundColor: "#1565c0",
-            borderRadius: 4,
+            backgroundColor: chartGradient("#00A8E8", "#0F3D8A"),
+            borderRadius: 6,
+            borderSkipped: false,
           },
         ],
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
+        plugins: {
+          legend: { display: false },
+          tooltip: { ...tooltip, callbacks: { label: item => item.parsed.y.toFixed(1) + " L" } }
+        },
         scales: {
-          y: { beginAtZero: true, title: { display: true, text: "Litres" } },
+          x: { ticks, grid: { display: false } },
+          y: { ticks, grid, beginAtZero: true, title: { display: true, text: "Litres", font: tickFont } },
         },
       },
     });
@@ -617,17 +678,18 @@
           {
             label: "TDS (ppm)",
             data: tdsSeries,
-            borderColor: "#1a2a6c",
-            backgroundColor: "rgba(26,42,108,0.1)",
-            tension: 0.25,
+            borderColor: "#00A8E8",
+            backgroundColor: chartGradient("rgba(0,168,232,.25)", "rgba(0,168,232,.02)"),
+            fill: true,
+            tension: 0.35,
             yAxisID: "y",
           },
           {
             label: "Flow (L/min)",
             data: flowSeries,
-            borderColor: "#16864b",
-            backgroundColor: "rgba(22,134,75,0.1)",
-            tension: 0.25,
+            borderColor: "#22C55E",
+            backgroundColor: "rgba(34,197,94,.12)",
+            tension: 0.35,
             yAxisID: "y1",
           },
         ],
@@ -635,13 +697,20 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        plugins: {
+          tooltip,
+          legend: { labels: { font: tickFont, usePointStyle: true, boxWidth: 8 } }
+        },
+        elements: { point: { radius: 2, hoverRadius: 5 }, line: { borderWidth: 2 } },
         scales: {
-          y: { beginAtZero: true, position: "left", title: { display: true, text: "ppm" } },
+          x: { ticks, grid: { display: false } },
+          y: { ticks, grid, beginAtZero: true, position: "left", title: { display: true, text: "ppm", font: tickFont } },
           y1: {
             beginAtZero: true,
             position: "right",
+            ticks,
             grid: { drawOnChartArea: false },
-            title: { display: true, text: "L/min" },
+            title: { display: true, text: "L/min", font: tickFont },
           },
         },
       },
@@ -662,6 +731,10 @@
 
     for (const ev of events) {
       const li = document.createElement("li");
+      li.className = "sp-event";
+      const typeParts = ev.event_type.toLowerCase().split(/[^a-z]+/);
+      if (typeParts.includes("lock") || typeParts.includes("locked")) li.classList.add("sp-event-lock");
+      else if (typeParts.includes("alert") || typeParts.includes("warning")) li.classList.add("sp-event-warning");
       const left = document.createElement("div");
       const typeSpan = document.createElement("span");
       typeSpan.className = "sp-event-type";

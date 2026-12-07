@@ -221,103 +221,147 @@
 
         <!-- TDS & PUMP STATUS -->
         <div class="sp-two-col sp-readings">
-          <div class="sp-card">
+          <div class="sp-card" data-tds-state="neutral">
             <div class="sp-card-label"><i data-lucide="waves" aria-hidden="true"></i>TDS Water Quality</div>
             <div class="sp-status-val" id="tdsValue">-- ppm</div>
             <div id="tdsStatusText" class="sp-kpi-sub">--</div>
             <div id="tdsRecoveryText" class="sp-kpi-sub"></div>
           </div>
 
-          <div class="sp-card">
+          <div class="sp-card" data-pump-state="neutral">
             <div class="sp-card-label"><i data-lucide="shield-check" aria-hidden="true"></i>Pump &amp; Protection Status</div>
             <div class="sp-status-val" id="pumpStatusValue">--</div>
             <div id="pumpStatusDesc" class="sp-kpi-sub">--</div>
+            <div class="sp-hardware-led" id="hwLedIndicator" data-led-state="off"><span id="hwLedText">Service LED: Waiting for telemetry</span></div>
           </div>
         </div>
 
-        <!-- FILTER LIFE (6 INDIVIDUAL STAGES) -->
-        <div class="sp-three-col">
-          <div class="sp-card">
-            <div class="sp-filter-head">
-              <div class="sp-card-label">Pre-Filter (3,500 L)</div>
-              <span class="sp-filter-pct" id="prePct">--%</span>
+        <section aria-labelledby="filter-health-title">
+          <header class="sp-section-head">
+            <h2 id="filter-health-title">6-Stage Individual Filter Health</h2>
+            <div class="sp-filter-links">
+              <a href="product.html?slug=purelee-complete-6-stage-annual-service-kit">Order Annual 6-Stage Kit →</a>
+              <a href="services.html?service=filter-replacement#book-service">Book Filter Replacement</a>
             </div>
-            <div class="sp-kpi-val" id="preRem">-- L</div>
-            <div class="sp-bar-track"><div class="sp-bar-fill" id="preBar"></div></div>
-            <div class="sp-filter-note" id="preNote">--</div>
-          </div>
+          </header>
+          <div class="sp-three-col">
+            <article class="sp-card sp-filter-card">
+              <div class="sp-filter-meta"><span>STAGE 01</span><span>Rated 3,500 L</span></div>
+              <div class="sp-filter-head">
+                <h3>Pre-Filter</h3>
+                <span class="sp-filter-pct" id="prePct">--%</span>
+              </div>
+              <div class="sp-kpi-val" id="preRem">-- L</div>
+              <div class="sp-bar-track" aria-hidden="true"><div class="sp-bar-fill" id="preBar"></div></div>
+              <div class="sp-filter-note" id="preNote">--</div>
+              <div class="sp-filter-foot">
+                <span>Blinks LED</span>
+                <a href="product.html?slug=purelee-pre-filter-candle" aria-label="Order replacement for Pre-Filter">Order Replacement →</a>
+              </div>
+            </article>
 
-          <div class="sp-card">
-            <div class="sp-filter-head">
-              <div class="sp-card-label">Sediment Filter (6,000 L)</div>
-              <span class="sp-filter-pct" id="sedPct">--%</span>
-            </div>
-            <div class="sp-kpi-val" id="sedRem">-- L</div>
-            <div class="sp-bar-track"><div class="sp-bar-fill" id="sedBar"></div></div>
-            <div class="sp-filter-note" id="sedNote">--</div>
-          </div>
+            <article class="sp-card sp-filter-card">
+              <div class="sp-filter-meta"><span>STAGE 02</span><span>Rated 6,000 L</span></div>
+              <div class="sp-filter-head">
+                <h3>Sediment Filter</h3>
+                <span class="sp-filter-pct" id="sedPct">--%</span>
+              </div>
+              <div class="sp-kpi-val" id="sedRem">-- L</div>
+              <div class="sp-bar-track" aria-hidden="true"><div class="sp-bar-fill" id="sedBar"></div></div>
+              <div class="sp-filter-note" id="sedNote">--</div>
+              <div class="sp-filter-foot">
+                <span>Blinks LED</span>
+                <a href="product.html?slug=purelee-sediment-filter" aria-label="Order replacement for Sediment Filter">Order Replacement →</a>
+              </div>
+            </article>
 
-          <div class="sp-card">
-            <div class="sp-filter-head">
-              <div class="sp-card-label">Pre-Carbon (6,000 L)</div>
-              <span class="sp-filter-pct" id="preCarbPct">--%</span>
-            </div>
-            <div class="sp-kpi-val" id="preCarbRem">-- L</div>
-            <div class="sp-bar-track"><div class="sp-bar-fill" id="preCarbBar"></div></div>
-            <div class="sp-filter-note" id="preCarbNote">--</div>
-          </div>
+            <article class="sp-card sp-filter-card">
+              <div class="sp-filter-meta"><span>STAGE 03</span><span>Rated 6,000 L</span></div>
+              <div class="sp-filter-head">
+                <h3>Pre-Carbon</h3>
+                <span class="sp-filter-pct" id="preCarbPct">--%</span>
+              </div>
+              <div class="sp-kpi-val" id="preCarbRem">-- L</div>
+              <div class="sp-bar-track" aria-hidden="true"><div class="sp-bar-fill" id="preCarbBar"></div></div>
+              <div class="sp-filter-note" id="preCarbNote">--</div>
+              <div class="sp-filter-foot">
+                <span>Blinks LED</span>
+                <a href="product.html?slug=purelee-pre-carbon-filter" aria-label="Order replacement for Pre-Carbon">Order Replacement →</a>
+              </div>
+            </article>
 
-          <div class="sp-card">
-            <div class="sp-filter-head">
-              <div class="sp-card-label">Post-Carbon (6,500 L)</div>
-              <span class="sp-filter-pct" id="postCarbPct">--%</span>
-            </div>
-            <div class="sp-kpi-val" id="postCarbRem">-- L</div>
-            <div class="sp-bar-track"><div class="sp-bar-fill" id="postCarbBar"></div></div>
-            <div class="sp-filter-note" id="postCarbNote">--</div>
-          </div>
+            <article class="sp-card sp-filter-card">
+              <div class="sp-filter-meta"><span>STAGE 04</span><span>Rated 6,500 L</span></div>
+              <div class="sp-filter-head">
+                <h3>Post-Carbon</h3>
+                <span class="sp-filter-pct" id="postCarbPct">--%</span>
+              </div>
+              <div class="sp-kpi-val" id="postCarbRem">-- L</div>
+              <div class="sp-bar-track" aria-hidden="true"><div class="sp-bar-fill" id="postCarbBar"></div></div>
+              <div class="sp-filter-note" id="postCarbNote">--</div>
+              <div class="sp-filter-foot">
+                <span>Blinks LED</span>
+                <a href="product.html?slug=purelee-post-carbon-filter" aria-label="Order replacement for Post-Carbon">Order Replacement →</a>
+              </div>
+            </article>
 
-          <div class="sp-card">
-            <div class="sp-filter-head">
-              <div class="sp-card-label">UF Membrane (6,500 L)</div>
-              <span class="sp-filter-pct" id="ufPct">--%</span>
-            </div>
-            <div class="sp-kpi-val" id="ufRem">-- L</div>
-            <div class="sp-bar-track"><div class="sp-bar-fill" id="ufBar"></div></div>
-            <div class="sp-filter-note" id="ufNote">--</div>
-          </div>
+            <article class="sp-card sp-filter-card">
+              <div class="sp-filter-meta"><span>STAGE 05</span><span>Rated 6,500 L</span></div>
+              <div class="sp-filter-head">
+                <h3>UF Membrane</h3>
+                <span class="sp-filter-pct" id="ufPct">--%</span>
+              </div>
+              <div class="sp-kpi-val" id="ufRem">-- L</div>
+              <div class="sp-bar-track" aria-hidden="true"><div class="sp-bar-fill" id="ufBar"></div></div>
+              <div class="sp-filter-note" id="ufNote">--</div>
+              <div class="sp-filter-foot">
+                <span>Blinks LED</span>
+                <a href="product.html?slug=purelee-uf-membrane" aria-label="Order replacement for UF Membrane">Order Replacement →</a>
+              </div>
+            </article>
 
-          <div class="sp-card">
-            <div class="sp-filter-head">
-              <div class="sp-card-label">UV Filter (7,000 L)</div>
-              <span class="sp-filter-pct" id="uvPct">--%</span>
-            </div>
-            <div class="sp-kpi-val" id="uvRem">-- L</div>
-            <div class="sp-bar-track"><div class="sp-bar-fill" id="uvBar"></div></div>
-            <div class="sp-filter-note" id="uvNote">--</div>
+            <article class="sp-card sp-filter-card">
+              <div class="sp-filter-meta"><span>STAGE 06</span><span>Rated 7,000 L</span></div>
+              <div class="sp-filter-head">
+                <h3>UV Filter</h3>
+                <span class="sp-filter-pct" id="uvPct">--%</span>
+              </div>
+              <div class="sp-kpi-val" id="uvRem">-- L</div>
+              <div class="sp-bar-track" aria-hidden="true"><div class="sp-bar-fill" id="uvBar"></div></div>
+              <div class="sp-filter-note" id="uvNote">--</div>
+              <div class="sp-filter-foot">
+                <span>Auto-Stops Pump</span>
+                <a href="product.html?slug=purelee-uv-filter-lamp-assembly" aria-label="Order replacement for UV Filter">Order Replacement →</a>
+              </div>
+            </article>
           </div>
-        </div>
+        </section>
 
         <!-- CHARTS -->
         <div class="sp-two-col">
           <div class="sp-card">
-            <div class="sp-card-label">Daily Water Usage (Last 14 Days, IST)</div>
+            <h2 class="sp-card-label"><i data-lucide="bar-chart-3" aria-hidden="true"></i>Daily Water Usage</h2>
+            <p class="sp-kpi-sub">Daily purified litres (IST) · Last 14 days</p>
             <div class="sp-chart-box">
-              <canvas id="usageChart"></canvas>
+              <canvas id="usageChart" role="img" aria-label="Daily purified litres over the last 14 days"></canvas>
             </div>
           </div>
 
           <div class="sp-card">
-            <div class="sp-card-label">Recent TDS &amp; Flow Trend</div>
+            <h2 class="sp-card-label"><i data-lucide="activity" aria-hidden="true"></i>Recent TDS &amp; Flow Trend</h2>
+            <p class="sp-kpi-sub">Recent TDS (ppm) vs. dispensing flow</p>
             <div class="sp-chart-box">
-              <canvas id="tdsChart"></canvas>
+              <canvas id="tdsChart" role="img" aria-label="Recent TDS and dispensing flow trend"></canvas>
             </div>
           </div>
         </div>
 
         <!-- SERVICE EVENTS (READ-ONLY) -->
         <div class="sp-card">
-          <div class="sp-card-label">Service &amp; Maintenance Log</div>
+          <header class="sp-section-head">
+            <h2>Service &amp; Maintenance Log</h2>
+            <a href="services.html#book-service">Book Technician Visit</a>
+          </header>
           <ul id="eventsList" class="sp-events-list">
             <li><span class="sp-kpi-sub">Loading service history...</span></li>
           </ul>

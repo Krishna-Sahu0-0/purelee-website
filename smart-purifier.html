@@ -1,39 +1,102 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Smart Purifier Portal – PureLee Water Purifiers</title>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="style.css"/>
+  <meta name="theme-color" content="#061529"/>
+  <meta name="description" content="Sign in to your PureLee smart purifier to monitor live water quality, consumption, pump protection and six individual filters."/>
+  <title>Smart Purifier Portal | PureLee Smart Water Purifier</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="assets/css/design-system.css"/>
+  <link rel="stylesheet" href="assets/css/navigation.css"/>
+  <link rel="stylesheet" href="assets/css/cart.css"/>
+  <link rel="stylesheet" href="assets/css/footer.css"/>
   <link rel="stylesheet" href="assets/css/smart-purifier.css"/>
+  <script src="https://unpkg.com/lucide@latest" defer></script>
 </head>
-<body>
-
-<!-- NAVBAR -->
-<nav>
-  <a href="index.html" class="nav-logo">PureLee</a>
-  <ul class="nav-links">
-    <li><a href="index.html">Home</a></li>
-    <li><a href="index.html#services">Service</a></li>
-    <li><a href="smart-purifier.html" class="nav-active">Smart Purifier</a></li>
-    <li><a href="tel:+917008804323">Contact Us</a></li>
-  </ul>
-</nav>
-
-<!-- PORTAL HEADER -->
-<div class="sp-hero-bar">
-  <div class="sp-hero-inner">
-    <div>
-      <h1>PURELEE Smart Water Purifier</h1>
-      <p>Live water quality, consumption analytics, filter life &amp; pump protection status</p>
+<body id="top" class="sp-page">
+  <div class="pl-announcement" data-pl-announcement>
+    <div class="pl-announcement-inner">
+      <p class="pl-announcement-message"><i data-lucide="droplets" aria-hidden="true"></i><a href="tel:+917008804323">Free Installation &amp; Home Water TDS Test <span aria-hidden="true">•</span> Odisha &amp; Berhampur <span aria-hidden="true">•</span> Call +91 7008804323</a></p>
+      <button class="pl-announcement-dismiss" type="button" data-pl-announcement-dismiss aria-label="Dismiss announcement">&times;</button>
     </div>
-    <div id="heroOnlineBadge"></div>
   </div>
-</div>
 
-<!-- MAIN PORTAL -->
-<main class="sp-main">
+  <header class="pl-header">
+    <div class="pl-header-inner pl-container">
+      <a class="pl-brand" href="index.html#top" aria-label="PureLee home">
+        <svg class="pl-brand-mark" viewBox="0 0 42 42" fill="none" aria-hidden="true"><path d="M21 3.5C17.3 9.2 9.6 17.1 9.6 24.7A11.4 11.4 0 0 0 21 36.1a11.4 11.4 0 0 0 11.4-11.4C32.4 17.1 24.7 9.2 21 3.5Z" fill="#00A8E8"/><path d="M17.3 25.9c3.4-5.3 8-7.9 13.4-8.1-1 5.7-4.1 9.6-9.4 11.3-1.6.5-3.1-.1-4-1.3" fill="#22C55E"/><path d="M17.5 29.1c2.4-2.7 5.3-5.1 9.3-7" stroke="#fff" stroke-linecap="round" stroke-width="1.5"/><path d="M14.4 23.3c.4-3.1 2.2-6.1 5.3-9" stroke="#fff" stroke-linecap="round" stroke-width="1.5" opacity=".8"/></svg>
+        <span class="pl-brand-copy"><span class="pl-brand-name">PureLee</span><span class="pl-brand-caption">SMART WATER PURIFIER</span></span>
+      </a>
+      <nav class="pl-desktop-nav" aria-label="Primary navigation">
+        <a href="index.html#top">Home</a>
+        <a href="shop.html#products">Purifiers</a>
+        <a href="compare.html">Compare</a>
+        <a href="index.html#filtration">Smart RO</a>
+        <a href="services.html">Services</a>
+        <a href="amc.html">AMC Plans</a>
+        <a class="pl-portal-link" href="smart-purifier.html" aria-current="page"><span class="pl-live-dot" aria-hidden="true"></span>Smart Portal</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <div class="pl-header-actions">
+        <button class="pl-icon-button" type="button" data-pl-search-trigger aria-label="Search purifiers"><i data-lucide="search" aria-hidden="true"></i></button>
+        <button class="pl-icon-button" type="button" data-pl-wishlist-trigger aria-label="Open wishlist"><i data-lucide="heart" aria-hidden="true"></i><span class="pl-count-badge" data-pl-wishlist-count hidden></span></button>
+        <button class="pl-icon-button" type="button" data-pl-cart-trigger aria-label="Open cart"><i data-lucide="shopping-bag" aria-hidden="true"></i><span class="pl-count-badge pl-cart-badge" data-pl-cart-count hidden></span></button>
+        <a class="pl-btn pl-btn-primary pl-header-cta" href="contact.html#contact-inquiry"><i data-lucide="message-square" aria-hidden="true"></i>Send Inquiry</a>
+        <button class="pl-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="pl-drawer"><i data-lucide="menu" aria-hidden="true"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="pl-drawer-backdrop" data-pl-drawer-backdrop aria-hidden="true"></div>
+  <aside class="pl-drawer" id="pl-drawer" role="dialog" aria-modal="true" aria-label="PureLee navigation menu" aria-hidden="true" inert>
+    <div class="pl-drawer-header">
+      <a class="pl-brand" href="index.html#top" aria-label="PureLee home">
+        <svg class="pl-brand-mark" viewBox="0 0 42 42" fill="none" aria-hidden="true"><path d="M21 3.5C17.3 9.2 9.6 17.1 9.6 24.7A11.4 11.4 0 0 0 21 36.1a11.4 11.4 0 0 0 11.4-11.4C32.4 17.1 24.7 9.2 21 3.5Z" fill="#00A8E8"/><path d="M17.3 25.9c3.4-5.3 8-7.9 13.4-8.1-1 5.7-4.1 9.6-9.4 11.3-1.6.5-3.1-.1-4-1.3" fill="#22C55E"/><path d="M17.5 29.1c2.4-2.7 5.3-5.1 9.3-7" stroke="#fff" stroke-linecap="round" stroke-width="1.5"/><path d="M14.4 23.3c.4-3.1 2.2-6.1 5.3-9" stroke="#fff" stroke-linecap="round" stroke-width="1.5" opacity=".8"/></svg>
+        <span class="pl-brand-copy"><span class="pl-brand-name">PureLee</span><span class="pl-brand-caption">SMART WATER PURIFIER</span></span>
+      </a>
+      <button class="pl-drawer-close" type="button" aria-label="Close navigation menu"><i data-lucide="x" aria-hidden="true"></i></button>
+    </div>
+    <div class="pl-drawer-promo"><a href="smart-purifier.html"><span class="pl-drawer-promo-icon"><i data-lucide="activity" aria-hidden="true"></i></span><span class="pl-drawer-promo-copy">Live TDS &amp; 6-Stage Filter Monitor<small>Open Portal</small></span><i class="pl-drawer-promo-arrow" data-lucide="arrow-up-right" aria-hidden="true"></i></a></div>
+    <nav class="pl-drawer-links" aria-label="Mobile navigation">
+      <a href="index.html#top"><i data-lucide="house" aria-hidden="true"></i>Home<i class="pl-drawer-chevron" data-lucide="chevron-right" aria-hidden="true"></i></a>
+      <a href="shop.html#products"><i data-lucide="droplets" aria-hidden="true"></i>Purifiers<i class="pl-drawer-chevron" data-lucide="chevron-right" aria-hidden="true"></i></a>
+      <a href="quiz.html"><i data-lucide="sparkles" aria-hidden="true"></i>Find My Purifier<i class="pl-drawer-chevron" data-lucide="chevron-right" aria-hidden="true"></i></a>
+      <a href="compare.html"><i data-lucide="scale" aria-hidden="true"></i>Compare Purifiers<i class="pl-drawer-chevron" data-lucide="chevron-right" aria-hidden="true"></i></a>
+      <a href="index.html#filtration"><i data-lucide="waves" aria-hidden="true"></i>Smart RO<i class="pl-drawer-chevron" data-lucide="chevron-right" aria-hidden="true"></i></a>
+      <a href="services.html"><i data-lucide="wrench" aria-hidden="true"></i>Services<i class="pl-drawer-chevron" data-lucide="chevron-right" aria-hidden="true"></i></a>
+      <a href="amc.html"><i data-lucide="shield-check" aria-hidden="true"></i>AMC Plans<i class="pl-drawer-chevron" data-lucide="chevron-right" aria-hidden="true"></i></a>
+      <a href="smart-purifier.html" aria-current="page"><i data-lucide="activity" aria-hidden="true"></i>Smart Portal<span class="pl-live-dot" aria-hidden="true"></span><i class="pl-drawer-chevron" data-lucide="chevron-right" aria-hidden="true"></i></a>
+      <a href="contact.html"><i data-lucide="headset" aria-hidden="true"></i>Contact<i class="pl-drawer-chevron" data-lucide="chevron-right" aria-hidden="true"></i></a>
+    </nav>
+    <a class="pl-btn pl-btn-primary pl-drawer-booking" href="contact.html#contact-inquiry"><i data-lucide="message-square" aria-hidden="true"></i>Send Inquiry</a>
+    <div class="pl-drawer-utilities">
+      <a class="pl-drawer-utility pl-drawer-utility-call" href="tel:+917008804323"><i data-lucide="phone" aria-hidden="true"></i><span>Call +91 7008804323</span></a>
+      <a class="pl-drawer-utility pl-drawer-utility-whatsapp" href="https://wa.me/917008804323?text=Hi%20PureLee%2C%20I%20would%20like%20help%20with%20a%20water%20purifier." target="_blank" rel="noopener noreferrer"><i data-lucide="message-circle" aria-hidden="true"></i><span>WhatsApp Chat</span></a>
+    </div>
+  </aside>
+
+  <nav class="pl-mobile-bar" aria-label="Quick navigation">
+    <a class="pl-mobile-bar-item" href="index.html#top"><i data-lucide="house" aria-hidden="true"></i><span>Home</span></a>
+    <a class="pl-mobile-bar-item" href="shop.html#products"><i data-lucide="droplets" aria-hidden="true"></i><span>Shop</span></a>
+    <a class="pl-mobile-bar-item pl-mobile-bar-item-spotlight" href="smart-purifier.html" aria-current="page"><span class="pl-live-dot" aria-hidden="true"></span><i data-lucide="activity" aria-hidden="true"></i><span>Smart IoT</span></a>
+    <button class="pl-mobile-bar-item" type="button" data-pl-cart-trigger aria-label="Open cart"><i data-lucide="shopping-bag" aria-hidden="true"></i><span>Cart</span><span class="pl-count-badge pl-cart-badge" data-pl-cart-count hidden></span></button>
+    <a class="pl-mobile-bar-item pl-mobile-bar-item-whatsapp" href="https://wa.me/917008804323?text=Hi%20PureLee%2C%20I%20would%20like%20help%20with%20a%20water%20purifier." target="_blank" rel="noopener noreferrer"><i data-lucide="message-circle" aria-hidden="true"></i><span>WhatsApp</span></a>
+  </nav>
+
+  <section class="sp-hero-bar" aria-labelledby="sp-title">
+    <div class="pl-container sp-hero-inner">
+      <div>
+        <nav class="sp-breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true"> / </span><span aria-current="page">Smart Purifier Portal</span></nav>
+        <p class="sp-eyebrow"><i data-lucide="radio" aria-hidden="true"></i>Live Cloud Telemetry • v2.2.0 6-Stage Engine</p>
+        <h1 id="sp-title">PURELEE Smart Water Purifier</h1>
+        <p>Live water quality, consumption analytics, 6-stage filter life &amp; pump protection status</p>
+      </div>
+      <div class="sp-hero-tools"><div id="heroOnlineBadge"></div><a href="services.html#book-service"><i data-lucide="wrench" aria-hidden="true"></i>Technician help</a></div>
+    </div>
+  </section>
+
+<main id="main-content" class="sp-main">
   <div class="sp-container">
 
     <div id="configWarning" class="sp-notice sp-hidden">
@@ -42,30 +105,43 @@
 
     <!-- AUTH VIEW -->
     <section id="authSection" class="sp-auth-wrap sp-hidden">
-      <div class="sp-auth-tabs">
-        <button type="button" id="tabSignIn" class="sp-auth-tab active">Sign In</button>
-        <button type="button" id="tabSignUp" class="sp-auth-tab">Create Account</button>
+      <div class="sp-auth-panel">
+        <h2><i data-lucide="key-round" aria-hidden="true"></i>Purifier account</h2>
+        <div class="sp-auth-tabs">
+          <button type="button" id="tabSignIn" class="sp-auth-tab active">Sign In</button>
+          <button type="button" id="tabSignUp" class="sp-auth-tab">Create Account</button>
+        </div>
+
+        <form id="authForm">
+          <div id="fullNameGroup" class="sp-field sp-hidden">
+            <label for="authFullName">Full Name</label>
+            <input type="text" id="authFullName" autocomplete="name" placeholder="Enter your name" />
+          </div>
+
+          <div class="sp-field">
+            <label for="authEmail">Email Address</label>
+            <input type="email" id="authEmail" required autocomplete="email" placeholder="you@example.com" />
+          </div>
+
+          <div class="sp-field">
+            <label for="authPassword">Password</label>
+            <input type="password" id="authPassword" required minlength="6" autocomplete="current-password" placeholder="Minimum 6 characters" />
+          </div>
+
+          <button type="submit" id="authSubmitBtn" class="sp-btn sp-btn-primary sp-btn-full">Sign In</button>
+          <div id="authMsg" class="sp-msg sp-hidden" role="status"></div>
+        </form>
       </div>
-
-      <form id="authForm">
-        <div id="fullNameGroup" class="sp-field sp-hidden">
-          <label for="authFullName">Full Name</label>
-          <input type="text" id="authFullName" autocomplete="name" placeholder="Enter your name" />
-        </div>
-
-        <div class="sp-field">
-          <label for="authEmail">Email Address</label>
-          <input type="email" id="authEmail" required autocomplete="email" placeholder="you@example.com" />
-        </div>
-
-        <div class="sp-field">
-          <label for="authPassword">Password</label>
-          <input type="password" id="authPassword" required minlength="6" autocomplete="current-password" placeholder="Minimum 6 characters" />
-        </div>
-
-        <button type="submit" id="authSubmitBtn" class="sp-btn sp-btn-primary sp-btn-full">Sign In</button>
-        <div id="authMsg" class="sp-msg sp-hidden"></div>
-      </form>
+      <aside class="sp-features">
+        <h2>Your purifier at a glance</h2>
+        <ul>
+          <li><i data-lucide="activity" aria-hidden="true"></i>Live TDS &amp; blinking alert monitoring</li>
+          <li><i data-lucide="layers" aria-hidden="true"></i>Six individual filter gauges, 3,500 L – 7,000 L</li>
+          <li><i data-lucide="chart-column" aria-hidden="true"></i>14-day consumption analytics in IST</li>
+          <li><i data-lucide="qr-code" aria-hidden="true"></i>Claim with a QR sticker or Device ID</li>
+        </ul>
+        <a href="shop.html?category=smart-ro">Don’t own a Smart RO yet? Explore Purifiers →</a>
+      </aside>
     </section>
 
     <!-- DASHBOARD SECTION -->
@@ -74,7 +150,7 @@
       <!-- TOP BAR -->
       <div class="sp-topbar">
         <div class="sp-user-info">
-          Signed in as <strong id="userEmailLabel">--</strong>
+          <i data-lucide="circle-user-round" aria-hidden="true"></i><span>Signed in as <strong id="userEmailLabel">--</strong></span>
         </div>
         <div class="sp-topbar-actions">
           <div id="deviceSelectWrap" class="sp-device-select-wrap sp-hidden">
@@ -87,8 +163,9 @@
 
       <!-- EMPTY STATE -->
       <div id="emptyDeviceState" class="sp-card sp-empty sp-hidden">
-        <h3>No Purifier Connected Yet</h3>
-        <p>Click <strong>+ Add Purifier</strong> and enter the Device ID and Claim Code printed on your PURELEE Smart Purifier card or QR label to view live readings.</p>
+        <i data-lucide="droplets" aria-hidden="true"></i>
+        <h2>Connect your first purifier</h2>
+        <ol><li>Locate the QR or Device ID sticker.</li><li>Enter the Claim Code.</li><li>View your live readings.</li></ol>
         <button type="button" id="emptyAddBtn" class="sp-btn sp-btn-primary">+ Add Your Purifier</button>
       </div>
 
@@ -98,13 +175,11 @@
         <!-- DEVICE HEADER -->
         <div class="sp-device-header">
           <div>
-            <div class="sp-device-title" id="devTitle">PURELEE Smart Purifier</div>
+            <h2 class="sp-device-title" id="devTitle">PURELEE Smart Purifier</h2>
             <div class="sp-device-meta">
-              Device ID: <strong id="devIdLabel">--</strong>
-              &nbsp;&bull;&nbsp;
-              Firmware: <span id="devFwLabel">--</span>
-              &nbsp;&bull;&nbsp;
-              Last Seen: <span id="devLastSeen">--</span>
+              <span>Device ID: <strong id="devIdLabel">--</strong></span>
+              <span>Firmware: <strong id="devFwLabel">--</strong></span>
+              <span>Last seen: <strong id="devLastSeen">--</strong></span>
             </div>
           </div>
           <div class="sp-badge-group">
@@ -113,48 +188,48 @@
         </div>
 
         <!-- SEPARATE ALERT BANNERS -->
-        <div id="alertsContainer" class="sp-alerts"></div>
+        <div aria-live="polite" id="alertsContainer" class="sp-alerts"></div>
 
         <!-- CONSUMPTION KPIs -->
         <div class="sp-kpi-grid">
           <div class="sp-card">
-            <div class="sp-card-label">Total Consumed</div>
+            <div class="sp-card-label"><i data-lucide="droplets" aria-hidden="true"></i>Total Consumed</div>
             <div class="sp-kpi-val" id="kpiTotal">-- L</div>
             <div class="sp-kpi-sub">Lifetime purified</div>
           </div>
           <div class="sp-card">
-            <div class="sp-card-label">Today (IST)</div>
+            <div class="sp-card-label"><i data-lucide="sun" aria-hidden="true"></i>Today (IST)</div>
             <div class="sp-kpi-val" id="kpiToday">-- L</div>
             <div class="sp-kpi-sub">Resets midnight IST</div>
           </div>
           <div class="sp-card">
-            <div class="sp-card-label">Last 7 Days</div>
+            <div class="sp-card-label"><i data-lucide="calendar-days" aria-hidden="true"></i>Last 7 Days</div>
             <div class="sp-kpi-val" id="kpiWeek">-- L</div>
             <div class="sp-kpi-sub">Weekly usage</div>
           </div>
           <div class="sp-card">
-            <div class="sp-card-label">Last 30 Days</div>
+            <div class="sp-card-label"><i data-lucide="calendar-range" aria-hidden="true"></i>Last 30 Days</div>
             <div class="sp-kpi-val" id="kpiMonth">-- L</div>
             <div class="sp-kpi-sub">Monthly usage</div>
           </div>
           <div class="sp-card">
-            <div class="sp-card-label">Flow Rate</div>
+            <div class="sp-card-label"><i data-lucide="gauge" aria-hidden="true"></i>Flow Rate</div>
             <div class="sp-kpi-val" id="kpiFlow">-- L/min</div>
             <div class="sp-kpi-sub">Live dispensing rate</div>
           </div>
         </div>
 
         <!-- TDS & PUMP STATUS -->
-        <div class="sp-two-col">
+        <div class="sp-two-col sp-readings">
           <div class="sp-card">
-            <div class="sp-card-label">TDS Water Quality</div>
+            <div class="sp-card-label"><i data-lucide="waves" aria-hidden="true"></i>TDS Water Quality</div>
             <div class="sp-status-val" id="tdsValue">-- ppm</div>
             <div id="tdsStatusText" class="sp-kpi-sub">--</div>
-            <div id="tdsRecoveryText" class="sp-kpi-sub" style="margin-top:6px;"></div>
+            <div id="tdsRecoveryText" class="sp-kpi-sub"></div>
           </div>
 
           <div class="sp-card">
-            <div class="sp-card-label">Pump &amp; Protection Status</div>
+            <div class="sp-card-label"><i data-lucide="shield-check" aria-hidden="true"></i>Pump &amp; Protection Status</div>
             <div class="sp-status-val" id="pumpStatusValue">--</div>
             <div id="pumpStatusDesc" class="sp-kpi-sub">--</div>
           </div>
@@ -164,7 +239,7 @@
         <div class="sp-three-col">
           <div class="sp-card">
             <div class="sp-filter-head">
-              <div class="sp-card-label" style="margin:0;">Pre-Filter (3,500 L)</div>
+              <div class="sp-card-label">Pre-Filter (3,500 L)</div>
               <span class="sp-filter-pct" id="prePct">--%</span>
             </div>
             <div class="sp-kpi-val" id="preRem">-- L</div>
@@ -174,7 +249,7 @@
 
           <div class="sp-card">
             <div class="sp-filter-head">
-              <div class="sp-card-label" style="margin:0;">Sediment Filter (6,000 L)</div>
+              <div class="sp-card-label">Sediment Filter (6,000 L)</div>
               <span class="sp-filter-pct" id="sedPct">--%</span>
             </div>
             <div class="sp-kpi-val" id="sedRem">-- L</div>
@@ -184,7 +259,7 @@
 
           <div class="sp-card">
             <div class="sp-filter-head">
-              <div class="sp-card-label" style="margin:0;">Pre-Carbon (6,000 L)</div>
+              <div class="sp-card-label">Pre-Carbon (6,000 L)</div>
               <span class="sp-filter-pct" id="preCarbPct">--%</span>
             </div>
             <div class="sp-kpi-val" id="preCarbRem">-- L</div>
@@ -194,7 +269,7 @@
 
           <div class="sp-card">
             <div class="sp-filter-head">
-              <div class="sp-card-label" style="margin:0;">Post-Carbon (6,500 L)</div>
+              <div class="sp-card-label">Post-Carbon (6,500 L)</div>
               <span class="sp-filter-pct" id="postCarbPct">--%</span>
             </div>
             <div class="sp-kpi-val" id="postCarbRem">-- L</div>
@@ -204,7 +279,7 @@
 
           <div class="sp-card">
             <div class="sp-filter-head">
-              <div class="sp-card-label" style="margin:0;">UF Membrane (6,500 L)</div>
+              <div class="sp-card-label">UF Membrane (6,500 L)</div>
               <span class="sp-filter-pct" id="ufPct">--%</span>
             </div>
             <div class="sp-kpi-val" id="ufRem">-- L</div>
@@ -214,7 +289,7 @@
 
           <div class="sp-card">
             <div class="sp-filter-head">
-              <div class="sp-card-label" style="margin:0;">UV Filter (7,000 L)</div>
+              <div class="sp-card-label">UV Filter (7,000 L)</div>
               <span class="sp-filter-pct" id="uvPct">--%</span>
             </div>
             <div class="sp-kpi-val" id="uvRem">-- L</div>
@@ -264,10 +339,11 @@
 
     <div id="qrScannerBox" class="sp-qr-box sp-hidden">
       <video id="qrVideo" class="sp-qr-video" playsinline muted></video>
-      <div class="sp-kpi-sub" style="margin-top:6px;">Point camera at the PURELEE QR sticker</div>
-      <button type="button" id="stopScanBtn" class="sp-btn sp-btn-outline" style="margin-top:8px;">Stop Camera</button>
+      <div class="sp-kpi-sub">Point camera at the PURELEE QR sticker</div>
+      <button type="button" id="stopScanBtn" class="sp-btn sp-btn-outline">Stop Camera</button>
     </div>
 
+    <p class="sp-claim-hint">Use the Device ID and Claim Code printed on your purifier sticker.</p>
     <form id="claimForm">
       <div class="sp-field">
         <label for="claimDeviceId">Device ID</label>
@@ -284,58 +360,64 @@
         <input type="text" id="claimNickname" maxlength="60" placeholder="e.g. Kitchen RO Purifier" />
       </div>
 
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <button type="submit" id="claimSubmitBtn" class="sp-btn sp-btn-primary" style="flex:1;">Connect Purifier</button>
-        <button type="button" id="scanQrBtn" class="sp-btn sp-btn-outline sp-hidden">Scan QR</button>
+      <div class="sp-claim-actions">
+        <button type="submit" id="claimSubmitBtn" class="sp-btn sp-btn-primary">Connect Purifier</button>
+        <button type="button" id="scanQrBtn" class="sp-btn sp-btn-outline sp-hidden"><i data-lucide="scan-line" aria-hidden="true"></i>Scan QR</button>
       </div>
 
-      <div id="claimMsg" class="sp-msg sp-hidden"></div>
+      <div id="claimMsg" class="sp-msg sp-hidden" role="status"></div>
     </form>
   </div>
 </div>
 
-<!-- FOOTER -->
-<footer>
-  <div class="footer-grid">
-    <div class="footer-logo-area">
-      <div class="footer-brand-box">
-        <div>
-          <div class="footer-brand-name">Pure<span>Lee</span> <sup style="font-size:9px;color:#999;">TM</sup></div>
-          <div class="footer-tagline">Water Purifiers</div>
-        </div>
+  <footer id="contact" class="pl-footer">
+    <div class="pl-footer-container">
+      <section class="pl-footer-callback" aria-labelledby="pl-footer-callback-title">
+        <div class="pl-footer-callback-copy"><span>Personal purifier guidance</span><h2 id="pl-footer-callback-title">Not sure which purifier suits your water TDS?</h2><p>Request a free callback from the PureLee team.</p></div>
+        <form class="pl-footer-callback-form" data-pl-callback-form action="https://wa.me/917008804323" method="get" target="_blank">
+          <input type="hidden" name="text" value="Hi PureLee, I would like a free callback to help choose a purifier for my water TDS. Please call me back."/>
+          <label for="pl-callback-name">Name<input id="pl-callback-name" type="text" name="callbackName" autocomplete="name" placeholder="Your name" required aria-describedby="pl-callback-error"/></label>
+          <label for="pl-callback-phone">10-digit mobile number<input id="pl-callback-phone" type="tel" name="callbackPhone" inputmode="numeric" autocomplete="tel-national" placeholder="9876543210" pattern="[6-9][0-9]{9}" maxlength="10" required aria-describedby="pl-callback-error"/></label>
+          <button class="pl-btn pl-btn-aqua" type="submit"><i data-lucide="phone-call" aria-hidden="true"></i>Request Callback</button>
+          <p id="pl-callback-error" class="pl-footer-callback-error" data-pl-callback-error role="alert" aria-live="assertive" hidden></p>
+        </form>
+      </section>
+      <div class="pl-footer-grid">
+        <section class="pl-footer-column pl-footer-brand-column" aria-label="PureLee brand and Smart IoT">
+          <a class="pl-footer-brand" href="index.html#top" aria-label="PureLee home"><svg class="pl-footer-brand-mark" viewBox="0 0 42 42" fill="none" aria-hidden="true"><path d="M21 3.5C17.3 9.2 9.6 17.1 9.6 24.7A11.4 11.4 0 0 0 21 36.1a11.4 11.4 0 0 0 11.4-11.4C32.4 17.1 24.7 9.2 21 3.5Z" fill="#00A8E8"/><path d="M17.3 25.9c3.4-5.3 8-7.9 13.4-8.1-1 5.7-4.1 9.6-9.4 11.3-1.6.5-3.1-.1-4-1.3" fill="#22C55E"/><path d="M17.5 29.1c2.4-2.7 5.3-5.1 9.3-7" stroke="#fff" stroke-linecap="round" stroke-width="1.5"/><path d="M14.4 23.3c.4-3.1 2.2-6.1 5.3-9" stroke="#fff" stroke-linecap="round" stroke-width="1.5" opacity=".8"/></svg><span class="pl-footer-brand-copy"><strong>PureLee</strong><small>SMART WATER PURIFIER</small></span></a>
+          <p class="pl-footer-tagline">Better Water for a Healthier Life</p>
+          <a class="pl-footer-live-link" href="smart-purifier.html"><span class="pl-footer-live-dot" aria-hidden="true"></span>Open Smart Purifier Portal</a>
+          <div class="pl-footer-contact-icons" aria-label="Contact PureLee"><a class="pl-footer-icon-link" href="tel:+917008804323" aria-label="Call PureLee"><i data-lucide="phone" aria-hidden="true"></i></a><a class="pl-footer-icon-link" href="https://wa.me/917008804323?text=Hi%20PureLee%2C%20I%20would%20like%20help%20with%20a%20water%20purifier." target="_blank" rel="noopener noreferrer" aria-label="Chat with PureLee on WhatsApp"><i data-lucide="message-circle" aria-hidden="true"></i></a></div>
+        </section>
+        <nav class="pl-footer-column" aria-labelledby="pl-footer-products-title"><h2 id="pl-footer-products-title">Purifiers &amp; Spares</h2><ul class="pl-footer-links">
+          <li><a href="shop.html?category=smart-ro#products">500-Series Smart RO</a></li><li><a href="shop.html?category=copper-alkaline#products">Aqua 4070 Copper</a></li><li><a href="shop.html?category=classic-ro#products">Classic RO</a></li><li><a href="shop.html?category=spares#products">6-Stage Replacement Filters</a></li><li><a href="index.html#commercial">UV &amp; Commercial RO Plants</a></li><li><a href="compare.html">Compare Purifiers</a></li>
+        </ul></nav>
+        <nav class="pl-footer-column" aria-labelledby="pl-footer-support-title"><h2 id="pl-footer-support-title">Services &amp; Support</h2><ul class="pl-footer-links">
+          <li><a href="quiz.html">Find My Purifier</a></li><li><a href="services.html#service-types">Installation &amp; Repair</a></li><li><a href="index.html#smart-iot">Smart IoT Overview</a></li><li><a href="amc.html#plans">AMC Plans</a></li><li><a href="services.html#book-service">Book a Technician</a></li>
+        </ul></nav>
+        <section class="pl-footer-column" aria-labelledby="pl-footer-store-title"><h2 id="pl-footer-store-title">Berhampur Store &amp; Helpline</h2><ul class="pl-footer-store-lines">
+          <li><i data-lucide="map-pin" aria-hidden="true"></i><span>Ngo Tower Square, Berhampur, Odisha</span></li><li><i data-lucide="phone" aria-hidden="true"></i><span>Helpline: <a href="tel:+917008804323">+91 7008804323</a></span></li><li><i data-lucide="message-circle" aria-hidden="true"></i><span>WhatsApp: <a href="https://wa.me/917008804323?text=Hi%20PureLee%2C%20I%20need%20help%20with%20my%20purifier." target="_blank" rel="noopener noreferrer">+91 7008804323</a></span></li><li><i data-lucide="clock-3" aria-hidden="true"></i><span>Mon–Sun, 9:00 AM–8:00 PM IST</span></li>
+          <li><a class="pl-footer-link-button" href="contact.html"><i data-lucide="map-pin" aria-hidden="true"></i>Contact &amp; Store Directions</a></li>
+        </ul></section>
       </div>
-      <p class="footer-payment">Payment Options</p>
-      <div class="payment-icons">
-        <span class="pay-icon">VISA</span>
-        <span class="pay-icon">MC</span>
-        <span class="pay-icon">NET</span>
-        <span class="pay-icon">UPI</span>
-      </div>
+      <div class="pl-footer-bottom"><p class="pl-footer-copyright">© <span data-pl-year>2026</span> PureLee Smart Water Purifier. All rights reserved.</p><div class="pl-footer-assurances" aria-label="Payment and service assurances"><span class="pl-footer-assurance">UPI Accepted</span><span class="pl-footer-assurance">Cash on Delivery</span><span class="pl-footer-assurance">Free Installation</span><span class="pl-footer-assurance">1-Yr Warranty</span></div></div>
     </div>
-
-    <div class="footer-col">
-      <h4>Address</h4>
-      <p>Ngo Tower Square, Near Big Bazar Road,<br/>Berhampur, Odisha</p>
-      <br/>
-      <a href="tel:+917008804323" class="footer-phone">Phone: +91 7008804323</a>
-    </div>
-
-    <div class="footer-col">
-      <h4>Special Offer</h4>
-      <div class="footer-promo">
-        Register now for the first time and get 1 free RO Spare filter.
-      </div>
-    </div>
+  </footer>
+  <div class="pl-floating-tools" data-pl-floating-tools role="group" aria-label="Quick contact and page navigation">
+    <button class="pl-back-top" type="button" data-pl-back-top aria-label="Back to top" aria-hidden="true" tabindex="-1"><i data-lucide="arrow-up" aria-hidden="true"></i></button>
+    <button class="pl-concierge-fab" type="button" data-pl-concierge-toggle aria-label="Open quick contact options" aria-expanded="false" aria-controls="pl-concierge-menu"><i data-lucide="headset" aria-hidden="true"></i></button>
+    <div class="pl-concierge-menu" id="pl-concierge-menu" role="group" aria-label="Quick contact options" hidden><span class="pl-concierge-menu-heading">How can we help?</span><a href="https://wa.me/917008804323?text=Hi%20PureLee%2C%20I%20would%20like%20help%20choosing%20a%20purifier." target="_blank" rel="noopener noreferrer"><i data-lucide="message-circle" aria-hidden="true"></i>Chat on WhatsApp</a><a href="tel:+917008804323"><i data-lucide="phone" aria-hidden="true"></i>Call +91 7008804323</a><a href="contact.html#contact-inquiry"><i data-lucide="message-square" aria-hidden="true"></i>Send Inquiry</a></div>
   </div>
+  <div class="pl-nav-toast" data-pl-nav-toast role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <div class="footer-bottom">
-    * Terms and conditions apply &nbsp;|&nbsp; &copy; 2026 PureLee Water Purifiers. All rights reserved.
-  </div>
-</footer>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-<script src="assets/js/supabase-config.js"></script>
-<script src="assets/js/purifier-app.js"></script>
+  <script src="assets/js/ui-core.js" defer></script>
+  <script src="assets/js/products-data.js" defer></script>
+  <script src="assets/js/navigation.js" defer></script>
+  <script src="assets/js/cart.js" defer></script>
+  <script src="assets/js/footer.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+  <script src="assets/js/supabase-config.js" defer></script>
+  <script src="assets/js/purifier-app.js" defer></script>
 </body>
 </html>

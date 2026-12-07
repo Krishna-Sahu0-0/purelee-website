@@ -429,6 +429,8 @@
     updateStickyContent();
     observeBuybox();
     attachGalleryGestures();
+    root.dataset.pdpProductId = product.id;
+    window.PureLeeWishlist?.recordView(product.id);
     if (window.lucide) {
       window.lucide.createIcons();
     }

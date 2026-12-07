@@ -287,7 +287,7 @@
           '<div class="pl-qv-actions">' +
             '<button class="pl-btn pl-btn-primary" type="button" data-qv-add><i data-lucide="shopping-bag" aria-hidden="true"></i>Add to Cart</button>' +
             '<button class="pl-btn pl-btn-outline pl-qv-wishlist' + (wishlisted ? ' is-active' : '') +
-              '" type="button" data-qv-wishlist aria-pressed="' + String(wishlisted) +
+              '" type="button" data-qv-wishlist="' + escapeHtml(product.id) + '" aria-pressed="' + String(wishlisted) +
               '"><i data-lucide="heart" aria-hidden="true"></i>Wishlist</button>' +
             (product.category !== 'spares'
               ? '<button class="pl-compare-btn" type="button" data-pl-compare-toggle="' + escapeHtml(product.id) +
@@ -452,6 +452,7 @@
     checkedPincode = null;
     render();
     modal.hidden = false;
+    window.PureLeeWishlist?.recordView(product.id);
     document.body.style.overflow = 'hidden';
     var dialog = modal.querySelector('[data-qv-dialog]');
     window.requestAnimationFrame(function () {

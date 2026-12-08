@@ -280,7 +280,13 @@ body:has(.pl-toast-stack) .pl-qv-modal:not([hidden]) { z-index: 1040; }
   .pl-toast-stack {
     inset-inline: 0;
     margin-inline: auto;
-    bottom: calc(var(--pl-mobile-nav-height, 68px) + env(safe-area-inset-bottom) + 14px + var(--pl-toast-buy-height, 0px));
+    bottom: var(--pl-overlay-bottom);
+  }
+  body:has(.pl-back-top.is-visible):not(.pl-wl-open) .pl-toast-stack {
+    right: 66px;
+    left: 12px;
+    width: auto;
+    max-width: 400px;
   }
   .pl-wl-open .pl-toast-stack { bottom: calc(var(--pl-toast-wl-footer, 0px) + 10px); }
 }

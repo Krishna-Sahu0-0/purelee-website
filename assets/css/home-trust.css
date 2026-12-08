@@ -827,3 +827,8 @@
     transform: none;
   }
 }
+
+@media (max-width: 900px) {
+  .pl-service-dialog { overscroll-behavior: contain; box-sizing: border-box; }
+  .pl-service-form :is(input, select) { box-sizing: border-box; min-width: 0; }
+}

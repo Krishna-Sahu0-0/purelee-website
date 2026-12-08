@@ -1226,3 +1226,10 @@
     transform: none;
   }
 }
+
+@media (max-width: 900px) {
+  .pl-shop-variants { flex-wrap: wrap; }
+  .pl-shop-card-actions { grid-template-columns: minmax(0, 1fr) auto 44px; }
+  .pl-shop-mobile-sort { flex-basis: auto; }
+  .pl-shop-mobile-sort select { flex: 1; }
+}

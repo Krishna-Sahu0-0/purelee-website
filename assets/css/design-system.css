@@ -271,3 +271,58 @@ body {
     animation: none;
   }
 }
+
+@media (max-width: 900px) {
+  body {
+    --pl-mobile-bar-total: calc(var(--pl-mobile-nav-height) + env(safe-area-inset-bottom, 0px));
+    --pl-buy-clearance: 0px;
+    --pl-tray-clearance: 0px;
+    --pl-overlay-bottom: calc(var(--pl-mobile-bar-total) + var(--pl-buy-clearance) + var(--pl-tray-clearance) + 10px);
+  }
+
+  body.has-sticky-buy-visible { --pl-buy-clearance: calc(var(--pl-toast-buy-height, 0px) + 6px); }
+  body.has-compare-tray { --pl-tray-clearance: calc(var(--pl-compare-tray-height, 0px) + 6px); }
+
+  :is(button, a, summary, [role="button"], [role="tab"], [role="radio"], [role="switch"]) {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: rgba(0, 168, 232, 0.14);
+  }
+
+  :where(button, a, summary, [role="button"], [role="tab"], [role="radio"], [role="switch"]):active {
+    filter: brightness(.94);
+  }
+
+  /* Component font shorthands must preserve the mobile text-entry minimum. */
+  body :is(input, select, textarea) { font-size: max(16px, 1rem) !important; }
+
+  body#top :where(button, select, summary, [role="tab"], [role="switch"], a.pl-btn) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  body#top :is(.pl-brand, .pl-shop-whatsapp, .pl-cart-item-title, .pl-srv-spare-title,
+      .pl-amc-whatsapp-link, .pl-quiz-details-link, .pl-footer-live-link,
+      .pl-srv-commercial-card > a, .pl-hero-iot-chip, input[type="range"]) {
+    min-height: 44px;
+  }
+
+  :is(nav[aria-label*="readcrumb"], .pl-announcement-message, .pl-preview-caption,
+      .pl-footer-store-lines, .pl-local-trust-details, .pl-shop-card-title, .pl-product-card h3,
+      .pl-series-details h3, .pl-pdp-related-copy h3, .pl-specialty-card h3) a {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+  }
+
+  :is(.pl-stage-rail, .pl-product-track, .pl-shop-cats-inner, .pl-rv-track,
+      .pl-checkout-date-list, .pl-srv-date-list, .pl-srv-filter-bar, .pl-preview-tabs,
+      .pl-specialty-tabs, .pl-compare-preset-list, .pl-pdp-tabs, .pl-pdp-thumbnails,
+      .pl-pdp-related, .pl-qv-thumbnails) {
+    overscroll-behavior-x: contain;
+  }
+
+  :is(#book-service, #spares-hub, #service-types, #quiz-start) {
+    scroll-margin-top: 84px;
+  }
+}

@@ -619,12 +619,12 @@
   }
 
   .pl-footer {
-    padding-bottom: calc(var(--pl-mobile-nav-height, 68px) + env(safe-area-inset-bottom) + 28px);
+    padding-bottom: calc(var(--pl-overlay-bottom) + 18px);
   }
 
   .pl-floating-tools {
     right: 14px;
-    bottom: calc(var(--pl-mobile-nav-height, 68px) + env(safe-area-inset-bottom) + 14px);
+    bottom: var(--pl-overlay-bottom);
     width: 44px;
   }
 

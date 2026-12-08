@@ -747,3 +747,8 @@
     transition: none;
   }
 }
+
+@media (max-width: 900px) {
+  .pl-mobile-bar { box-sizing: border-box; min-height: var(--pl-mobile-bar-total); }
+  .pl-drawer { box-sizing: border-box; overscroll-behavior: contain; }
+}

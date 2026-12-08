@@ -1044,6 +1044,10 @@
   els.openClaimBtn.addEventListener("click", openClaimModal);
   els.emptyAddBtn.addEventListener("click", openClaimModal);
   els.closeClaimBtn.addEventListener("click", closeClaimModal);
+  els.claimModal.addEventListener("click", (e) => { if (e.target === els.claimModal) closeClaimModal(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !els.claimModal.classList.contains("sp-hidden")) closeClaimModal();
+  });
   els.stopScanBtn.addEventListener("click", stopQrScanner);
   els.scanQrBtn.addEventListener("click", startQrScanner);
 

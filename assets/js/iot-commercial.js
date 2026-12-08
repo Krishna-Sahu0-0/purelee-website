@@ -246,7 +246,7 @@
     return '<article class="pl-specialty-card" data-specialty-card="' + escapeHtml(product.id) + '">' +
       '<div class="pl-specialty-visual" style="--specialty-accent:' + escapeHtml(accent) + '">' +
         '<span class="pl-specialty-badge">' + escapeHtml(badge) + '</span>' +
-        '<a class="pl-specialty-image-link" href="' + escapeHtml(productUrl(product)) + '" aria-label="' + escapeHtml('View details for ' + product.name) + '"><img src="' + escapeHtml(image) + '" alt="' + escapeHtml(alt) + '" loading="lazy"/></a>' +
+        '<a class="pl-specialty-image-link" href="' + escapeHtml(productUrl(product)) + '" aria-label="' + escapeHtml('View details for ' + product.name) + '"><img src="' + escapeHtml(image) + '" alt="' + escapeHtml(alt) + '" loading="lazy" decoding="async"/></a>' +
         '<span class="pl-specialty-icon"><i data-lucide="' + escapeHtml(icon) + '" aria-hidden="true"></i></span>' +
       '</div>' +
       '<div class="pl-specialty-card-body">' +

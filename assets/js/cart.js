@@ -442,7 +442,7 @@
     var imageMarkup = item.type === 'amc'
       ? '<span class="pl-cart-item-visual" aria-hidden="true"><i data-lucide="shield-check"></i></span>'
       : '<a class="pl-cart-item-visual" href="' + escapeHtml(item.link) + '" aria-label="View ' + escapeHtml(item.name) + '">' +
-        (item.image ? '<img src="' + escapeHtml(item.image) + '" alt="" loading="lazy">' : '<i data-lucide="' + escapeHtml(item.icon) + '" aria-hidden="true"></i>') +
+        (item.image ? '<img src="' + escapeHtml(item.image) + '" alt="" loading="lazy" decoding="async">' : '<i data-lucide="' + escapeHtml(item.icon) + '" aria-hidden="true"></i>') +
         '</a>';
     var title = item.type === 'amc'
       ? '<span class="pl-cart-item-title">' + escapeHtml(item.name) + '</span>'

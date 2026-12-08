@@ -236,7 +236,7 @@
             (index === activeImageIndex ? ' is-active' : '') +
             '" data-qv-image="' + index + '" aria-label="Show product image ' +
             (index + 1) + '" aria-pressed="' + String(index === activeImageIndex) +
-            '"><img src="' + escapeHtml(src) + '" alt="" loading="lazy"/></button>';
+            '"><img src="' + escapeHtml(src) + '" alt="" loading="lazy" decoding="async"/></button>';
         }).join('') + '</div>'
       : '';
     var whatsappPin = checkedPincode && checkedPincode.valid ? checkedPincode.pincode : '';
@@ -256,7 +256,7 @@
             escapeHtml(product.visualAccent || '#F4F9FD') + '">' +
             '<div class="pl-qv-badges">' + renderBadges(product) + '</div>' +
             (image
-              ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(alt) + '" data-qv-main-image/>'
+              ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(alt) + '" data-qv-main-image loading="lazy" decoding="async"/>'
               : '<i data-lucide="' + escapeHtml(product.visualIcon || 'droplets') + '" aria-hidden="true"></i>') +
           '</div>' + gallery +
         '</div>' +

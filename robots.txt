@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://purelee.in/sitemap.xml

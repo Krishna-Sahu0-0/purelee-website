@@ -209,7 +209,7 @@
     root.innerHTML =
       '<div class="pl-series-visual" style="--swatch-accent:' + escapeHtml(product.swatchHex || '#60B6E5') + '">' +
         '<span class="pl-series-model-pill">MODEL ' + escapeHtml(modelNumber(product)) + ' · SMART IoT</span>' +
-        '<a class="pl-series-image-link" href="' + escapeHtml(productUrl(product)) + '" aria-label="' + escapeHtml('View details for ' + product.name) + '"><img class="pl-series-image" src="' + escapeHtml(product.images.primary) + '" alt="' + escapeHtml(alt) + '" loading="eager"/></a>' +
+        '<a class="pl-series-image-link" href="' + escapeHtml(productUrl(product)) + '" aria-label="' + escapeHtml('View details for ' + product.name) + '"><img class="pl-series-image" src="' + escapeHtml(product.images.primary) + '" alt="' + escapeHtml(alt) + '" loading="lazy" decoding="async"/></a>' +
       '</div>' +
       '<div class="pl-series-details">' +
         '<span class="pl-series-eyebrow">PureLee 500-Series · 4 Signature Finishes</span>' +
@@ -368,7 +368,7 @@
       '<div class="pl-product-media" style="--product-accent:' + escapeHtml(visualAccent) + '">' +
         '<div class="pl-product-top-badges">' + discountBadge(product) + ratingOrFeature(product) + '</div>' +
         '<button class="pl-home-wishlist pl-product-heart" type="button" data-pl-wishlist-product="' + escapeHtml(product.id) + '" aria-pressed="false" aria-label="Add to wishlist"><i data-lucide="heart" aria-hidden="true"></i></button>' +
-        '<a class="pl-product-image-link" data-product-link href="' + escapeHtml(productUrl(product)) + '" aria-label="' + escapeHtml('View details for ' + product.name) + '"><img data-product-image src="' + escapeHtml(product.images.primary) + '" alt="' + escapeHtml(alt) + '" loading="lazy"/></a>' +
+        '<a class="pl-product-image-link" data-product-link href="' + escapeHtml(productUrl(product)) + '" aria-label="' + escapeHtml('View details for ' + product.name) + '"><img data-product-image src="' + escapeHtml(product.images.primary) + '" alt="' + escapeHtml(alt) + '" loading="lazy" decoding="async"/></a>' +
       '</div>' +
       '<div class="pl-product-card-body">' +
         '<span class="pl-product-meta">' + escapeHtml(categoryLabel(product.category) + ' · ' + product.series) + '</span>' +

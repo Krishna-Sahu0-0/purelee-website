@@ -119,7 +119,7 @@
       iconName = 'filter';
     }
     var visualMarkup = image
-      ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(imageAlt) + '" loading="lazy"/>'
+      ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(imageAlt) + '" loading="lazy" decoding="async"/>'
       : '<span class="pl-srv-visual-fallback"><i data-lucide="' + escapeHtml(iconName) + '" aria-hidden="true"></i></span>';
     var mrpMarkup = Number.isFinite(mrp) && mrp > price
       ? '<del class="pl-srv-spare-mrp">' + formatPrice(mrp) + '</del><span class="pl-srv-spare-off">' +

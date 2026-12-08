@@ -198,7 +198,7 @@
       var image = product.images && product.images.primary;
       return '<div class="pl-compare-slot is-filled">' +
         '<a href="' + escapeHtml(productUrl(product)) + '" class="pl-compare-slot-product">' +
-          (image ? '<img src="' + escapeHtml(image) + '" alt="" loading="lazy"/>' : '<span class="pl-compare-slot-placeholder" aria-hidden="true"></span>') +
+          (image ? '<img src="' + escapeHtml(image) + '" alt="" loading="lazy" decoding="async"/>' : '<span class="pl-compare-slot-placeholder" aria-hidden="true"></span>') +
           '<span>' + escapeHtml(product.shortName || product.name) + '</span>' +
         '</a>' +
         '<button type="button" class="pl-compare-slot-remove" data-compare-remove="' +
@@ -465,7 +465,7 @@
       '<a class="pl-compare-product-link" href="' + escapeHtml(productUrl(product)) + '">' +
         (image
           ? '<img class="pl-compare-product-image" src="' + escapeHtml(image) + '" alt="' +
-            escapeHtml(product.images.alt || product.name) + '" loading="lazy"/>'
+            escapeHtml(product.images.alt || product.name) + '" loading="lazy" decoding="async"/>'
           : '<span class="pl-compare-product-image is-placeholder" aria-hidden="true"></span>') +
         '<span class="pl-compare-product-name">' + escapeHtml(product.name) + '</span>' +
       '</a>' +

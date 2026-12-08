@@ -529,7 +529,7 @@
     var imageMarkup = item.type === 'amc'
       ? '<span class="pl-checkout-summary-item-icon"><i data-lucide="shield-check" aria-hidden="true"></i></span>'
       : item.image
-        ? '<img src="' + escapeHtml(item.image) + '" alt="" loading="lazy"/>'
+        ? '<img src="' + escapeHtml(item.image) + '" alt="" loading="lazy" decoding="async"/>'
         : '<span class="pl-checkout-summary-item-icon"><i data-lucide="droplets" aria-hidden="true"></i></span>';
     return '<div class="pl-checkout-summary-item">' + imageMarkup +
       '<span class="pl-checkout-summary-item-copy"><strong>' + escapeHtml(item.shortName || item.name) +

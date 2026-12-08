@@ -155,7 +155,7 @@
             '" type="button" data-pdp-image="' + index +
             '" aria-pressed="' + String(index === imageIndex) +
             '" aria-label="Show image ' + (index + 1) + '">' +
-            '<img src="' + escapeHtml(src) + '" alt="" loading="lazy"/></button>';
+            '<img src="' + escapeHtml(src) + '" alt="" loading="lazy" decoding="async"/></button>';
         }).join('') + '</div>'
       : '';
     return '<section class="pl-pdp-gallery" aria-label="Product images">' +
@@ -168,7 +168,7 @@
           : '') +
         (image
           ? '<img class="pl-pdp-main-image" src="' + escapeHtml(image) +
-            '" alt="' + escapeHtml(alt) + '" data-pdp-main-image/>' +
+            '" alt="' + escapeHtml(alt) + '" data-pdp-main-image loading="eager" fetchpriority="high" decoding="async"/>' +
             '<button class="pl-pdp-zoom" type="button" data-pdp-zoom aria-label="Expand product image"><i data-lucide="expand" aria-hidden="true"></i></button>'
           : '<i class="pl-pdp-image-fallback" data-lucide="' + escapeHtml(product.visualIcon || 'droplets') + '" aria-hidden="true"></i>') +
       '</div>' + thumbnails + '</section>';
@@ -342,7 +342,7 @@
     var price = Number(item.price);
     var image = item.images && item.images.primary;
     var media = image
-      ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(item.images.alt || item.name) + '" loading="lazy"/>'
+      ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(item.images.alt || item.name) + '" loading="lazy" decoding="async"/>'
       : '<i data-lucide="' + escapeHtml(item.visualIcon || 'droplets') + '" aria-hidden="true"></i>';
     return '<article class="pl-pdp-related-card">' +
       '<a class="pl-pdp-related-media" href="' + escapeHtml(productUrl(item)) +
@@ -386,6 +386,46 @@
     document.title = product.name + ' | PureLee Smart Water Purifier';
   }
 
+  function updateMetadata() {
+    var pageUrl = 'https://purelee.in/product.html';
+    var offerUrl = pageUrl + '?slug=' + encodeURIComponent(product.slug);
+    var params = new URLSearchParams(window.location.search);
+    var canonical = params.has('slug') || params.has('id') ? offerUrl : pageUrl;
+    var description = (product.description || product.shortDesc || '').trim();
+    var summary = description.length > 160
+      ? description.slice(0, 159).replace(/\s+\S*$/, '').trimEnd() + '…'
+      : description;
+
+    document.querySelector('link[rel="canonical"]').href = canonical;
+    document.querySelector('meta[property="og:url"]').content = canonical;
+    document.querySelectorAll('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]')
+      .forEach(function (meta) { meta.content = summary; });
+    document.querySelectorAll('meta[property="og:title"], meta[name="twitter:title"]')
+      .forEach(function (meta) { meta.content = document.title; });
+
+    var productSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: product.name,
+      sku: product.sku,
+      description: description,
+      brand: { '@type': 'Brand', name: 'PureLee' },
+      offers: {
+        '@type': 'Offer',
+        priceCurrency: 'INR',
+        price: String(product.price),
+        availability: 'https://schema.org/' + (product.inStock ? 'InStock' : 'OutOfStock'),
+        url: offerUrl
+      }
+    };
+    if (images.length) {
+      productSchema.image = images.map(function (src) {
+        return new URL(src, pageUrl).href;
+      });
+    }
+    document.getElementById('productJsonLd').textContent = JSON.stringify(productSchema);
+  }
+
   function updateUrl() {
     var params = new URLSearchParams(window.location.search);
     params.delete('id');
@@ -417,6 +457,7 @@
     images = getImages(product);
     imageIndex = Math.min(imageIndex, Math.max(images.length - 1, 0));
     updateBreadcrumb();
+    updateMetadata();
     root.innerHTML =
       '<article class="pl-pdp-hero">' + renderGallery() + renderBuybox() + '</article>' +
       '<section class="pl-pdp-details-section" aria-label="Product details" data-pdp-details></section>' +
@@ -628,7 +669,7 @@
       '<div class="pl-pdp-lightbox-panel" role="dialog" aria-modal="true" aria-label="Product image zoom">' +
       '<button class="pl-pdp-lightbox-close" type="button" data-pdp-lightbox-close aria-label="Close image zoom"><i data-lucide="x" aria-hidden="true"></i></button>' +
       '<button type="button" class="pl-pdp-lightbox-arrow pl-pdp-lightbox-prev" data-pdp-lightbox-step="-1" aria-label="Previous image"><i data-lucide="chevron-left" aria-hidden="true"></i></button>' +
-      '<img data-pdp-lightbox-image alt=""/>' +
+      '<img data-pdp-lightbox-image alt="" decoding="async"/>' +
       '<button type="button" class="pl-pdp-lightbox-arrow pl-pdp-lightbox-next" data-pdp-lightbox-step="1" aria-label="Next image"><i data-lucide="chevron-right" aria-hidden="true"></i></button></div>';
     document.body.appendChild(lightbox);
     lightboxImage = lightbox.querySelector('[data-pdp-lightbox-image]');

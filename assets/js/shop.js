@@ -406,7 +406,7 @@
     }
 
     var imageMarkup = image
-      ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(alt) + '" loading="lazy"/>'
+      ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(alt) + '" loading="lazy" decoding="async"/>'
       : '<i data-lucide="' + escapeHtml(textOrEmpty(product.visualIcon) || 'droplets') +
         '" aria-hidden="true"></i>';
     var specsHtml = specs.map(function (spec) {

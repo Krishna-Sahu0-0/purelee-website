@@ -292,7 +292,7 @@
 
 .pl-preview-kpi span {
   display: block;
-  color: #718096;
+  color: var(--pl-slate-600);
   font: 600 9px / 1.2 var(--font-body);
 }
 
@@ -317,7 +317,7 @@
 }
 
 .pl-preview-filters-heading small {
-  color: #718096;
+  color: var(--pl-slate-600);
   font: 600 8px / 1.2 var(--font-body);
 }
 
@@ -353,7 +353,7 @@
 
 .pl-preview-filter-top span {
   flex: 0 0 auto;
-  color: #75849a;
+  color: var(--pl-slate-600);
   font: 600 8px / 1.2 var(--font-body);
 }
 
@@ -387,7 +387,7 @@
   justify-content: space-between;
   gap: 8px;
   margin-top: 13px;
-  color: #718096;
+  color: var(--pl-slate-600);
   font: 500 8px / 1.35 var(--font-body);
 }
 
@@ -593,7 +593,7 @@
 }
 
 .pl-specialty-mrp {
-  color: #718096;
+  color: var(--pl-slate-600);
   font: 500 var(--text-xs) / 1.2 var(--font-body);
   text-decoration: line-through;
 }

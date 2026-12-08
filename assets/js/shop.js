@@ -359,7 +359,7 @@
     if (variants.length < 2) {
       return '';
     }
-    return '<div class="pl-shop-variants" aria-label="Available cabinet finishes">' +
+    return '<div class="pl-shop-variants" role="group" aria-label="Available cabinet finishes">' +
       '<span class="pl-shop-variants-label">Finish</span>' +
       variants.map(function (variant) {
         return '<button class="pl-shop-variant" type="button" data-card-variant="' +
@@ -474,7 +474,6 @@
     if (resultCount) {
       resultCount.innerHTML = 'Showing <strong>' + products.length + '</strong> of ' +
         allProducts.length + ' products';
-      resultCount.setAttribute('aria-label', countText);
     }
     document.querySelectorAll('[data-shop-show-count]').forEach(function (button) {
       button.textContent = 'Show ' + products.length + ' Products';

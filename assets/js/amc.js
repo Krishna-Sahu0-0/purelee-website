@@ -181,7 +181,7 @@
       '<ul class="pl-amc-feature-list">' + featuresMarkup + '</ul>' +
       '<div class="pl-amc-plan-actions">' +
         '<button class="pl-btn pl-btn-primary" type="button" data-amc-add="' + escapeHtml(plan.id) +
-          '" aria-label="Add ' + escapeHtml(plan.name) + ' plan to cart">Add Plan to Cart</button>' +
+          '" aria-label="Add Plan to Cart: ' + escapeHtml(plan.name) + '">Add Plan to Cart</button>' +
         '<button class="pl-btn pl-btn-outline" type="button" data-amc-enroll="' + escapeHtml(plan.id) +
           '">Instant Enroll</button>' +
         '<a class="pl-amc-whatsapp-link" href="' + escapeHtml(whatsappUrl(plan, activeBilling)) +

@@ -328,7 +328,7 @@
 }
 
 .pl-amc-mrp {
-  color: #718096;
+  color: var(--pl-slate-600);
   font: 600 var(--text-xs) / 1.2 var(--font-body);
   text-decoration: line-through;
 }

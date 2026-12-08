@@ -175,7 +175,7 @@
         return '<button class="pl-qv-variant' + (variant.id === product.id ? ' is-active' : '') +
           '" type="button" data-qv-variant="' + escapeHtml(variant.id) +
           '" aria-pressed="' + String(variant.id === product.id) +
-          '" aria-label="' + escapeHtml('Choose ' + label) + '">' +
+          '">' +
           '<span class="pl-qv-swatch" style="--pl-qv-swatch:' +
           escapeHtml(variant.swatchHex || '#E2E8F0') + '" aria-hidden="true"></span>' +
           '<span>' + escapeHtml(label) + '</span><small>' + escapeHtml(variant.sku) + '</small></button>';
@@ -230,7 +230,7 @@
     var pinValue = checkedPincode ? checkedPincode.pincode :
       ui && ui.storage ? ui.storage.get('pl_pincode', '') : '';
     var gallery = images.length > 1
-      ? '<div class="pl-qv-thumbnails" aria-label="Product images">' +
+      ? '<div role="group" class="pl-qv-thumbnails" aria-label="Product images">' +
         images.map(function (src, index) {
           return '<button type="button" class="pl-qv-thumb' +
             (index === activeImageIndex ? ' is-active' : '') +
@@ -271,7 +271,7 @@
             (Number.isFinite(mrp) && mrp > price ? '<del>' + escapeHtml(formatPrice(mrp)) + '</del>' : '') +
             (discount > 0 ? '<span>' + discount + '% OFF</span>' : '') + '</p>' +
           renderVariantPicker(product) +
-          '<div class="pl-qv-specs" aria-label="Key specifications">' + specChips(product) + '</div>' +
+          '<div role="group" class="pl-qv-specs" aria-label="Key specifications">' + specChips(product) + '</div>' +
           '<section class="pl-qv-delivery" aria-label="Delivery and installation checker">' +
             '<label for="pl-qv-pincode">Check delivery &amp; installation</label>' +
             '<div class="pl-qv-pin-controls"><input id="pl-qv-pincode" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="6" pattern="[1-9][0-9]{5}" value="' + escapeHtml(pinValue) + '" placeholder="6-digit pincode"/>' +

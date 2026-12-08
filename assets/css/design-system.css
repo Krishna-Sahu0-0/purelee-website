@@ -5,12 +5,13 @@
   --pl-aqua-500: #00A8E8;
   --pl-aqua-100: #E0F5FE;
   --pl-eco-500: #22C55E;
-  --pl-eco-600: #16A34A;
+  --pl-eco-600: #15803D;
   --pl-copper-500: #C87D32;
   --pl-copper-100: #FEF3C7;
   --pl-slate-900: #0F172A;
   --pl-slate-600: #475569;
   --pl-slate-200: #E2E8F0;
+  --pl-control-border: #64748B;
   --pl-surface: #FFFFFF;
   --pl-surface-soft: #F4F9FD;
   --pl-surface-dark: #111827;
@@ -117,7 +118,7 @@ body {
 }
 
 .pl-btn-aqua {
-  color: var(--pl-surface);
+  color: var(--pl-navy-950);
   background: var(--pl-aqua-500);
 }
 
@@ -325,4 +326,32 @@ body {
   :is(#book-service, #spares-hub, #service-types, #quiz-start) {
     scroll-margin-top: 84px;
   }
+}
+
+.pl-skip-link {
+  position: fixed;
+  z-index: 2000;
+  inset: 8px auto auto 8px;
+  transform: translateY(calc(-100% - 16px));
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  color: var(--pl-surface);
+  background: var(--pl-navy-950);
+  font: 700 var(--text-sm)/1.4 var(--font-body);
+}
+
+.pl-skip-link:focus-visible {
+  transform: none;
+  outline: 3px solid var(--pl-blue-700);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--pl-surface);
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--pl-blue-700);
+  outline-offset: 3px;
+}
+
+#main-content {
+  scroll-margin-top: 84px;
 }

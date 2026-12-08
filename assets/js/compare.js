@@ -163,7 +163,7 @@
       button.setAttribute('aria-pressed', String(active));
       button.classList.toggle('is-active', active);
       button.setAttribute('aria-label', active
-        ? 'Remove ' + product.name + ' from comparison'
+        ? labelText + ' ' + product.name + ', remove from comparison'
         : 'Compare ' + (product ? product.name : 'purifier'));
       if (label && label.textContent !== labelText) {
         label.textContent = labelText;
@@ -207,7 +207,7 @@
     }
     var nextIds = ids.slice();
     return '<a class="pl-compare-slot is-empty" href="' + escapeHtml(compareUrl(nextIds)) +
-      '" aria-label="Add a purifier to compare"><span aria-hidden="true">+</span><span>Add purifier</span></a>';
+      '" aria-label="Add purifier to compare"><span aria-hidden="true">+</span><span>Add purifier</span></a>';
   }
 
   function updateOverlaySpacing() {

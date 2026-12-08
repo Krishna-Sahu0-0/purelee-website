@@ -126,8 +126,9 @@
 }
 
 .pl-shop-search:focus-within {
-  outline: 3px solid rgb(0 168 232 / 0.35);
+  outline: 3px solid var(--pl-blue-700);
   outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--pl-surface);
 }
 
 .pl-shop-search-clear {

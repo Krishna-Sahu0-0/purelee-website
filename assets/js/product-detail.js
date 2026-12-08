@@ -221,7 +221,7 @@
       '<div class="pl-pdp-pin-controls"><label class="pl-sr-only" for="pl-pdp-pincode">6-digit delivery pincode</label>' +
       '<input id="pl-pdp-pincode" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="6" pattern="[1-9][0-9]{5}" placeholder="Enter 6-digit pincode" value="' + escapeHtml(pin) + '"/>' +
       '<button type="button" data-pdp-check-pin>Check</button></div>' +
-      '<div class="pl-pdp-pin-chips" aria-label="Popular service pincodes">' +
+      '<div role="group" class="pl-pdp-pin-chips" aria-label="Popular service pincodes">' +
       '<button type="button" data-pdp-pin="760001">760001 Berhampur</button>' +
       '<button type="button" data-pdp-pin="761001">761001 Chhatrapur</button>' +
       '<button type="button" data-pdp-pin="751001">751001 Bhubaneswar</button></div>' +
@@ -268,7 +268,7 @@
             '" aria-pressed="false"><i data-lucide="scale" aria-hidden="true"></i><span data-pl-compare-label>Compare</span></button>'
           : '') +
       '</div>' +
-      '<div class="pl-pdp-assurances" aria-label="PureLee purchase assurances">' +
+      '<div role="group" class="pl-pdp-assurances" aria-label="PureLee purchase assurances">' +
         '<div><i data-lucide="shield-check" aria-hidden="true"></i><span>1-Yr Warranty</span></div>' +
         '<div><i data-lucide="wrench" aria-hidden="true"></i><span>Free Installation (Odisha)</span></div>' +
         '<div><i data-lucide="droplets" aria-hidden="true"></i><span>Genuine 6-Stage Spares</span></div>' +

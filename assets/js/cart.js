@@ -458,7 +458,7 @@
           (item.mrp > item.price ? '<del>' + formatPrice(item.mrp) + '</del>' : '') +
           '<strong class="pl-cart-item-total">' + formatPrice(item.lineTotal) + '</strong>' +
         '</div>' +
-        '<div class="pl-cart-item-controls"><div class="pl-cart-quantity" aria-label="Quantity for ' + escapeHtml(item.name) + '">' +
+        '<div class="pl-cart-item-controls"><div role="group" class="pl-cart-quantity" aria-label="Quantity for ' + escapeHtml(item.name) + '">' +
           '<button type="button" data-pl-cart-qty="' + escapeHtml(item.key) + '" data-qty-delta="-1" aria-label="Decrease quantity">−</button>' +
           '<output aria-live="polite">' + item.qty + '</output>' +
           '<button type="button" data-pl-cart-qty="' + escapeHtml(item.key) + '" data-qty-delta="1" aria-label="Increase quantity">+</button>' +
@@ -494,16 +494,16 @@
     var root = document.createElement('div');
     root.innerHTML =
       '<button class="pl-cart-backdrop" type="button" data-pl-cart-backdrop aria-label="Close cart" aria-hidden="true" tabindex="-1"></button>' +
-      '<aside class="pl-cart-drawer" role="dialog" aria-modal="true" aria-labelledby="pl-cart-title" aria-hidden="true" tabindex="-1" inert>' +
-        '<header class="pl-cart-header">' +
+      '<div class="pl-cart-drawer" role="dialog" aria-modal="true" aria-labelledby="pl-cart-title" aria-hidden="true" tabindex="-1" inert>' +
+        '<div class="pl-cart-header">' +
           '<div class="pl-cart-heading"><h2 id="pl-cart-title">Your Cart</h2><span class="pl-cart-count" data-pl-cart-items-count>(0 items)</span></div>' +
           '<button class="pl-cart-clear" type="button" data-pl-cart-clear hidden>Clear All</button>' +
           '<button class="pl-cart-close" type="button" data-pl-cart-close aria-label="Close cart">&times;</button>' +
-        '</header>' +
+        '</div>' +
         '<div class="pl-cart-savings-bar" data-pl-cart-savings></div>' +
         '<div class="pl-cart-body" data-pl-cart-body></div>' +
-        '<footer class="pl-cart-footer" data-pl-cart-footer></footer>' +
-      '</aside>';
+        '<div class="pl-cart-footer" data-pl-cart-footer></div>' +
+      '</div>';
     while (root.firstChild) {
       document.body.appendChild(root.firstChild);
     }
@@ -524,7 +524,7 @@
     var whatsappAction = totals.itemCount
       ? '<a class="pl-btn pl-cart-whatsapp" href="' + escapeHtml(buildWhatsAppOrderUrl()) + '" target="_blank" rel="noopener noreferrer" data-pl-cart-whatsapp><i data-lucide="message-circle" aria-hidden="true"></i>Order on WhatsApp</a>'
       : '<button class="pl-btn pl-btn-whatsapp pl-cart-order-disabled" type="button" disabled><i data-lucide="message-circle" aria-hidden="true"></i>Order on WhatsApp</button>';
-    return '<div class="pl-cart-summary" aria-label="Order summary">' +
+    return '<div role="group" class="pl-cart-summary" aria-label="Order summary">' +
         '<div class="pl-cart-summary-row"><span>Items Subtotal</span><strong>' + formatPrice(totals.subtotal) + '</strong></div>' +
         '<div class="pl-cart-summary-row is-saving"><span>Total Savings</span><strong>−' + formatPrice(savings) + '</strong></div>' +
         '<div class="pl-cart-summary-row"><span>Installation</span><strong>' + installation + '</strong></div>' +

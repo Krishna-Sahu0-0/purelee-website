@@ -18,7 +18,7 @@
 
 .pl-amc-page .pl-desktop-nav a[aria-current="page"],
 .pl-amc-page .pl-drawer-links a[aria-current="page"] {
-  color: var(--pl-aqua-500);
+  color: var(--pl-blue-700);
 }
 
 .pl-amc-page .pl-desktop-nav a[aria-current="page"]::after {
@@ -522,7 +522,7 @@
 }
 
 .pl-amc-choice-list button span {
-  color: #64748b;
+  color: var(--pl-slate-600);
   font: 600 10px / 1.2 var(--font-body);
 }
 
@@ -777,7 +777,7 @@
   min-width: 0;
   min-height: 48px;
   padding: 11px 12px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--pl-control-border);
   border-radius: var(--radius-md);
   outline: none;
   color: var(--pl-slate-900);
@@ -787,7 +787,9 @@
 
 .pl-amc-field input:focus,
 .pl-amc-field select:focus {
-  border-color: var(--pl-aqua-500);
+  border-color: var(--pl-blue-700);
+  outline: 2px solid var(--pl-blue-700);
+  outline-offset: 2px;
   box-shadow: 0 0 0 3px rgb(0 168 232 / 0.16);
 }
 

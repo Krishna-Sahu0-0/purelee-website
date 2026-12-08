@@ -110,7 +110,7 @@
 
 .pl-stage-tab[aria-selected="true"] .pl-stage-number {
   border-color: transparent;
-  color: #fff;
+  color: var(--pl-navy-950);
   background: var(--pl-aqua-500);
 }
 

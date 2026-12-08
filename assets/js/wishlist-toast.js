@@ -158,7 +158,9 @@
       const changed = button.getAttribute('aria-pressed') !== String(active);
       button.classList.toggle('is-active', active);
       button.setAttribute('aria-pressed', String(active));
-      button.setAttribute('aria-label', active ? 'Remove from wishlist' : 'Add to wishlist');
+      if (!qv && !pdp) {
+        button.setAttribute('aria-label', active ? 'Remove from wishlist' : 'Add to wishlist');
+      }
       if (changed && (qv || pdp)) {
         button.innerHTML = icon('heart') + (active ? 'Saved to Wishlist' : pdp ? 'Save to Wishlist' : 'Wishlist');
       }
@@ -421,7 +423,7 @@
     backdrop = document.createElement('div');
     backdrop.className = 'pl-wl-backdrop';
     backdrop.setAttribute('aria-hidden', 'true');
-    drawer = document.createElement('aside');
+    drawer = document.createElement('div');
     drawer.id = 'pl-wishlist-drawer';
     drawer.className = 'pl-wl-drawer';
     drawer.inert = true;
@@ -429,11 +431,11 @@
     drawer.setAttribute('aria-modal', 'true');
     drawer.setAttribute('aria-hidden', 'true');
     drawer.setAttribute('aria-labelledby', 'pl-wl-title');
-    drawer.innerHTML = `<header class="pl-wl-header">
+    drawer.innerHTML = `<div class="pl-wl-header">
       <div class="pl-wl-heading">${icon('heart')}<h2 id="pl-wl-title">Saved Items</h2><span class="pl-wl-count" aria-live="polite"></span></div>
       <button type="button" class="pl-eng-text" data-wl-clear hidden>Clear All</button>
       <button type="button" class="pl-eng-icon pl-wl-close" data-wl-close aria-label="Close saved items">×</button>
-    </header><div class="pl-wl-body"></div><footer class="pl-wl-footer" hidden></footer>`;
+    </div><div class="pl-wl-body"></div><div class="pl-wl-footer" hidden></div>`;
     document.body.append(backdrop, drawer);
     document.querySelectorAll('[data-pl-wishlist-trigger]').forEach(button => {
       button.setAttribute('aria-haspopup', 'dialog');

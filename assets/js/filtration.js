@@ -103,7 +103,7 @@
     }
     root.innerHTML = stages.map(function (stage) {
       var selected = stage.id === activeStageId;
-      return '<button class="pl-stage-tab" id="pl-stage-tab-' + escapeHtml(stage.stage) + '" type="button" role="tab" data-pl-stage-tab="' + escapeHtml(stage.id) + '" aria-controls="pl-stage-inspector" aria-selected="' + String(selected) + '" tabindex="' + (selected ? '0' : '-1') + '" aria-label="' + escapeHtml('Stage ' + stage.stage + ', ' + stage.name + ', rated life ' + stage.ratedLifeLabel) + '">' +
+      return '<button class="pl-stage-tab" id="pl-stage-tab-' + escapeHtml(stage.stage) + '" type="button" role="tab" data-pl-stage-tab="' + escapeHtml(stage.id) + '" aria-controls="pl-stage-inspector" aria-selected="' + String(selected) + '" tabindex="' + (selected ? '0' : '-1') + '">' +
         '<span class="pl-stage-number">0' + escapeHtml(stage.stage) + '</span>' +
         '<span class="pl-stage-tab-copy"><span class="pl-stage-tab-name">' + escapeHtml(stage.name) + '</span><span class="pl-stage-tab-capacity">' + escapeHtml(shortCapacity(stage)) + '</span></span>' +
       '</button>';
@@ -241,7 +241,7 @@
     if (rows) {
       rows.innerHTML = state.filters.map(function (filter) {
         var stage = filter.stage;
-        return '<button class="pl-lifecycle-row" type="button" data-pl-lifecycle-stage="' + escapeHtml(stage.id) + '" data-stage-select="' + escapeHtml(stage.id) + '" data-life-state="' + filter.lifeState + '" aria-current="' + String(stage.id === activeStageId) + '" aria-label="' + escapeHtml('Select ' + stage.name + ', ' + filter.remaining.toLocaleString('en-IN') + ' litres remaining, ' + filter.usedPercent + ' percent used') + '">' +
+        return '<button class="pl-lifecycle-row" type="button" data-pl-lifecycle-stage="' + escapeHtml(stage.id) + '" data-stage-select="' + escapeHtml(stage.id) + '" data-life-state="' + filter.lifeState + '" aria-current="' + String(stage.id === activeStageId) + '">' +
           '<span class="pl-lifecycle-filter"><strong>' + escapeHtml(stage.name) + '</strong><small>' + escapeHtml(stage.ratedLifeLabel) + '</small></span>' +
           '<span class="pl-lifecycle-meter" role="progressbar" aria-label="' + escapeHtml(stage.name + ' life used') + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + filter.usedPercent + '"><span class="pl-lifecycle-meter-fill" style="width:' + filter.usedPercent + '%"></span></span>' +
           '<span class="pl-lifecycle-remaining">' + escapeHtml(filter.remaining.toLocaleString('en-IN')) + ' L<small>' + filter.usedPercent + '% used</small></span>' +

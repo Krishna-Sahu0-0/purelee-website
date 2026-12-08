@@ -127,7 +127,7 @@
       : '';
     return '<article class="pl-srv-spare-card" data-srv-product-kind="' + productKind(product) + '">' +
       '<a class="pl-srv-spare-visual" href="product.html?slug=' + escapeHtml(productSlug) +
-        '" aria-label="View ' + escapeHtml(productName) + '">' + visualMarkup +
+        '" aria-label="View ' + escapeHtml(productName + ' · ' + lifecycle) + '">' + visualMarkup +
         '<span class="pl-srv-spare-life">' + escapeHtml(lifecycle) + '</span>' +
         '<span class="pl-srv-spare-icon"><i data-lucide="' + escapeHtml(iconName) + '" aria-hidden="true"></i></span>' +
       '</a><div class="pl-srv-spare-body">' +
@@ -140,7 +140,7 @@
           formatPrice(price) + '</strong>' + mrpMarkup +
         '</div><div class="pl-srv-spare-actions">' +
           '<button class="pl-btn pl-btn-primary" type="button" data-srv-cart="' + escapeHtml(product.id) +
-            '" aria-label="Add ' + escapeHtml(productName) + ' to cart">Add to Cart</button>' +
+            '" aria-label="Add to Cart: ' + escapeHtml(productName) + '">Add to Cart</button>' +
           '<button class="pl-btn pl-btn-outline" type="button" data-srv-quick-view="' +
             escapeHtml(product.id) + '">Quick View</button>' +
         '</div></div></article>';
@@ -299,7 +299,7 @@
       var noSlots = availableTimes(option.key).length === 0;
       return '<button class="pl-srv-date-card" type="button" data-srv-date="' +
         escapeHtml(option.key) + '" aria-pressed="' + String(option.key === selectedDate) +
-        '" aria-label="' + escapeHtml(dateLabel(option.key)) + (noSlots ? ', no remaining time windows' : '') +
+        '" aria-description="' + escapeHtml(dateLabel(option.key)) + (noSlots ? ', no remaining time windows' : '') +
         '"' + (noSlots ? ' disabled' : '') + '><span>' + escapeHtml(option.weekday) +
         '</span><strong>' + escapeHtml(option.day) + '</strong><span>' + escapeHtml(option.month) +
         '</span>' + (option.label ? '<small>' + escapeHtml(option.label) + '</small>' : '') +

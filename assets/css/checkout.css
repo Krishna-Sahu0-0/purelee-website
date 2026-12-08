@@ -312,7 +312,7 @@
   min-width: 0;
   min-height: 50px;
   padding: 12px 13px;
-  border: 1px solid #CBD5E1;
+  border: 1px solid var(--pl-control-border);
   border-radius: var(--radius-md);
   color: var(--pl-slate-900);
   background: white;
@@ -327,7 +327,8 @@
 
 .pl-checkout-field input::placeholder,
 .pl-checkout-field textarea::placeholder {
-  color: #94A3B8;
+  color: var(--pl-slate-600);
+  opacity: 1;
 }
 
 .pl-checkout-field input[aria-invalid="true"],

@@ -17,7 +17,13 @@
     document.querySelectorAll(selector).forEach(function (badge) {
       badge.textContent = count > 99 ? '99+' : String(count);
       badge.hidden = count === 0;
-      badge.setAttribute('aria-label', count + ' ' + label);
+      var trigger = badge.closest('button');
+      if (trigger?.classList.contains('pl-mobile-bar-item')) {
+        trigger.setAttribute('aria-description', count + ' ' + label);
+      } else if (trigger) {
+        var action = badge.hasAttribute('data-pl-cart-count') ? 'Open cart' : 'Open wishlist';
+        trigger.setAttribute('aria-label', count ? action + ', ' + count + ' ' + label : action);
+      }
     });
   }
 
@@ -152,7 +158,7 @@
     }
 
     if (trigger.hasAttribute('data-pl-search-trigger')) {
-      window.location.href = 'shop.html#shop-search';
+      window.location.href = new URL('shop.html#shop-search', document.baseURI).href;
       return;
     }
 
@@ -185,7 +191,11 @@
 
     links.forEach(function (link) {
       var isActive = link.getAttribute('href') === '#' + activeId;
-      if (isActive) {
+      link.toggleAttribute('data-pl-current-section', isActive);
+      if (link.getAttribute('aria-current') === 'page') {
+        return;
+      }
+      if (isActive && !link.closest('nav').querySelector('[aria-current="page"]')) {
         link.setAttribute('aria-current', 'location');
       } else {
         link.removeAttribute('aria-current');
@@ -273,6 +283,14 @@
       });
     }
 
+    document.querySelector('.pl-skip-link')?.addEventListener('click', function (event) {
+      var main = document.getElementById('main-content');
+      if (main) {
+        event.preventDefault();
+        main.focus({ preventScroll: true });
+        main.scrollIntoView({ behavior: 'instant' });
+      }
+    });
     document.addEventListener('keydown', handleKeydown);
 
     document.querySelectorAll(

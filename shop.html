@@ -88,7 +88,8 @@
   </script>
 </head>
 <body id="top" class="pl-shop-page">
-  <div class="pl-announcement" data-pl-announcement>
+  <a class="pl-skip-link" href="#main-content">Skip to main content</a>
+  <div class="pl-announcement" role="region" aria-label="Store announcement" data-pl-announcement>
     <div class="pl-announcement-inner">
       <p class="pl-announcement-message">
         <i data-lucide="droplets" aria-hidden="true"></i>
@@ -100,7 +101,7 @@
 
   <header class="pl-header">
     <div class="pl-header-inner pl-container">
-      <a class="pl-brand" href="index.html#top" aria-label="PureLee home">
+      <a class="pl-brand" href="index.html#top">
         <svg class="pl-brand-mark" viewBox="0 0 42 42" fill="none" aria-hidden="true">
           <path d="M21 3.5C17.3 9.2 9.6 17.1 9.6 24.7A11.4 11.4 0 0 0 21 36.1a11.4 11.4 0 0 0 11.4-11.4C32.4 17.1 24.7 9.2 21 3.5Z" fill="#00A8E8"/>
           <path d="M17.3 25.9c3.4-5.3 8-7.9 13.4-8.1-1 5.7-4.1 9.6-9.4 11.3-1.6.5-3.1-.1-4-1.3" fill="#22C55E"/>
@@ -116,6 +117,7 @@
       <nav class="pl-desktop-nav" aria-label="Primary navigation">
         <a href="index.html#top">Home</a>
         <a href="shop.html#products" aria-current="page">Purifiers</a>
+        <a href="compare.html">Compare</a>
         <a href="index.html#filtration">Smart RO</a>
         <a href="services.html">Services</a>
         <a href="amc.html">AMC Plans</a>
@@ -129,11 +131,11 @@
         </button>
         <button class="pl-icon-button" type="button" data-pl-wishlist-trigger aria-label="Open wishlist">
           <i data-lucide="heart" aria-hidden="true"></i>
-          <span class="pl-count-badge" data-pl-wishlist-count hidden></span>
+          <span class="pl-count-badge" data-pl-wishlist-count aria-hidden="true" hidden></span>
         </button>
         <button class="pl-icon-button" type="button" data-pl-cart-trigger aria-label="Open cart">
           <i data-lucide="shopping-bag" aria-hidden="true"></i>
-          <span class="pl-count-badge pl-cart-badge" data-pl-cart-count hidden></span>
+          <span class="pl-count-badge pl-cart-badge" data-pl-cart-count aria-hidden="true" hidden></span>
         </button>
         <a class="pl-btn pl-btn-primary pl-header-cta" href="index.html#services">
           <i data-lucide="calendar-check" aria-hidden="true"></i>
@@ -147,9 +149,9 @@
   </header>
 
   <div class="pl-drawer-backdrop" data-pl-drawer-backdrop aria-hidden="true"></div>
-  <aside class="pl-drawer" id="pl-drawer" role="dialog" aria-modal="true" aria-label="PureLee navigation menu" aria-hidden="true" inert>
+  <div class="pl-drawer" id="pl-drawer" role="dialog" aria-modal="true" aria-label="PureLee navigation menu" aria-hidden="true" inert>
     <div class="pl-drawer-header">
-      <a class="pl-brand" href="index.html#top" aria-label="PureLee home">
+      <a class="pl-brand" href="index.html#top">
         <svg class="pl-brand-mark" viewBox="0 0 42 42" fill="none" aria-hidden="true">
           <path d="M21 3.5C17.3 9.2 9.6 17.1 9.6 24.7A11.4 11.4 0 0 0 21 36.1a11.4 11.4 0 0 0 11.4-11.4C32.4 17.1 24.7 9.2 21 3.5Z" fill="#00A8E8"/>
           <path d="M17.3 25.9c3.4-5.3 8-7.9 13.4-8.1-1 5.7-4.1 9.6-9.4 11.3-1.6.5-3.1-.1-4-1.3" fill="#22C55E"/>
@@ -194,7 +196,7 @@
         <i data-lucide="message-circle" aria-hidden="true"></i><span>WhatsApp Chat</span>
       </a>
     </div>
-  </aside>
+  </div>
 
   <nav class="pl-mobile-bar" aria-label="Quick navigation">
     <a class="pl-mobile-bar-item" href="index.html#top">
@@ -206,16 +208,16 @@
     <a class="pl-mobile-bar-item pl-mobile-bar-item-spotlight" href="smart-purifier.html">
       <span class="pl-live-dot" aria-hidden="true"></span><i data-lucide="activity" aria-hidden="true"></i><span>Smart IoT</span>
     </a>
-    <button class="pl-mobile-bar-item" type="button" data-pl-cart-trigger aria-label="Open cart">
+    <button class="pl-mobile-bar-item" type="button" data-pl-cart-trigger>
       <i data-lucide="shopping-bag" aria-hidden="true"></i><span>Cart</span>
-      <span class="pl-count-badge pl-cart-badge" data-pl-cart-count hidden></span>
+      <span class="pl-count-badge pl-cart-badge" data-pl-cart-count aria-hidden="true" hidden></span>
     </button>
     <a class="pl-mobile-bar-item pl-mobile-bar-item-whatsapp" href="https://wa.me/917008804323?text=Hi%20PureLee%2C%20I%20would%20like%20to%20know%20more%20about%20PureLee%20Smart%20Water%20Purifiers." target="_blank" rel="noopener noreferrer">
       <i data-lucide="message-circle" aria-hidden="true"></i><span>WhatsApp</span>
     </a>
   </nav>
 
-  <main class="pl-shop-main">
+  <main id="main-content" tabindex="-1" class="pl-shop-main">
     <section class="pl-shop-hero" aria-labelledby="pl-shop-title">
       <div class="pl-shop-hero-inner">
         <nav class="pl-shop-breadcrumbs" aria-label="Breadcrumb">
@@ -241,7 +243,7 @@
       <div class="pl-shop-cats-inner" data-shop-categories></div>
     </nav>
 
-    <div class="pl-shop-mobile-controls" aria-label="Mobile shop controls">
+    <div role="group" class="pl-shop-mobile-controls" aria-label="Mobile shop controls">
       <button class="pl-shop-filter-open" type="button" data-open-filter-sheet aria-expanded="false" aria-controls="pl-filter-sheet">
         <i data-lucide="sliders-horizontal" aria-hidden="true"></i>
         Filters <span class="pl-shop-filter-count" data-shop-filter-count hidden></span>
@@ -295,17 +297,17 @@
   <div class="pl-filter-sheet" id="pl-filter-sheet" data-filter-sheet hidden>
     <button class="pl-filter-sheet-backdrop" type="button" data-filter-sheet-backdrop aria-label="Close filters"></button>
     <section class="pl-filter-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="pl-filter-sheet-title" tabindex="-1" data-filter-sheet-dialog>
-      <header class="pl-filter-sheet-header">
+      <div class="pl-filter-sheet-header">
         <h2 id="pl-filter-sheet-title">Filters</h2>
         <button class="pl-filter-sheet-reset" type="button" data-filter-reset>Reset</button>
         <button class="pl-filter-sheet-close" type="button" data-close-filter-sheet aria-label="Close filters"><i data-lucide="x" aria-hidden="true"></i></button>
-      </header>
+      </div>
       <div class="pl-filter-sheet-body">
         <div class="pl-shop-filter-panel" data-shop-filter-panel="mobile"></div>
       </div>
-      <footer class="pl-filter-sheet-footer">
+      <div class="pl-filter-sheet-footer">
         <button class="pl-filter-sheet-show" type="button" data-shop-show-count>Show Products</button>
-      </footer>
+      </div>
     </section>
   </div>
 
@@ -334,7 +336,7 @@
 
       <div class="pl-footer-grid">
         <section class="pl-footer-column pl-footer-brand-column" aria-label="PureLee brand and Smart IoT">
-          <a class="pl-footer-brand" href="index.html#top" aria-label="PureLee home">
+          <a class="pl-footer-brand" href="index.html#top">
             <svg class="pl-footer-brand-mark" viewBox="0 0 42 42" fill="none" aria-hidden="true">
               <path d="M21 3.5C17.3 9.2 9.6 17.1 9.6 24.7A11.4 11.4 0 0 0 21 36.1a11.4 11.4 0 0 0 11.4-11.4C32.4 17.1 24.7 9.2 21 3.5Z" fill="#00A8E8"/>
               <path d="M17.3 25.9c3.4-5.3 8-7.9 13.4-8.1-1 5.7-4.1 9.6-9.4 11.3-1.6.5-3.1-.1-4-1.3" fill="#22C55E"/>
@@ -345,13 +347,13 @@
           </a>
           <p class="pl-footer-tagline">Better Water for a Healthier Life</p>
           <a class="pl-footer-live-link" href="smart-purifier.html"><span class="pl-footer-live-dot" aria-hidden="true"></span>Open Smart Purifier Portal</a>
-          <div class="pl-footer-contact-icons" aria-label="Contact PureLee">
+          <div role="group" class="pl-footer-contact-icons" aria-label="Contact PureLee">
             <a class="pl-footer-icon-link" href="tel:+917008804323" aria-label="Call PureLee"><i data-lucide="phone" aria-hidden="true"></i></a>
             <a class="pl-footer-icon-link" href="https://wa.me/917008804323?text=Hi%20PureLee%2C%20I%20would%20like%20help%20with%20a%20water%20purifier." target="_blank" rel="noopener noreferrer" aria-label="Chat with PureLee on WhatsApp"><i data-lucide="message-circle" aria-hidden="true"></i></a>
           </div>
         </section>
 
-        <nav class="pl-footer-column" aria-labelledby="pl-footer-products-title">
+        <nav class="pl-footer-column" aria-label="Product links">
           <h2 id="pl-footer-products-title">Purifiers &amp; Spares</h2>
           <ul class="pl-footer-links">
             <li><a href="?category=smart-ro#products" data-pl-filter-category="smart-ro">500-Series Smart RO</a></li>
@@ -363,7 +365,7 @@
           </ul>
         </nav>
 
-        <nav class="pl-footer-column" aria-labelledby="pl-footer-support-title">
+        <nav class="pl-footer-column" aria-label="Support links">
           <h2 id="pl-footer-support-title">Services &amp; Support</h2>
           <ul class="pl-footer-links">
             <li><a href="quiz.html">Find My Purifier</a></li>
@@ -389,7 +391,7 @@
 
       <div class="pl-footer-bottom">
         <p class="pl-footer-copyright">© <span data-pl-year>2026</span> PureLee Smart Water Purifier. All rights reserved.</p>
-        <div class="pl-footer-assurances" aria-label="Payment and service assurances">
+        <div role="group" class="pl-footer-assurances" aria-label="Payment and service assurances">
           <span class="pl-footer-assurance">UPI Accepted</span>
           <span class="pl-footer-assurance">Cash on Delivery</span>
           <span class="pl-footer-assurance">Free Installation</span>
@@ -399,7 +401,7 @@
     </div>
   </footer>
 
-  <div class="pl-floating-tools" data-pl-floating-tools role="group" aria-label="Quick contact and page navigation">
+  <div class="pl-floating-tools" data-pl-floating-tools role="region" aria-label="Quick contact and page navigation">
     <button class="pl-back-top" type="button" data-pl-back-top aria-label="Back to top" aria-hidden="true" tabindex="-1">
       <i data-lucide="arrow-up" aria-hidden="true"></i>
     </button>

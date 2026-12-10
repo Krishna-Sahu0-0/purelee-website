@@ -46,10 +46,24 @@
   --pl-mobile-nav-height: 68px;
 }
 
+html {
+  box-sizing: border-box;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: inherit;
+}
+
 html,
 body {
   overflow-x: clip;
   scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
 }
 
 .pl-container {

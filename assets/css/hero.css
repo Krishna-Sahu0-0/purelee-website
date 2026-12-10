@@ -535,10 +535,6 @@
     align-items: stretch;
   }
 
-  .pl-hero-actions .pl-btn {
-    width: 100%;
-  }
-
   .pl-hero-proof {
     display: grid;
     grid-template-columns: repeat(2, max-content);

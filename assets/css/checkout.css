@@ -799,7 +799,7 @@
 }
 
 .pl-checkout-empty {
-  width: min(100%, 720px);
+  inline-size: min(100% - 32px, 720px);
   margin: 10px auto;
   padding: 28px 18px;
   border: 1px solid var(--pl-slate-200);

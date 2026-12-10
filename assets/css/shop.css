@@ -111,8 +111,8 @@
 }
 
 .pl-shop-search input {
-  width: 100%;
-  min-width: 0;
+  flex: 1;
+  min-inline-size: 0;
   min-height: 48px;
   border: 0;
   outline: 0;
@@ -164,10 +164,11 @@
 
 .pl-shop-cats-inner {
   display: flex;
-  min-width: 0;
+  min-inline-size: 0;
   gap: 9px;
   overflow-x: auto;
-  padding: 2px 1px 5px;
+  padding: 6px;
+  scroll-padding-inline: 6px;
   scroll-snap-type: x mandatory;
   scrollbar-width: thin;
 }
@@ -1171,6 +1172,7 @@
   .pl-shop-cats-inner {
     width: 100%;
     padding-inline: 12px;
+    scroll-padding-inline: 12px;
   }
 
   .pl-shop-mobile-controls {

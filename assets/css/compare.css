@@ -907,7 +907,7 @@
 
   .pl-compare-controls .pl-btn,
   .pl-compare-diff-toggle {
-    width: 100%;
+    min-inline-size: 0;
     justify-content: center;
   }
 

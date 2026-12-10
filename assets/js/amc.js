@@ -11,8 +11,6 @@
   var purifierType = 'standard';
   var modal = null;
   var dialog = null;
-  var previousFocus = null;
-  var previousBodyOverflow = '';
   var modalOpen = false;
   var savedEstimate = null;
   var idAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -607,17 +605,15 @@
       receipt.innerHTML = '';
     }
     updateModalPrice();
-    previousFocus = trigger && trigger.isConnected ? trigger : document.activeElement;
-    previousBodyOverflow = document.body.style.overflow;
     modal.hidden = false;
     modalOpen = true;
-    document.body.style.overflow = 'hidden';
-    var firstField = document.querySelector('[data-amc-plan-select]');
-    if (firstField) {
-      firstField.focus();
-    } else {
-      dialog.focus();
-    }
+    window.PureLeeUI.modal.open(modal, {
+      panel: dialog,
+      backdrop: modal.querySelector('.pl-amc-modal-backdrop'),
+      opener: trigger,
+      initialFocus: '[data-amc-plan-select]',
+      dismiss: closeEnrollment
+    });
     createIcons();
     return true;
   }
@@ -628,12 +624,7 @@
     }
     modal.hidden = true;
     modalOpen = false;
-    document.body.style.overflow = previousBodyOverflow;
-    if (restoreFocus !== false && previousFocus && previousFocus.isConnected &&
-      typeof previousFocus.focus === 'function') {
-      previousFocus.focus();
-    }
-    previousFocus = null;
+    window.PureLeeUI.modal.close(modal, restoreFocus);
     return true;
   }
 
@@ -956,46 +947,6 @@
     }
   }
 
-  function focusableElements() {
-    if (!dialog) {
-      return [];
-    }
-    return Array.prototype.filter.call(dialog.querySelectorAll(
-      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-    ), function (element) {
-      return element.getClientRects().length > 0;
-    });
-  }
-
-  function handleKeydown(event) {
-    if (!modalOpen) {
-      return;
-    }
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      closeEnrollment();
-      return;
-    }
-    if (event.key !== 'Tab') {
-      return;
-    }
-    var focusable = focusableElements();
-    if (!focusable.length) {
-      event.preventDefault();
-      dialog.focus();
-      return;
-    }
-    var first = focusable[0];
-    var last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  }
-
   function handleClick(event) {
     var target = event.target.closest('button, a');
     if (!target) {
@@ -1163,7 +1114,6 @@
     document.addEventListener('click', handleClick);
     document.addEventListener('input', handleInput);
     document.addEventListener('change', handleChange);
-    document.addEventListener('keydown', handleKeydown);
     var billingTabs = document.querySelector('[data-amc-billing]');
     if (billingTabs) {
       billingTabs.addEventListener('keydown', handleBillingKeydown);

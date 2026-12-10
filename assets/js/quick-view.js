@@ -10,8 +10,6 @@
   var activeImageIndex = 0;
   var quantity = 1;
   var checkedPincode = null;
-  var previousFocus = null;
-  var bodyOverflowBeforeModal = '';
 
   function escapeHtml(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function (character) {
@@ -31,9 +29,9 @@
       : '₹' + Number(amount || 0).toLocaleString('en-IN');
   }
 
-  function notify(message) {
+  function notify(message, options) {
     if (window.PureLeeNav && typeof window.PureLeeNav.showToast === 'function') {
-      window.PureLeeNav.showToast(message);
+      window.PureLeeNav.showToast(message, options);
       return;
     }
     var toast = document.querySelector('[data-pl-nav-toast]');
@@ -367,7 +365,10 @@
     window.dispatchEvent(new CustomEvent('purelee:cart-updated', {
       detail: { productId: activeProduct.id }
     }));
-    notify(activeProduct.shortName + ' added to your cart.');
+    notify(activeProduct.shortName + ' added to your cart.', window.PureLeeCart ? {
+      actionLabel: 'View Cart',
+      onAction: function () { window.PureLeeCart.open(button); }
+    } : undefined);
     if (button) {
       button.textContent = 'Added to Cart ✓';
       button.disabled = true;
@@ -436,15 +437,13 @@
     return true;
   }
 
-  function open(productId) {
+  function open(productId, opener = document.activeElement) {
     var product = catalog && catalog.getById(productId);
     if (!product) {
       notify('Product details are temporarily unavailable.');
       return false;
     }
     ensureModal();
-    previousFocus = document.activeElement;
-    bodyOverflowBeforeModal = document.body.style.overflow;
     activeProduct = product;
     activeImages = getImages(product);
     activeImageIndex = 0;
@@ -453,12 +452,12 @@
     render();
     modal.hidden = false;
     window.PureLeeWishlist?.recordView(product.id);
-    document.body.style.overflow = 'hidden';
-    var dialog = modal.querySelector('[data-qv-dialog]');
-    window.requestAnimationFrame(function () {
-      if (dialog) {
-        dialog.querySelector('[data-qv-close]').focus();
-      }
+    ui.modal.open(modal, {
+      panel: modal.querySelector('[data-qv-dialog]'),
+      backdrop: modal.querySelector('[data-qv-backdrop]'),
+      opener,
+      initialFocus: '[data-qv-close]',
+      dismiss: close
     });
     return true;
   }
@@ -468,35 +467,10 @@
       return false;
     }
     modal.hidden = true;
-    document.body.style.overflow = bodyOverflowBeforeModal;
     activeProduct = null;
     checkedPincode = null;
-    if (restoreFocus !== false && previousFocus && previousFocus.isConnected) {
-      previousFocus.focus();
-    }
+    ui.modal.close(modal, restoreFocus);
     return true;
-  }
-
-  function focusTrap(event) {
-    if (event.key !== 'Tab' || !modal || modal.hidden) {
-      return;
-    }
-    var focusable = modal.querySelectorAll(
-      'a[href], button:not([disabled]):not([data-qv-backdrop]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
-    );
-    if (!focusable.length) {
-      event.preventDefault();
-      return;
-    }
-    var first = focusable[0];
-    var last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
   }
 
   function handleClick(event) {
@@ -561,15 +535,10 @@
     if (!modal || modal.hidden) {
       return;
     }
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      close(true);
-    } else if (event.key === 'Enter' && event.target instanceof Element &&
+    if (event.key === 'Enter' && event.target instanceof Element &&
       event.target.id === 'pl-qv-pincode') {
       event.preventDefault();
       showDelivery(checkPincode(event.target.value));
-    } else {
-      focusTrap(event);
     }
   });
   document.addEventListener('input', function (event) {

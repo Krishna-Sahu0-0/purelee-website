@@ -14,7 +14,7 @@
   var drawerClose = document.querySelector('.pl-drawer-close');
   var toast = document.querySelector('[data-pl-nav-toast]');
   var drawerIsOpen = false;
-  var bodyOverflowBeforeDrawer = '';
+  var modal = window.PureLeeUI.modal;
   var toastTimeout;
 
   function measureHeader() {
@@ -92,28 +92,22 @@
       return;
     }
 
-    window.PureLeeWishlist?.close();
     drawerIsOpen = true;
-    bodyOverflowBeforeDrawer = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     drawer.inert = false;
     drawer.setAttribute('aria-hidden', 'false');
     drawer.classList.add('is-open');
     drawer.scrollTop = 0;
     if (backdrop) {
       backdrop.classList.add('is-open');
-      backdrop.setAttribute('aria-hidden', 'false');
     }
     if (menuToggle) {
       menuToggle.setAttribute('aria-expanded', 'true');
       menuToggle.setAttribute('aria-label', 'Close navigation menu');
     }
-    if (drawerClose) {
-      drawerClose.focus({ preventScroll: true });
-    }
+    modal.open(drawer, { backdrop, opener: menuToggle, initialFocus: '.pl-drawer-close', dismiss: closeDrawer });
   }
 
-  function closeDrawer() {
+  function closeDrawer(restoreFocus) {
     if (!drawer || !drawerIsOpen) {
       return;
     }
@@ -130,8 +124,7 @@
       menuToggle.setAttribute('aria-expanded', 'false');
       menuToggle.setAttribute('aria-label', 'Open navigation menu');
     }
-    document.body.style.overflow = bodyOverflowBeforeDrawer;
-    (desktopNav.matches ? brand : menuToggle)?.focus({ preventScroll: true });
+    modal.close(drawer, restoreFocus);
   }
 
   function showToast(message, options) {
@@ -238,42 +231,6 @@
     });
   }
 
-  function handleKeydown(event) {
-    if (!drawerIsOpen) {
-      return;
-    }
-
-    if (event.key === 'Escape') {
-      closeDrawer();
-      return;
-    }
-
-    if (event.key !== 'Tab' || !drawer) {
-      return;
-    }
-
-    var focusable = drawer.querySelectorAll(
-      'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
-    );
-    if (!focusable.length) {
-      event.preventDefault();
-      if (drawerClose) {
-        drawerClose.focus();
-      }
-      return;
-    }
-
-    var first = focusable[0];
-    var last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  }
-
   function initializeNavigation() {
     if (header) {
       measureHeader();
@@ -351,7 +308,6 @@
         main.scrollIntoView({ behavior: 'instant' });
       }
     });
-    document.addEventListener('keydown', handleKeydown);
 
     document.querySelectorAll(
       '[data-pl-cart-trigger], [data-pl-wishlist-trigger], [data-pl-search-trigger]'
@@ -359,10 +315,6 @@
       trigger.addEventListener('click', handleActionTrigger);
     });
 
-    // Navigation loads before Cart, so Wishlist can release its scroll lock first.
-    window.addEventListener('purelee:open-cart', function () {
-      window.PureLeeWishlist?.close();
-    });
     window.addEventListener('purelee:cart-updated', syncBadges);
     window.addEventListener('purelee:wishlist-updated', syncBadges);
     window.addEventListener('storage', function (event) {

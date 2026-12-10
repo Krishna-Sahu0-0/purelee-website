@@ -12,14 +12,10 @@
   var checkedPincode = null;
   var lightbox = null;
   var lightboxImage = null;
-  var lightboxPreviousFocus = null;
-  var bodyOverflowBeforeLightbox = '';
-  var buyboxObserver = null;
-  var footerObserver = null;
-  var buyboxPassed = false;
-  var footerVisible = false;
+  var mobileBuy = window.matchMedia('(max-width: 900px)');
+  var stickyObserver = window.IntersectionObserver ? new IntersectionObserver(updateStickyVisibility) : null;
+  var stickyFramePending = false;
   var unknownProductRequested = false;
-  var scrollHandler = null;
   var touchStart = null;
 
   function escapeHtml(value) {
@@ -686,25 +682,21 @@
     lightbox.querySelectorAll('[data-pdp-lightbox-step]').forEach(function (button) {
       button.hidden = images.length < 2;
     });
-    lightboxPreviousFocus = document.activeElement;
-    bodyOverflowBeforeLightbox = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     createIcons();
-    var closeButton = lightbox.querySelector('.pl-pdp-lightbox-close');
-    if (closeButton) {
-      closeButton.focus();
-    }
+    window.PureLeeUI.modal.open(lightbox, {
+      panel: lightbox.querySelector('[role="dialog"]'),
+      backdrop: lightbox.querySelector('.pl-pdp-lightbox-backdrop'),
+      initialFocus: '.pl-pdp-lightbox-close',
+      dismiss: closeLightbox
+    });
   }
 
-  function closeLightbox() {
+  function closeLightbox(restoreFocus) {
     if (!lightbox || lightbox.hidden) {
       return;
     }
     lightbox.hidden = true;
-    document.body.style.overflow = bodyOverflowBeforeLightbox;
-    if (lightboxPreviousFocus && lightboxPreviousFocus.isConnected) {
-      lightboxPreviousFocus.focus();
-    }
+    window.PureLeeUI.modal.close(lightbox, restoreFocus);
   }
 
   function updateStickyVisibility() {
@@ -712,47 +704,32 @@
     if (!sticky) {
       return;
     }
-    var mobile = window.matchMedia && window.matchMedia('(max-width: 900px)').matches;
-    sticky.hidden = !mobile || !buyboxPassed || footerVisible;
+    var buybox = document.querySelector('[data-pdp-add]');
+    var footer = document.querySelector('.pl-footer');
+    var buyboxPassed = buybox && buybox.getBoundingClientRect().bottom < 0;
+    var footerVisible = footer && footer.getBoundingClientRect().top < window.innerHeight;
+    sticky.hidden = !mobileBuy.matches || !buyboxPassed || footerVisible;
+    sticky.classList.toggle('is-visible', !sticky.hidden);
+    document.body.classList.toggle('has-sticky-buy-visible', !sticky.hidden);
   }
 
   function observeBuybox() {
-    if (buyboxObserver) {
-      buyboxObserver.disconnect();
-    }
-    if (footerObserver) {
-      footerObserver.disconnect();
-    }
+    stickyObserver?.disconnect();
     var buybox = document.querySelector('[data-pdp-add]');
     var footer = document.querySelector('.pl-footer');
-    buyboxPassed = false;
-    footerVisible = false;
-    if (window.IntersectionObserver && buybox && footer) {
-      buyboxObserver = new IntersectionObserver(function (entries) {
-        buyboxPassed = !entries[0].isIntersecting &&
-          entries[0].boundingClientRect.bottom < 0;
-        updateStickyVisibility();
-      }, { threshold: 0.05 });
-      footerObserver = new IntersectionObserver(function (entries) {
-        footerVisible = entries[0].isIntersecting;
-        updateStickyVisibility();
-      }, { threshold: 0.01 });
-      buyboxObserver.observe(buybox);
-      footerObserver.observe(footer);
-    } else {
-      if (!scrollHandler) {
-        scrollHandler = function () {
-          var button = document.querySelector('[data-pdp-add]');
-          var pageFooter = document.querySelector('.pl-footer');
-          buyboxPassed = button ? button.getBoundingClientRect().bottom < 0 : false;
-          footerVisible = pageFooter ? pageFooter.getBoundingClientRect().top < window.innerHeight : false;
-          updateStickyVisibility();
-        };
-        window.addEventListener('scroll', scrollHandler, { passive: true });
-        window.addEventListener('resize', scrollHandler);
-      }
-      scrollHandler();
-    }
+    if (buybox) stickyObserver?.observe(buybox);
+    if (footer) stickyObserver?.observe(footer);
+    updateStickyVisibility();
+  }
+
+  // A scroll jump can move the buy button across the viewport without intersecting it.
+  function scheduleStickyUpdate() {
+    if (stickyFramePending) return;
+    stickyFramePending = true;
+    window.requestAnimationFrame(function () {
+      stickyFramePending = false;
+      updateStickyVisibility();
+    });
   }
 
   function updatePageProduct(item) {
@@ -871,6 +848,8 @@
       renderNotice('We could not find that product. Here is a featured PureLee product while you browse alternatives.');
     }
     renderPage();
+    window.addEventListener('scroll', scheduleStickyUpdate, { passive: true });
+    window.addEventListener('resize', scheduleStickyUpdate);
     document.addEventListener('click', handleClick);
     document.addEventListener('input', function (event) {
       if (event.target && event.target.id === 'pl-pdp-pincode') {
@@ -885,23 +864,10 @@
     });
     document.addEventListener('keydown', function (event) {
       if (lightbox && !lightbox.hidden) {
-        if (event.key === 'Escape') {
-          closeLightbox();
-        } else if (event.key === 'ArrowLeft') {
+        if (event.key === 'ArrowLeft') {
           changeImage(imageIndex - 1);
         } else if (event.key === 'ArrowRight') {
           changeImage(imageIndex + 1);
-        } else if (event.key === 'Tab') {
-          var focusable = lightbox.querySelectorAll('button:not([disabled]):not([hidden])');
-          var first = focusable[0];
-          var last = focusable[focusable.length - 1];
-          if (event.shiftKey && document.activeElement === first) {
-            event.preventDefault();
-            last.focus();
-          } else if (!event.shiftKey && document.activeElement === last) {
-            event.preventDefault();
-            first.focus();
-          }
         }
         return;
       }

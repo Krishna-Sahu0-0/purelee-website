@@ -12,8 +12,14 @@
   let toastStack;
   let drawer;
   let backdrop;
-  let drawerTrigger;
-  let previousOverflow = '';
+  let stopMeasuringToast;
+
+  function measureLatestToast() {
+    stopMeasuringToast?.();
+    const latest = toastEntries.at(-1)?.card;
+    if (latest) stopMeasuringToast = ui.measureLayer(latest, '--pl-latest-toast-height');
+    else document.documentElement.style.removeProperty('--pl-latest-toast-height');
+  }
 
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
@@ -28,8 +34,7 @@
     toastEntries.splice(index, 1);
     clearTimeout(entry.timer);
     if (entry.card.contains(document.activeElement)) {
-      const target = drawer?.classList.contains('is-open') ? drawer.querySelector('[data-wl-close]') : entry.returnFocus;
-      target?.focus({ preventScroll: true });
+      ui.modal.restoreFocus(entry.returnFocus);
     }
     entry.card.inert = true;
     if (immediate || reduceMotion.matches) entry.card.remove();
@@ -37,6 +42,7 @@
       entry.card.classList.add('is-leaving');
       setTimeout(() => entry.card.remove(), 160);
     }
+    measureLatestToast();
   }
 
   function scheduleToast(entry) {
@@ -65,8 +71,7 @@
       toastStack.id = 'pl-toast-stack';
       toastStack.className = 'pl-toast-stack';
       toastStack.setAttribute('aria-label', 'Notifications');
-      document.body.append(toastStack);
-      drawer.setAttribute('aria-owns', toastStack.id);
+      ui.modal.setNotifications(toastStack);
     }
 
     const key = options.id ?? message;
@@ -112,6 +117,8 @@
     toastStack.append(card);
     card.querySelector('[role="status"]').textContent = message;
     hydrate();
+    measureLatestToast();
+    if (!toastStack.contains(document.activeElement)) toastStack.scrollTop = toastStack.scrollHeight;
     scheduleToast(entry);
   }
 
@@ -237,12 +244,6 @@
 
   function open(trigger = document.activeElement) {
     if (drawer.classList.contains('is-open')) return;
-    window.PureLeeCart?.close();
-    window.PureLeeNav?.closeDrawer();
-    window.PureLeeQuickView?.close(false);
-    drawerTrigger = trigger;
-    previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     document.body.classList.add('pl-wl-open');
     drawer.inert = false;
     drawer.setAttribute('aria-hidden', 'false');
@@ -250,10 +251,10 @@
     drawer.classList.add('is-open');
     backdrop.classList.add('is-open');
     renderWishlist();
-    drawer.querySelector('[data-wl-close]').focus();
+    ui.modal.open(drawer, { backdrop, opener: trigger, initialFocus: '[data-wl-close]', dismiss: close });
   }
 
-  function close() {
+  function close(restoreFocus) {
     if (!drawer?.classList.contains('is-open')) return false;
     drawer.classList.remove('is-open');
     backdrop.classList.remove('is-open');
@@ -261,9 +262,7 @@
     drawer.setAttribute('aria-hidden', 'true');
     document.querySelectorAll('[data-pl-wishlist-trigger]').forEach(button => button.setAttribute('aria-expanded', 'false'));
     document.body.classList.remove('pl-wl-open');
-    document.body.style.overflow = previousOverflow;
-    if (drawerTrigger?.isConnected) drawerTrigger.focus({ preventScroll: true });
-    drawerTrigger = null;
+    ui.modal.close(drawer, restoreFocus);
     return true;
   }
 
@@ -304,15 +303,12 @@
       showToast(`${catalog.getById(wlRemove).name} removed from your wishlist.`, {
         actionLabel: 'Undo', onAction: () => restoreWishlist([wlRemove])
       });
-    } else if (wlAdd) addToCart([wlAdd], drawerTrigger);
+    } else if (wlAdd) addToCart([wlAdd], control);
     else if (control.hasAttribute('data-wl-add-all')) {
-      const trigger = drawerTrigger;
-      close();
-      addToCart(getIds(), trigger);
+      addToCart(getIds(), control);
     } else if (wlQuick && window.PureLeeQuickView?.open && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
       event.preventDefault();
-      close();
-      window.PureLeeQuickView.open(wlQuick);
+      window.PureLeeQuickView.open(wlQuick, control);
     } else if (wlCompare) {
       const ids = wlCompare.split(',');
       if (window.PureLeeCompare?.setIds) window.PureLeeCompare.setIds(ids);
@@ -404,21 +400,6 @@
     }
   }
 
-  function handleDrawerKeys(event) {
-    if (!drawer.classList.contains('is-open')) return;
-    if (event.key === 'Escape') close();
-    if (event.key !== 'Tab') return;
-    const selector = 'a[href], button:not(:disabled)';
-    const controls = [...drawer.querySelectorAll(selector), ...(toastStack?.querySelectorAll(selector) || [])]
-      .filter(element => element.getClientRects().length && !element.closest('[inert]'));
-    const index = controls.indexOf(document.activeElement);
-    if (!controls.length) return;
-    event.preventDefault();
-    const next = index < 0 ? (event.shiftKey ? controls.length - 1 : 0)
-      : (index + (event.shiftKey ? -1 : 1) + controls.length) % controls.length;
-    controls[next].focus();
-  }
-
   function mount() {
     backdrop = document.createElement('div');
     backdrop.className = 'pl-wl-backdrop';
@@ -445,20 +426,12 @@
     window.PureLeeNav?.syncBadges();
     backdrop.addEventListener('click', close);
     drawer.addEventListener('click', handleDrawerClick);
-    document.addEventListener('keydown', handleDrawerKeys);
     rail?.addEventListener('click', handleRailClick);
 
     window.addEventListener('purelee:open-wishlist', event => {
       event.preventDefault();
       open(event.detail?.trigger);
     });
-    const cart = window.PureLeeCart;
-    if (cart) {
-      const openCart = cart.open;
-      const toggleCart = cart.toggle;
-      cart.open = trigger => { close(); return openCart(trigger); };
-      cart.toggle = trigger => { close(); return toggleCart(trigger); };
-    }
     window.addEventListener('purelee:wishlist-updated', () => {
       if (drawer.classList.contains('is-open')) renderWishlist();
       syncHeartButtons();
@@ -470,17 +443,6 @@
       if (!event.key || event.key === historyKey) renderRecentlyViewed();
     });
     renderRecentlyViewed();
-
-    const stickyBuy = document.querySelector('.pl-sticky-buy');
-    if ('ResizeObserver' in window) {
-      const footer = drawer.querySelector('.pl-wl-footer');
-      const observer = new ResizeObserver(() => {
-        document.body.style.setProperty('--pl-toast-buy-height', `${stickyBuy?.offsetHeight || 0}px`);
-        document.body.style.setProperty('--pl-toast-wl-footer', `${footer.offsetHeight}px`);
-      });
-      observer.observe(footer);
-      if (stickyBuy) observer.observe(stickyBuy);
-    }
 
     // Home modules still write directly to the original toast element.
     const fallback = document.querySelector('[data-pl-nav-toast]');

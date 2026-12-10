@@ -26,8 +26,6 @@
   var maxCatalogPrice = 1;
   var colors = [];
   var searchInput = null;
-  var previousSheetFocus = null;
-  var bodyOverflowBeforeSheet = '';
   var sheetCloseTimer = 0;
   var sheetIsOpen = false;
 
@@ -607,20 +605,20 @@
       return false;
     }
     window.clearTimeout(sheetCloseTimer);
-    previousSheetFocus = document.activeElement;
-    bodyOverflowBeforeSheet = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    var opener = document.activeElement;
     sheet.hidden = false;
     sheetIsOpen = true;
     if (trigger) {
       trigger.setAttribute('aria-expanded', 'true');
     }
-    window.requestAnimationFrame(function () {
-      sheet.classList.add('is-open');
-      var closeButton = sheet.querySelector('[data-close-filter-sheet]');
-      if (closeButton) {
-        closeButton.focus();
-      }
+    void sheet.offsetWidth;
+    sheet.classList.add('is-open');
+    ui.modal.open(sheet, {
+      panel: sheet.querySelector('[data-filter-sheet-dialog]'),
+      backdrop: sheet.querySelector('[data-filter-sheet-backdrop]'),
+      opener,
+      initialFocus: '[data-close-filter-sheet]',
+      dismiss: closeFilterSheet
     });
     return true;
   }
@@ -633,7 +631,6 @@
     }
     sheetIsOpen = false;
     sheet.classList.remove('is-open');
-    document.body.style.overflow = bodyOverflowBeforeSheet;
     if (trigger) {
       trigger.setAttribute('aria-expanded', 'false');
     }
@@ -642,14 +639,7 @@
         sheet.hidden = true;
       }
     }, 230);
-    if (restoreFocus !== false) {
-      var focusTarget = previousSheetFocus && previousSheetFocus.isConnected
-        ? previousSheetFocus
-        : trigger;
-      if (focusTarget) {
-        focusTarget.focus();
-      }
-    }
+    ui.modal.close(sheet, restoreFocus);
     return true;
   }
 
@@ -757,29 +747,6 @@
     return true;
   }
 
-  function focusTrap(event, container) {
-    if (event.key !== 'Tab' || !container) {
-      return;
-    }
-    var focusable = container.querySelectorAll(
-      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
-    );
-    if (!focusable.length) {
-      event.preventDefault();
-      container.focus();
-      return;
-    }
-    var first = focusable[0];
-    var last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  }
-
   function setPricePreset(presetId) {
     var preset = getPreset(presetId);
     if (!preset) {
@@ -848,7 +815,7 @@
     } else if (clearButton) {
       resetFilters();
       if (sheetIsOpen) {
-        closeFilterSheet(false);
+        closeFilterSheet(true);
       }
     } else if (removeButton) {
       removeFilter(removeButton.getAttribute('data-remove-filter'));
@@ -1002,18 +969,6 @@
     document.addEventListener('click', handleDocumentClick);
     document.addEventListener('change', handleFilterChange);
     document.addEventListener('input', handleRangeInput);
-    document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape') {
-        if (sheetIsOpen) {
-          event.preventDefault();
-          closeFilterSheet(true);
-        }
-        return;
-      }
-      if (sheetIsOpen) {
-        focusTrap(event, document.querySelector('[data-filter-sheet-dialog]'));
-      }
-    });
 
     window.addEventListener('purelee:open-search', function (event) {
       event.preventDefault();

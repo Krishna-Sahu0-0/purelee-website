@@ -6,7 +6,7 @@
 .pl-compare-tray {
   position: fixed;
   z-index: 865;
-  bottom: 20px;
+  bottom: var(--pl-tray-bottom);
   left: 50%;
   display: grid;
   width: min(780px, calc(100vw - 32px));
@@ -26,7 +26,7 @@
 }
 
 @keyframes pl-compare-tray-enter {
-  from { opacity: 0; translate: 0 12px; }
+  from { opacity: 0; translate: 0 4px; }
   to { opacity: 1; translate: 0 0; }
 }
 
@@ -763,21 +763,10 @@
   }
 }
 
-@media (min-width: 901px) {
-  body.has-compare-tray .pl-floating-tools {
-    bottom: calc(20px + var(--pl-compare-tray-height, 80px) + 12px);
-  }
-
-  body.has-compare-tray .pl-nav-toast {
-    bottom: calc(20px + var(--pl-compare-tray-height, 80px) + 12px);
-  }
-}
-
 @media (max-width: 900px) {
   .pl-compare-tray {
     z-index: 875;
     right: 8px;
-    bottom: calc(var(--pl-mobile-bar-total) + var(--pl-buy-clearance) + 4px);
     left: 8px;
     width: auto;
     max-width: 780px;
@@ -816,7 +805,10 @@
 
   .pl-compare-tray-content {
     display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
     gap: 7px;
+    /* Leave room for the toggle, tray padding, stack gaps, and the latest notification. */
+    max-block-size: max(80px, calc(100dvh - var(--pl-header-height, 0px) - var(--pl-tray-bottom) - 98px - var(--pl-toast-reserve)));
   }
 
   .pl-compare-tray.is-collapsed .pl-compare-tray-content {
@@ -825,6 +817,11 @@
 
   .pl-compare-tray-slots {
     gap: 4px;
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scroll-padding: 4px;
+    padding: 4px;
   }
 
   .pl-compare-slot {
@@ -881,7 +878,6 @@
 
   .pl-compare-slot-remove { position: static; }
 
-  body.has-compare-tray .pl-nav-toast { bottom: var(--pl-overlay-bottom); }
 }
 
 @media (max-width: 767px) {

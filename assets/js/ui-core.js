@@ -68,11 +68,153 @@
     }
   };
 
+  let activeModal;
+  let savedOverflow;
+  let notifications;
+  const isolated = new Set();
+  const tabbable = 'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]';
+
+  function canFocus(element) {
+    return element instanceof HTMLElement && element !== document.body &&
+      element.isConnected && !element.matches(':disabled') && !element.closest('[inert]') &&
+      element.getClientRects().length && getComputedStyle(element).visibility === 'visible';
+  }
+
+  function focusModal() {
+    const { panel, initialFocus } = activeModal;
+    const initial = panel.querySelector(initialFocus);
+    (canFocus(initial) ? initial : panel).focus({ preventScroll: true });
+  }
+
+  function restoreFocus(element) {
+    if (canFocus(element) && (!activeModal || activeModal.panel.contains(element))) {
+      element.focus({ preventScroll: true });
+    } else if (activeModal) {
+      focusModal();
+    } else {
+      document.querySelector('.pl-header .pl-brand, #main-content')?.focus({ preventScroll: true });
+    }
+  }
+
+  function isolateBackground() {
+    const blocked = new Set();
+    function visit(parent) {
+      for (const child of parent.children) {
+        if (child === activeModal.panel || child === activeModal.backdrop) continue;
+        if (child.contains(activeModal.panel) || child.contains(activeModal.backdrop)) visit(child);
+        else if (child instanceof HTMLElement) blocked.add(child);
+      }
+    }
+    if (activeModal) visit(document.body);
+    for (const element of isolated) {
+      if (blocked.has(element)) continue;
+      element.inert = false;
+      isolated.delete(element);
+    }
+    for (const element of blocked) {
+      if (element.inert) continue;
+      element.inert = true;
+      isolated.add(element);
+    }
+  }
+
+  const backgroundObserver = new MutationObserver(records => {
+    if (activeModal && records.some(record => record.target.contains(activeModal.panel))) {
+      isolateBackground();
+    }
+  });
+
+  function placeNotifications() {
+    if (!notifications) return;
+    (activeModal?.panel || document.body).append(notifications);
+    notifications.classList.toggle('is-in-modal', Boolean(activeModal));
+  }
+
+  const modal = {
+    open: function (root, { panel = root, backdrop, opener = document.activeElement, initialFocus, dismiss }) {
+      const previous = activeModal;
+      if (previous?.root === root) {
+        focusModal();
+        return;
+      }
+      if (!previous) {
+        savedOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        document.body.setAttribute('data-pl-modal-open', '');
+        backgroundObserver.observe(document.body, { childList: true, subtree: true });
+      } else if (previous.panel.contains(opener) || !opener || opener === document.body) {
+        opener = previous.opener;
+      }
+      if (!panel.hasAttribute('tabindex')) panel.tabIndex = -1;
+      if (backdrop instanceof HTMLButtonElement) {
+        backdrop.tabIndex = -1;
+        backdrop.setAttribute('aria-hidden', 'true');
+      }
+
+      // Transfer ownership before dismissal so the previous layer cannot unlock the page.
+      activeModal = { root, panel, backdrop, opener, initialFocus, dismiss };
+      placeNotifications();
+      previous?.dismiss(false);
+      isolateBackground();
+      focusModal();
+    },
+    close: function (root, shouldRestore = true) {
+      if (activeModal?.root !== root) return;
+      const { opener } = activeModal;
+      activeModal = null;
+      backgroundObserver.disconnect();
+      isolateBackground();
+      placeNotifications();
+      document.body.style.overflow = savedOverflow;
+      document.body.removeAttribute('data-pl-modal-open');
+      if (shouldRestore) restoreFocus(opener);
+    },
+    setNotifications: function (stack) {
+      notifications = stack;
+      placeNotifications();
+    },
+    restoreFocus
+  };
+
+  document.addEventListener('keydown', event => {
+    if (!activeModal) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      activeModal.dismiss(true);
+    } else if (event.key === 'Tab') {
+      const controls = [...activeModal.panel.querySelectorAll(tabbable)]
+        .filter(element => element.tabIndex >= 0 && canFocus(element));
+      const index = controls.indexOf(document.activeElement);
+      if (index < 0 || (event.shiftKey ? index === 0 : index === controls.length - 1)) {
+        event.preventDefault();
+        const next = event.shiftKey ? controls.at(-1) : controls[0];
+        (next || activeModal.panel).focus();
+      }
+    }
+  }, true);
+
+  document.addEventListener('focusin', event => {
+    if (activeModal && !activeModal.panel.contains(event.target)) focusModal();
+  });
+
+  function measureLayer(element, property) {
+    if (!element) return;
+    const update = () => document.documentElement.style.setProperty(property, `${element.offsetHeight}px`);
+    update();
+    if (!window.ResizeObserver) return;
+    const observer = new ResizeObserver(update);
+    observer.observe(element, { box: 'border-box' });
+    return () => observer.disconnect();
+  }
+
   window.PureLeeUI = {
     initReveal: initReveal,
     formatINR: formatINR,
     debounce: debounce,
-    storage: storage
+    storage: storage,
+    modal,
+    measureLayer
   };
 
   function initClaimDialogFocus() {
@@ -86,30 +228,24 @@
 
     const observer = new MutationObserver(() => {
       if (dialog.classList.contains('sp-hidden')) {
-        opener?.focus({ preventScroll: true });
+        modal.close(dialog);
         opener = null;
       } else {
-        dialog.querySelector('#closeClaimBtn').focus({ preventScroll: true });
+        modal.open(dialog, {
+          opener,
+          initialFocus: '#closeClaimBtn',
+          dismiss: () => dialog.querySelector('#closeClaimBtn').click()
+        });
       }
     });
     observer.observe(dialog, { attributes: true, attributeFilter: ['class'] });
-
-    dialog.addEventListener('keydown', event => {
-      if (event.key !== 'Tab') return;
-      const controls = [...dialog.querySelectorAll('button:not(:disabled), input:not(:disabled)')]
-        .filter(control => control.getClientRects().length && control.tabIndex >= 0);
-      const first = controls[0];
-      const last = controls.at(-1);
-      if (event.shiftKey ? event.target === first : event.target === last) {
-        event.preventDefault();
-        (event.shiftKey ? last : first).focus();
-      }
-    });
   }
 
   function initializeUI() {
     initReveal();
     initClaimDialogFocus();
+    measureLayer(document.querySelector('.pl-mobile-bar'), '--pl-mobile-bar-height');
+    measureLayer(document.querySelector('[data-pdp-sticky]'), '--pl-sticky-buy-height');
     if (window.lucide) {
       window.lucide.createIcons();
     }

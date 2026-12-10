@@ -919,7 +919,7 @@
   position: fixed;
   z-index: 870;
   right: 0;
-  bottom: calc(var(--pl-mobile-bar-total) + 2px);
+  bottom: calc(var(--pl-bottom-nav-height, var(--pl-mobile-bar-total)) + 2px);
   left: 0;
   display: flex;
   min-height: 64px;

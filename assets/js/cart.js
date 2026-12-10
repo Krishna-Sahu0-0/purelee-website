@@ -7,8 +7,6 @@
   var items = [];
   var drawer = null;
   var backdrop = null;
-  var previousFocus = null;
-  var bodyOverflowBeforeOpen = '';
   var drawerIsOpen = false;
   var removedSnapshot = null;
   var removedSnapshotTimeout = 0;
@@ -568,52 +566,23 @@
     }
   }
 
-  function closeOtherLayers() {
-    if (window.PureLeeQuickView && typeof window.PureLeeQuickView.close === 'function') {
-      window.PureLeeQuickView.close(false);
-    }
-    var serviceModal = document.querySelector('[data-pl-service-modal]:not([hidden])');
-    if (serviceModal) {
-      var serviceClose = serviceModal.querySelector('[data-pl-close-service]');
-      if (serviceClose) {
-        serviceClose.click();
-      }
-    }
-    var lightboxClose = document.querySelector('[data-pdp-lightbox-close]');
-    if (lightboxClose) {
-      lightboxClose.click();
-    }
-    var navDrawer = document.querySelector('.pl-drawer.is-open');
-    if (navDrawer && window.PureLeeNav && typeof window.PureLeeNav.closeDrawer === 'function') {
-      window.PureLeeNav.closeDrawer();
-    }
-  }
-
   function open(triggerEl) {
     if (!drawer || drawerIsOpen) {
       return false;
     }
-    closeOtherLayers();
-    previousFocus = triggerEl && typeof triggerEl.focus === 'function'
-      ? triggerEl
-      : document.activeElement;
-    bodyOverflowBeforeOpen = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     drawerIsOpen = true;
     drawer.inert = false;
     drawer.setAttribute('aria-hidden', 'false');
     drawer.classList.add('is-open');
     backdrop.classList.add('is-open');
-    backdrop.setAttribute('aria-hidden', 'false');
     render();
-    var closeButton = drawer.querySelector('[data-pl-cart-close]');
-    if (closeButton) {
-      closeButton.focus();
-    }
+    window.PureLeeUI.modal.open(drawer, {
+      backdrop, opener: triggerEl, initialFocus: '[data-pl-cart-close]', dismiss: close
+    });
     return true;
   }
 
-  function close() {
+  function close(restoreFocus) {
     if (!drawer || !drawerIsOpen) {
       return false;
     }
@@ -623,51 +592,12 @@
     drawer.inert = true;
     backdrop.classList.remove('is-open');
     backdrop.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = bodyOverflowBeforeOpen;
-    if (previousFocus && previousFocus.isConnected && typeof previousFocus.focus === 'function') {
-      previousFocus.focus();
-    }
-    previousFocus = null;
+    window.PureLeeUI.modal.close(drawer, restoreFocus);
     return true;
   }
 
   function toggle(triggerEl) {
     return drawerIsOpen ? close() : open(triggerEl);
-  }
-
-  function focusableElements() {
-    return drawer.querySelectorAll(
-      'a[href]:not([tabindex="-1"]), button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
-    );
-  }
-
-  function handleKeydown(event) {
-    if (!drawerIsOpen) {
-      return;
-    }
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      close();
-      return;
-    }
-    if (event.key !== 'Tab') {
-      return;
-    }
-    var focusable = focusableElements();
-    if (!focusable.length) {
-      event.preventDefault();
-      drawer.focus();
-      return;
-    }
-    var first = focusable[0];
-    var last = focusable[focusable.length - 1];
-    if (event.shiftKey && (document.activeElement === first || document.activeElement === drawer)) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
   }
 
   function handleClick(event) {
@@ -728,7 +658,6 @@
     }
     render();
     document.addEventListener('click', handleClick);
-    document.addEventListener('keydown', handleKeydown);
     window.addEventListener('purelee:open-cart', function (event) {
       event.preventDefault();
       open(event.detail && event.detail.trigger);

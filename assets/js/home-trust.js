@@ -4,8 +4,6 @@
   var catalog = window.PureLeeCatalog;
   var ui = window.PureLeeUI;
   var activeDuration = 1;
-  var previousFocus = null;
-  var previousBodyOverflow = '';
   var modalIsOpen = false;
   var toastTimeout;
 
@@ -187,30 +185,25 @@
       });
       serviceSelect.value = hasMatchingOption ? requestedService : '';
     }
-    previousFocus = document.activeElement;
-    previousBodyOverflow = document.body.style.overflow;
     modal.hidden = false;
     modalIsOpen = true;
-    document.body.style.overflow = 'hidden';
-    var firstField = modal.querySelector('[name="serviceType"]');
-    if (firstField) {
-      firstField.focus();
-    }
+    window.PureLeeUI.modal.open(modal, {
+      panel: modal.querySelector('[role="dialog"]'),
+      backdrop: modal.querySelector('.pl-service-backdrop'),
+      initialFocus: '[name="serviceType"]',
+      dismiss: closeServiceModal
+    });
     return true;
   }
 
-  function closeServiceModal() {
+  function closeServiceModal(restoreFocus) {
     var modal = document.querySelector('[data-pl-service-modal]');
     if (!modal || !modalIsOpen) {
       return false;
     }
     modal.hidden = true;
     modalIsOpen = false;
-    document.body.style.overflow = previousBodyOverflow;
-    if (previousFocus && previousFocus.isConnected && typeof previousFocus.focus === 'function') {
-      previousFocus.focus();
-    }
-    previousFocus = null;
+    window.PureLeeUI.modal.close(modal, restoreFocus);
     return true;
   }
 
@@ -249,38 +242,6 @@
     bookingWindow.opener = null;
     showConfirmationToast('Your service request is ready in WhatsApp. You can also call +91 7008804323.');
     closeServiceModal();
-  }
-
-  function handleModalKeydown(event) {
-    if (!modalIsOpen) {
-      return;
-    }
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      closeServiceModal();
-      return;
-    }
-    if (event.key !== 'Tab') {
-      return;
-    }
-    var modal = document.querySelector('[data-pl-service-modal]');
-    var focusable = modal ? modal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])') : [];
-    if (!focusable.length) {
-      event.preventDefault();
-      if (modal) {
-        modal.querySelector('[role="dialog"]').focus();
-      }
-      return;
-    }
-    var first = focusable[0];
-    var last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
   }
 
   function initialize() {
@@ -325,7 +286,6 @@
     if (form) {
       form.addEventListener('submit', handleServiceSubmit);
     }
-    document.addEventListener('keydown', handleModalKeydown);
 
     var modal = document.querySelector('[data-pl-service-modal]');
     if (modal) {

@@ -10,9 +10,9 @@
   var tray = null;
   var compareRoot = null;
   var differenceOnly = false;
-  var collapsed = window.matchMedia && window.matchMedia('(max-width: 900px)').matches;
-  var stickyObserver = null;
-  var trayResizeObserver = null;
+  var mobileTray = window.matchMedia('(max-width: 900px)');
+  var collapsed = true;
+  var lastCompareTrigger = null;
 
   function escapeHtml(value) {
     return String(value === null || value === undefined ? '' : value)
@@ -210,26 +210,17 @@
       '" aria-label="Add purifier to compare"><span aria-hidden="true">+</span><span>Add purifier</span></a>';
   }
 
-  function updateOverlaySpacing() {
-    if (!tray) {
-      return;
-    }
-    var visible = !tray.hidden;
-    document.body.classList.toggle('has-compare-tray', visible);
-    if (visible) {
-      var trayHeight = Math.ceil(tray.getBoundingClientRect().height);
-      document.documentElement.style.setProperty('--pl-compare-tray-height', trayHeight + 'px');
-    } else {
-      document.documentElement.style.removeProperty('--pl-compare-tray-height');
-    }
-  }
-
-  function syncStickyBar() {
-    var sticky = document.querySelector('.pl-sticky-buy');
-    var isVisible = Boolean(sticky && !sticky.hidden);
-    document.body.classList.toggle('has-sticky-buy-visible', isVisible);
-    if (sticky) {
-      sticky.classList.toggle('is-visible', isVisible);
+  function syncTrayMode() {
+    if (!tray) return;
+    var toggleButton = tray.querySelector('[data-compare-collapse]');
+    var focused = document.activeElement;
+    var isCollapsed = mobileTray.matches && collapsed;
+    tray.classList.toggle('is-collapsed', isCollapsed);
+    toggleButton.setAttribute('aria-expanded', String(!isCollapsed));
+    if (!mobileTray.matches && focused === toggleButton) {
+      tray.querySelector('[data-compare-now]').focus({ preventScroll: true });
+    } else if (isCollapsed && focused !== toggleButton && tray.contains(focused)) {
+      toggleButton.focus({ preventScroll: true });
     }
   }
 
@@ -260,16 +251,7 @@
     if (window.lucide) {
       window.lucide.createIcons();
     }
-    if (window.ResizeObserver) {
-      trayResizeObserver = new window.ResizeObserver(updateOverlaySpacing);
-      trayResizeObserver.observe(tray);
-    }
-    var sticky = document.querySelector('.pl-sticky-buy');
-    if (sticky && window.MutationObserver) {
-      stickyObserver = new MutationObserver(syncStickyBar);
-      stickyObserver.observe(sticky, { attributes: true, attributeFilter: ['hidden'] });
-    }
-    syncStickyBar();
+    ui.measureLayer(tray, '--pl-compare-tray-height');
   }
 
   function renderTray() {
@@ -281,18 +263,15 @@
       return;
     }
     var ids = getIds();
+    var focused = tray.contains(document.activeElement) ? document.activeElement : null;
     tray.hidden = ids.length === 0;
+    document.body.classList.toggle('has-compare-tray', !tray.hidden);
     var count = tray.querySelector('[data-compare-count]');
     var countLabel = 'Compare (' + ids.length + '/' + maxItems + ')';
     if (count) {
       count.textContent = countLabel;
     }
-    var toggleButton = tray.querySelector('[data-compare-collapse]');
-    var mobile = window.matchMedia && window.matchMedia('(max-width: 900px)').matches;
-    tray.classList.toggle('is-collapsed', mobile && collapsed);
-    if (toggleButton) {
-      toggleButton.setAttribute('aria-expanded', String(!mobile || !collapsed));
-    }
+    syncTrayMode();
     var slots = tray.querySelector('[data-compare-tray-slots]');
     if (slots) {
       slots.innerHTML = [0, 1, 2].map(function (index) {
@@ -307,7 +286,11 @@
     if (window.lucide) {
       window.lucide.createIcons();
     }
-    updateOverlaySpacing();
+    if (focused && tray.hidden) ui.modal.restoreFocus(lastCompareTrigger);
+    else if (focused && !focused.isConnected) {
+      var next = tray.querySelector('[data-compare-remove]') || compareButton;
+      next?.focus({ preventScroll: true });
+    }
   }
 
   function valueOr(value, fallback) {
@@ -676,6 +659,7 @@
     var toggleButton = target.closest('[data-pl-compare-toggle]');
     if (toggleButton) {
       event.preventDefault();
+      lastCompareTrigger = toggleButton;
       toggle(toggleButton.getAttribute('data-pl-compare-toggle'));
       return;
     }
@@ -690,7 +674,7 @@
     }
     if (target.closest('[data-compare-collapse]')) {
       collapsed = !collapsed;
-      renderTray();
+      syncTrayMode();
       return;
     }
     var presetButton = target.closest('[data-compare-preset]');
@@ -753,15 +737,7 @@
       });
       contentObserver.observe(document.body, { childList: true, subtree: true });
     }
-    window.addEventListener('resize', function () {
-      var mobile = window.matchMedia && window.matchMedia('(max-width: 900px)').matches;
-      if (!mobile) {
-        collapsed = false;
-      } else if (tray && !tray.classList.contains('is-collapsed')) {
-        collapsed = true;
-      }
-      renderTray();
-    });
+    mobileTray.addEventListener('change', syncTrayMode);
     hydrateComparePage();
     refreshViews();
   }

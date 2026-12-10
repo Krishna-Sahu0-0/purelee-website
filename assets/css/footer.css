@@ -3,7 +3,7 @@
 }
 
 .pl-footer-container {
-  width: min(100% - 32px, 1200px);
+  width: var(--pl-shell-inline-size, min(100% - 32px, 1280px));
   margin-inline: auto;
 }
 
@@ -80,7 +80,6 @@
 
 .pl-footer {
   position: relative;
-  scroll-margin-top: 84px;
   overflow: hidden;
   padding: clamp(30px, 5vw, 54px) 0 30px;
   color: rgb(255 255 255 / 0.82);
@@ -181,6 +180,7 @@
 .pl-footer-callback-form button {
   width: 100%;
   min-height: 48px;
+  grid-column: 1 / -1;
 }
 
 .pl-footer-callback-error {
@@ -334,6 +334,8 @@
 }
 
 .pl-footer-links a:focus-visible,
+.pl-footer-store-lines a:focus-visible,
+.pl-footer-brand:focus-visible,
 .pl-footer-icon-link:focus-visible,
 .pl-footer-live-link:focus-visible,
 .pl-concierge-menu a:focus-visible,
@@ -379,6 +381,11 @@
   color: #fff;
   font-weight: 700;
   text-decoration: none;
+}
+
+.pl-footer-store-lines a:hover,
+.pl-footer-store-lines a:focus-visible {
+  text-decoration: underline;
 }
 
 .pl-footer-bottom {
@@ -548,21 +555,20 @@
   }
 }
 
-@media (min-width: 560px) {
-  .pl-footer-container {
-    width: min(100% - 48px, 1200px);
+@media (max-width: 559px) {
+  .pl-footer-column + .pl-footer-column {
+    padding-block-start: 16px;
+    border-block-start: 1px solid rgb(255 255 255 / 0.14);
   }
+}
 
+@media (min-width: 560px) {
   .pl-footer-callback {
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   }
 
   .pl-footer-callback-form {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .pl-footer-callback-form button {
-    grid-column: 1 / -1;
   }
 
   .pl-footer-grid {
@@ -572,14 +578,6 @@
 }
 
 @media (min-width: 640px) {
-  .pl-footer-callback-form {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .pl-footer-callback-form button {
-    grid-column: 1 / -1;
-  }
-
   .pl-footer-bottom {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
@@ -599,17 +597,20 @@
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   }
 
-  .pl-footer-callback {
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  }
-
-  .pl-footer-callback-form {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
   .pl-footer-grid {
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr);
     gap: 32px;
+  }
+}
+
+@media (min-width: 1100px) {
+  .pl-footer-callback-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  }
+
+  .pl-footer-callback-form button {
+    grid-column: auto;
+    align-self: end;
   }
 }
 

@@ -13,6 +13,7 @@
   var mobileTray = window.matchMedia('(max-width: 900px)');
   var collapsed = true;
   var lastCompareTrigger = null;
+  var compareHeadingObserver = null;
 
   function escapeHtml(value) {
     return String(value === null || value === undefined ? '' : value)
@@ -439,16 +440,13 @@
     return badges.join('');
   }
 
-  function renderProductHeader(product, lowestPrice, bestSaving) {
+  function renderProductCard(product, lowestPrice, bestSaving) {
     var image = product.images && product.images.primary;
     var discount = catalog.getDiscountPercent(product);
     return '<article class="pl-compare-product-card">' +
-      '<button class="pl-compare-remove" type="button" data-compare-remove="' +
-        escapeHtml(product.id) + '" aria-label="' + escapeHtml('Remove ' + product.name) + '">×</button>' +
       '<a class="pl-compare-product-link" href="' + escapeHtml(productUrl(product)) + '">' +
         (image
-          ? '<img class="pl-compare-product-image" src="' + escapeHtml(image) + '" alt="' +
-            escapeHtml(product.images.alt || product.name) + '" loading="lazy" decoding="async"/>'
+          ? '<img class="pl-compare-product-image" src="' + escapeHtml(image) + '" alt="" loading="lazy" decoding="async"/>'
           : '<span class="pl-compare-product-image is-placeholder" aria-hidden="true"></span>') +
         '<span class="pl-compare-product-name">' + escapeHtml(product.name) + '</span>' +
       '</a>' +
@@ -459,72 +457,84 @@
       (Number(product.mrp) > Number(product.price)
         ? '<p class="pl-compare-product-mrp">MRP <del>' + escapeHtml(formatINR(product.mrp)) + '</del></p>'
         : '') +
-      '<button class="pl-btn pl-btn-primary pl-compare-add-cart" type="button" data-compare-cart="' +
+      '<div class="pl-compare-card-actions"><button class="pl-btn pl-btn-primary pl-compare-add-cart" type="button" data-compare-cart="' +
         escapeHtml(product.id) + '"><i data-lucide="shopping-bag" aria-hidden="true"></i>Add to Cart</button>' +
-    '</article>';
+      '<button class="pl-compare-remove" type="button" data-compare-remove="' +
+        escapeHtml(product.id) + '" aria-label="' + escapeHtml('Remove ' + product.name) + '">×</button></div></article>';
   }
 
-  function renderRow(row, products, slotCount, differs) {
-    var filteredOut = differenceOnly && products.length > 1 && !differs;
+  function columnId(product) {
+    return 'compare-model-' + product.id;
+  }
+
+  function renderRow(row, products, differs) {
+    var rowId = 'compare-feature-' + row.key;
     var cells = products.map(function (product) {
-      return '<div class="pl-compare-cell">' + escapeHtml(row.value(product)) + '</div>';
+      return '<td class="pl-compare-cell" role="cell" headers="' + rowId + ' ' +
+        escapeHtml(columnId(product)) + '"><span class="pl-compare-cell-model" aria-hidden="true">' +
+        escapeHtml(product.shortName || product.name) + '</span>' +
+        '<span>' + escapeHtml(row.value(product)) + '</span></td>';
     }).join('');
-    for (var index = products.length; index < slotCount; index += 1) {
-      cells += '<div class="pl-compare-cell is-empty" aria-hidden="true">Pick another purifier</div>';
-    }
-    return '<div class="pl-compare-row' + (differs ? ' is-different' : '') +
-      (filteredOut ? ' is-filtered-out' : '') + '" data-compare-row data-different="' +
-      String(differs) + '" aria-hidden="' + String(filteredOut) +
-      (filteredOut ? '" inert>' : '">') +
-      '<div class="pl-compare-row-label">' + escapeHtml(row.label) + '</div>' +
-      '<div class="pl-compare-values" style="--pl-compare-slot-count:' + slotCount + '">' +
-        cells +
-      '</div>' +
-    '</div>';
+    return '<tr class="pl-compare-row' + (differs ? ' is-different' : '') +
+      '" role="row" data-compare-row data-different="' + String(differs) + '">' +
+      '<th class="pl-compare-row-label" role="rowheader" id="' + rowId + '" scope="row">' +
+      escapeHtml(row.label) + '</th>' + cells + '</tr>';
   }
 
-  function renderMatrix(ids) {
-    var products = ids.map(productFor).filter(isComparable);
-    if (!products.length) {
-      return renderEmptyState();
-    }
-    var slotCount = Math.min(maxItems, products.length + (products.length < maxItems ? 1 : 0));
+  function renderOverview(ids, products) {
     var prices = products.map(function (product) {
       return Number(product.price);
     }).filter(Number.isFinite);
     var lowestPrice = prices.length ? Math.min.apply(Math, prices) : -1;
     var savings = products.map(productSavings);
     var bestSaving = savings.length ? Math.max.apply(Math, savings) : 0;
-    var headerCells = products.map(function (product) {
-      return renderProductHeader(product, lowestPrice, bestSaving);
+    var cards = products.map(function (product) {
+      return renderProductCard(product, lowestPrice, bestSaving);
     }).join('');
-    if (products.length < maxItems) {
-      headerCells += '<div class="pl-compare-add-slot">' +
-        '<span class="pl-compare-add-slot-icon" aria-hidden="true">+</span>' +
-        '<strong>' + (products.length === 1 ? 'Pick a 2nd purifier to compare' : 'Add a purifier') + '</strong>' +
-        renderPicker(ids, 'Add a purifier to compare') +
-      '</div>';
-    }
+    return '<div class="pl-compare-overview-tools">' +
+      (products.length < maxItems ? renderPicker(ids, 'Add a purifier to compare') : '') +
+      '<a class="pl-compare-jump" href="#compare-specifications">Jump to specifications <span aria-hidden="true">↓</span></a></div>' +
+      '<div class="pl-compare-overview" style="--pl-compare-slot-count:' + products.length + '">' + cards + '</div>';
+  }
+
+  function renderMatrix(products) {
+    var filtered = differenceOnly && products.length > 1;
+    var columns = products.length + 1;
     var sections = comparisonRows().map(function (group) {
       var rows = group.rows.map(function (row) {
-        return renderRow(row, products, slotCount, rowDiffers(row, products));
+        var differs = rowDiffers(row, products);
+        return !filtered || differs ? renderRow(row, products, differs) : '';
       }).join('');
-      return '<section class="pl-compare-group" aria-labelledby="compare-group-' +
-        escapeHtml(group.section.toLowerCase().replace(/[^a-z0-9]+/g, '-')) + '">' +
-        '<h2 id="compare-group-' + escapeHtml(group.section.toLowerCase().replace(/[^a-z0-9]+/g, '-')) +
-          '" class="pl-compare-group-title">' + escapeHtml(group.section) + '</h2>' + rows +
-      '</section>';
+      if (!rows) return '';
+      var groupId = 'compare-group-' + group.section.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      return '<tbody class="pl-compare-group" role="rowgroup" aria-labelledby="' + groupId + '">' +
+        '<tr role="row"><td class="pl-compare-group-heading" role="cell" colspan="' + columns + '"><h3 class="pl-compare-group-title" id="' +
+        groupId + '">' + escapeHtml(group.section) + '</h3></td></tr>' + rows + '</tbody>';
     }).join('');
-    return '<div class="pl-compare-matrix" style="--pl-compare-slot-count:' + slotCount + '">' +
-      '<div class="pl-compare-product-headers">' +
-        '<div class="pl-compare-header-label"><span>Compare features</span></div>' +
-        headerCells +
-      '</div>' +
-      '<div class="pl-compare-groups">' + sections + '</div>' +
-      (differenceOnly && products.length > 1
-        ? '<p class="pl-compare-no-differences" data-compare-no-differences hidden>No differing specifications found for these models.</p>'
-        : '') +
-    '</div>';
+    if (!sections) {
+      return '<h2 class="pl-compare-spec-title" id="compare-specifications" tabindex="-1">Specifications</h2>' +
+        '<p class="pl-compare-no-differences" data-compare-no-differences>No differing specifications found for these models.</p>';
+    }
+    var modelHeaders = products.map(function (product) {
+      return '<th role="columnheader" scope="col" id="' + escapeHtml(columnId(product)) +
+        '" aria-label="' + escapeHtml(product.name) + '">' +
+        escapeHtml(product.shortName || product.name) + '</th>';
+    }).join('');
+    return '<h2 class="pl-compare-spec-title" id="compare-specifications" tabindex="-1">Specifications</h2>' +
+      '<table class="pl-compare-matrix" role="table" aria-labelledby="compare-specifications" ' +
+      'style="--pl-compare-slot-count:' + products.length + '">' +
+      '<thead class="pl-compare-product-headers" role="rowgroup"><tr role="row">' +
+      '<th class="pl-compare-header-label" role="columnheader" scope="col">Feature</th>' +
+      modelHeaders + '</tr></thead>' + sections + '</table>';
+  }
+
+  function fitCompareHeading() {
+    var models = compareRoot.querySelector('.pl-compare-product-headers');
+    var header = document.querySelector('.pl-header');
+    if (models) {
+      var combined = models.offsetHeight + (header ? header.offsetHeight : 0);
+      models.classList.toggle('can-pin', combined <= window.innerHeight / 4);
+    }
   }
 
   function syncExpertLink(products) {
@@ -548,19 +558,29 @@
     }
     var ids = getIds();
     var products = ids.map(productFor).filter(isComparable);
-    compareRoot.innerHTML = renderMatrix(ids);
+    compareRoot.innerHTML = products.length ? renderOverview(ids, products) + renderMatrix(products) : renderEmptyState();
     var switchButton = document.querySelector('[data-compare-differences]');
     if (switchButton) {
       switchButton.setAttribute('aria-checked', String(differenceOnly));
       switchButton.classList.toggle('is-on', differenceOnly);
+      switchButton.disabled = products.length < 2;
     }
-    var noDifferences = document.querySelector('[data-compare-no-differences]');
-    if (noDifferences) {
-      var rows = Array.prototype.slice.call(compareRoot.querySelectorAll('[data-compare-row]'));
-      noDifferences.hidden = !differenceOnly || rows.some(function (row) {
-        return row.getAttribute('data-different') === 'true';
-      });
+    var status = document.querySelector('[data-compare-status]');
+    if (status) {
+      status.textContent = products.length
+        ? products.length + (products.length === 1 ? ' purifier selected' : ' purifiers selected') +
+          (differenceOnly && products.length > 1 ? ' · Showing differences' : '')
+        : '';
     }
+    if (compareHeadingObserver) {
+      compareHeadingObserver.disconnect();
+      var models = compareRoot.querySelector('.pl-compare-product-headers');
+      if (models) {
+        compareHeadingObserver.observe(models);
+        compareHeadingObserver.observe(document.querySelector('.pl-header'));
+      }
+    }
+    fitCompareHeading();
     syncExpertLink(products);
     syncButtons();
     if (window.lucide) {
@@ -665,7 +685,14 @@
     }
     var removeButton = target.closest('[data-compare-remove]');
     if (removeButton) {
-      remove(removeButton.getAttribute('data-compare-remove'));
+      var removeId = removeButton.getAttribute('data-compare-remove');
+      var pageRemove = compareRoot && compareRoot.contains(removeButton);
+      var removedIndex = currentIds.indexOf(removeId);
+      if (remove(removeId) && pageRemove) {
+        var remaining = compareRoot.querySelectorAll('[data-compare-remove]');
+        (remaining[Math.min(removedIndex, remaining.length - 1)] ||
+          compareRoot.querySelector('[data-compare-picker]'))?.focus();
+      }
       return;
     }
     if (target.closest('[data-compare-clear]')) {
@@ -706,7 +733,10 @@
   function handleDocumentChange(event) {
     var target = event.target;
     if (target && target.matches('[data-compare-picker]') && target.value) {
-      add(target.value);
+      var pagePicker = compareRoot && compareRoot.contains(target);
+      if (add(target.value) && pagePicker) {
+        compareRoot.querySelector('[data-compare-picker], .pl-compare-jump')?.focus();
+      }
       target.value = '';
     }
   }
@@ -717,6 +747,11 @@
       return;
     }
     currentIds = normalizeIds(ui.storage.get(storageKey, []));
+    compareRoot = document.querySelector('[data-compare-root]');
+    if (compareRoot) {
+      window.addEventListener('resize', fitCompareHeading);
+      if (window.ResizeObserver) compareHeadingObserver = new ResizeObserver(fitCompareHeading);
+    }
     ensureTray();
     document.addEventListener('click', handleDocumentClick);
     document.addEventListener('change', handleDocumentChange);

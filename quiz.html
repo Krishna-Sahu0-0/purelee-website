@@ -162,19 +162,7 @@
     <section class="pl-quiz-hero" aria-labelledby="pl-quiz-title">
       <div class="pl-quiz-container">
         <nav class="pl-quiz-breadcrumb" aria-label="Breadcrumb"><a href="index.html#top">Home</a><i data-lucide="chevron-right" aria-hidden="true"></i><span aria-current="page">Find My Purifier</span></nav>
-        <p class="pl-quiz-eyebrow">A clearer choice, in three quick steps</p>
-        <h1 id="pl-quiz-title">Find Your Ideal PureLee Purifier</h1>
-        <p class="pl-quiz-hero-copy">Answer 3 quick questions about your water source, household size, and priorities to see tailored PureLee recommendations.</p>
-        <div class="pl-quiz-progress" data-quiz-progress role="progressbar" aria-label="Quiz progress" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" aria-valuetext="Step 1 of 3">
-          <div class="pl-quiz-progress-track"><span data-quiz-progress-fill></span></div>
-          <ol class="pl-quiz-progress-steps" aria-hidden="true">
-            <li data-quiz-progress-step="1" class="is-current"><span>1</span><small>Water</small></li>
-            <li data-quiz-progress-step="2"><span>2</span><small>Household</small></li>
-            <li data-quiz-progress-step="3"><span>3</span><small>Priority</small></li>
-            <li data-quiz-progress-step="4"><span><i data-lucide="sparkles" aria-hidden="true"></i></span><small>Your Matches</small></li>
-          </ol>
-          <p data-quiz-progress-label aria-live="polite">Step 1 of 3 · Water</p>
-        </div>
+        <h1 id="pl-quiz-title">Find My Purifier</h1>
       </div>
     </section>
 
@@ -185,10 +173,13 @@
       </aside>
 
       <section class="pl-quiz-shell" data-quiz-wizard aria-labelledby="pl-quiz-question-1">
-        <div class="pl-quiz-shell-top"><span><i data-lucide="sparkles" aria-hidden="true"></i>Personalized purifier finder</span><span data-quiz-step-count>Question 1 of 3</span></div>
+        <div class="pl-quiz-shell-top">
+          <span data-quiz-step-count data-quiz-progress-label>Step 1 of 3 · Water</span>
+          <div class="pl-quiz-progress-track" data-quiz-progress role="progressbar" aria-label="Quiz progress" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" aria-valuetext="Step 1 of 3 · Water"><span data-quiz-progress-fill></span></div>
+        </div>
         <div class="pl-quiz-step" data-quiz-step="1">
-          <h2 id="pl-quiz-question-1">What is your main drinking water source?</h2>
-          <p class="pl-quiz-step-note">Choose the source you use most. A home TDS test can help confirm your water profile.</p>
+          <h2 id="pl-quiz-question-1" tabindex="-1">What is your main drinking water source?</h2>
+          <p class="pl-quiz-step-note">Choose the source you use most.</p>
           <div class="pl-quiz-options" role="radiogroup" aria-labelledby="pl-quiz-question-1" data-quiz-group="water">
             <button type="button" role="radio" aria-checked="false" tabindex="0" data-quiz-answer="water" data-quiz-value="borewell">
               <i data-lucide="mountain" aria-hidden="true"></i><span><strong>Borewell / Ground Water</strong><small>Often high TDS (&gt; 500 ppm) &amp; hard minerals</small></span><i class="pl-quiz-choice-check" data-lucide="check" aria-hidden="true"></i>
@@ -206,8 +197,8 @@
         </div>
 
         <div class="pl-quiz-step" data-quiz-step="2" hidden>
-          <h2 id="pl-quiz-question-2">Who will use this purifier daily?</h2>
-          <p class="pl-quiz-step-note">Your household size helps match the catalog’s purifier profile to your routine.</p>
+          <h2 id="pl-quiz-question-2" tabindex="-1">Who will use this purifier daily?</h2>
+          <p class="pl-quiz-step-note">Choose your household size or a commercial setting.</p>
           <div class="pl-quiz-options" role="radiogroup" aria-label="Daily purifier users" data-quiz-group="family">
             <button type="button" role="radio" aria-checked="false" tabindex="0" data-quiz-answer="family" data-quiz-value="1-3">
               <i data-lucide="user-round" aria-hidden="true"></i><span><strong>1–3 Members</strong><small>Compact home or couple</small></span><i class="pl-quiz-choice-check" data-lucide="check" aria-hidden="true"></i>
@@ -225,7 +216,7 @@
         </div>
 
         <div class="pl-quiz-step" data-quiz-step="3" hidden>
-          <h2 id="pl-quiz-question-3">What matters most in your purifier?</h2>
+          <h2 id="pl-quiz-question-3" tabindex="-1">What matters most in your purifier?</h2>
           <p class="pl-quiz-step-note">Choose a priority. You can also add a feature preference below.</p>
           <div class="pl-quiz-options pl-quiz-priorities" role="radiogroup" aria-label="Purifier priority" data-quiz-group="priority">
             <button type="button" role="radio" aria-checked="false" tabindex="0" data-quiz-answer="priority" data-quiz-value="smart-iot">
@@ -257,7 +248,7 @@
 
       <section class="pl-quiz-results" data-quiz-results aria-labelledby="pl-quiz-results-title" hidden>
         <div class="pl-quiz-summary-bar">
-          <div><p class="pl-quiz-kicker">Your purifier profile</p><h2 id="pl-quiz-results-title">Your tailored PureLee matches</h2><div class="pl-quiz-summary-pills" data-quiz-summary></div></div>
+          <div><p class="pl-quiz-kicker">Your purifier profile</p><h2 id="pl-quiz-results-title" tabindex="-1">Your tailored PureLee matches</h2><div class="pl-quiz-summary-pills" data-quiz-summary></div></div>
           <div class="pl-quiz-summary-actions">
             <button type="button" data-quiz-edit><i data-lucide="pencil" aria-hidden="true"></i>Edit Answers</button>
             <button type="button" data-quiz-retake><i data-lucide="rotate-ccw" aria-hidden="true"></i>Retake Quiz</button>

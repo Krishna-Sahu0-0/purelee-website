@@ -498,8 +498,11 @@
           '<button class="pl-cart-clear" type="button" data-pl-cart-clear hidden>Clear All</button>' +
           '<button class="pl-cart-close" type="button" data-pl-cart-close aria-label="Close cart">&times;</button>' +
         '</div>' +
-        '<div class="pl-cart-savings-bar" data-pl-cart-savings></div>' +
-        '<div class="pl-cart-body" data-pl-cart-body></div>' +
+        '<div class="pl-cart-scroll">' +
+          '<div class="pl-cart-savings-bar" data-pl-cart-savings></div>' +
+          '<div class="pl-cart-body" data-pl-cart-body></div>' +
+          '<div class="pl-cart-details" data-pl-cart-details></div>' +
+        '</div>' +
         '<div class="pl-cart-footer" data-pl-cart-footer></div>' +
       '</div>';
     while (root.firstChild) {
@@ -509,10 +512,18 @@
     backdrop = document.querySelector('[data-pl-cart-backdrop]');
   }
 
-  function renderFooter(totals) {
+  function renderDetails(totals) {
     var pin = pincodeLabel();
     var savings = Math.max(0, totals.mrpTotal - totals.subtotal);
     var installation = totals.hasPurifier ? 'FREE' : totals.itemCount ? 'Standard' : 'Included';
+    return '<div role="group" class="pl-cart-summary" aria-label="Price breakdown">' +
+        '<div class="pl-cart-summary-row"><span>Items Subtotal</span><strong>' + formatPrice(totals.subtotal) + '</strong></div>' +
+        '<div class="pl-cart-summary-row is-saving"><span>Total Savings</span><strong>−' + formatPrice(savings) + '</strong></div>' +
+        '<div class="pl-cart-summary-row"><span>Installation</span><strong>' + installation + '</strong></div></div>' +
+      (pin ? '<p class="pl-cart-pincode">' + escapeHtml(pin) + '</p>' : '');
+  }
+
+  function renderFooter(totals) {
     var continueButton = totals.itemCount
       ? '<button class="pl-btn pl-cart-continue" type="button" data-pl-cart-continue>Continue Shopping</button>'
       : '<a class="pl-btn pl-cart-continue" href="shop.html">Continue Shopping</a>';
@@ -522,13 +533,7 @@
     var whatsappAction = totals.itemCount
       ? '<a class="pl-btn pl-cart-whatsapp" href="' + escapeHtml(buildWhatsAppOrderUrl()) + '" target="_blank" rel="noopener noreferrer" data-pl-cart-whatsapp><i data-lucide="message-circle" aria-hidden="true"></i>Order on WhatsApp</a>'
       : '<button class="pl-btn pl-btn-whatsapp pl-cart-order-disabled" type="button" disabled><i data-lucide="message-circle" aria-hidden="true"></i>Order on WhatsApp</button>';
-    return '<div role="group" class="pl-cart-summary" aria-label="Order summary">' +
-        '<div class="pl-cart-summary-row"><span>Items Subtotal</span><strong>' + formatPrice(totals.subtotal) + '</strong></div>' +
-        '<div class="pl-cart-summary-row is-saving"><span>Total Savings</span><strong>−' + formatPrice(savings) + '</strong></div>' +
-        '<div class="pl-cart-summary-row"><span>Installation</span><strong>' + installation + '</strong></div>' +
-        '<div class="pl-cart-summary-row is-total"><span>Order Total</span><strong>' + formatPrice(totals.subtotal) + '</strong></div>' +
-      '</div>' +
-      (pin ? '<p class="pl-cart-pincode">' + escapeHtml(pin) + '</p>' : '') +
+    return '<div class="pl-cart-summary-row is-total"><span>Order Total</span><strong>' + formatPrice(totals.subtotal) + '</strong></div>' +
       '<div class="pl-cart-actions">' + checkoutAction + whatsappAction + continueButton + '</div>';
   }
 
@@ -560,6 +565,7 @@
             suggestions.map(upsellMarkup).join('') + '</div></section>'
           : '');
     }
+    drawer.querySelector('[data-pl-cart-details]').innerHTML = renderDetails(totals);
     drawer.querySelector('[data-pl-cart-footer]').innerHTML = renderFooter(totals);
     if (window.lucide && typeof window.lucide.createIcons === 'function') {
       window.lucide.createIcons();
@@ -576,6 +582,8 @@
     drawer.classList.add('is-open');
     backdrop.classList.add('is-open');
     render();
+    drawer.scrollTop = 0;
+    drawer.querySelector('.pl-cart-scroll').scrollTop = 0;
     window.PureLeeUI.modal.open(drawer, {
       backdrop, opener: triggerEl, initialFocus: '[data-pl-cart-close]', dismiss: close
     });
@@ -600,6 +608,14 @@
     return drawerIsOpen ? close() : open(triggerEl);
   }
 
+  function focusCartItem(key, delta, oldIndex) {
+    var controls = Array.from(drawer.querySelectorAll('[data-pl-cart-remove]'));
+    var remove = controls.find(function (button) { return button.getAttribute('data-pl-cart-remove') === key; });
+    var replacement = remove?.closest('.pl-cart-item').querySelector('[data-qty-delta="' + delta + '"]');
+    (replacement || controls[Math.min(oldIndex, controls.length - 1)] ||
+      drawer.querySelector('[data-pl-cart-close]')).focus();
+  }
+
   function handleClick(event) {
     var target = event.target instanceof Element ? event.target : null;
     if (!target) {
@@ -622,30 +638,34 @@
     }
     var clearButton = target.closest('[data-pl-cart-clear]');
     if (clearButton) {
-      clear();
+      if (clear()) drawer.querySelector('[data-pl-cart-close]').focus();
       return;
     }
     var removeButton = target.closest('[data-pl-cart-remove]');
     if (removeButton) {
-      removeItem(removeButton.getAttribute('data-pl-cart-remove'));
+      var removedIndex = Array.from(drawer.querySelectorAll('[data-pl-cart-remove]')).indexOf(removeButton);
+      var removedKey = removeButton.getAttribute('data-pl-cart-remove');
+      if (removeItem(removedKey)) focusCartItem(removedKey, 0, removedIndex);
       return;
     }
     var quantityButton = target.closest('[data-pl-cart-qty]');
     if (quantityButton) {
       var key = quantityButton.getAttribute('data-pl-cart-qty');
       var delta = Number(quantityButton.getAttribute('data-qty-delta')) || 0;
-      var current = getDetailedItems().filter(function (item) { return item.key === key; })[0];
-      if (current) {
-        updateQty(key, current.qty + delta);
+      var detailed = getDetailedItems();
+      var index = detailed.findIndex(function (item) { return item.key === key; });
+      if (index >= 0 && updateQty(key, detailed[index].qty + delta)) {
+        focusCartItem(key, delta, index);
       }
       return;
     }
     var upsellButton = target.closest('[data-pl-cart-upsell]');
     if (upsellButton) {
+      var upsellId = upsellButton.getAttribute('data-pl-cart-upsell');
       if (upsellButton.getAttribute('data-upsell-type') === 'amc') {
-        addAmc(upsellButton.getAttribute('data-pl-cart-upsell'), '1y');
-      } else {
-        addItem(upsellButton.getAttribute('data-pl-cart-upsell'));
+        if (addAmc(upsellId, '1y')) focusCartItem(itemKey({ id: upsellId, type: 'amc', billing: '1y' }), 1, -1);
+      } else if (addItem(upsellId)) {
+        focusCartItem(upsellId, 1, -1);
       }
     }
   }

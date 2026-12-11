@@ -332,8 +332,7 @@
       }
     });
     if (firstInvalid) {
-      firstInvalid.focus();
-      firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      focusField(1, firstInvalid);
       return false;
     }
     return true;
@@ -356,7 +355,7 @@
       }
       if (group) {
         group.setAttribute('aria-invalid', 'true');
-        group.focus();
+        focusField(2, dateIsValid ? group : document.querySelector('[data-checkout-date]'));
       }
       return false;
     }
@@ -399,14 +398,24 @@
     return true;
   }
 
+  function focusField(step, field) {
+    if (currentStep !== step) {
+      currentStep = step;
+      renderSteps();
+      saveDraft();
+    }
+    if (field) {
+      field.focus({ preventScroll: true });
+      field.scrollIntoView({ block: 'center' });
+    }
+  }
+
   function scrollToCheckout() {
-    var target = document.querySelector('[data-checkout-layout]') ||
-      document.querySelector('[data-checkout-empty]') ||
-      document.querySelector('[data-order-confirm]');
+    var target = document.querySelector('[data-order-confirm]:not([hidden]), [data-checkout-empty]:not([hidden])') ||
+      document.querySelector('[data-checkout-step-panel="' + currentStep + '"]');
     if (target) {
-      var reduceMotion = window.matchMedia &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      document.getElementById(target.getAttribute('aria-labelledby'))?.focus({ preventScroll: true });
+      target.scrollIntoView({ block: 'start' });
     }
   }
 
@@ -437,7 +446,8 @@
   function dateListMarkup() {
     return dateOptions.map(function (option) {
       return '<button class="pl-checkout-date-card" type="button" data-checkout-date="' +
-        escapeHtml(option.key) + '" aria-pressed="' + String(option.key === selectedDate) + '">' +
+        escapeHtml(option.key) + '" aria-label="' + escapeHtml(option.full) +
+        '" aria-pressed="' + String(option.key === selectedDate) + '">' +
         '<span>' + escapeHtml(option.weekday) + '</span><strong>' + escapeHtml(option.day) +
         '</strong><span>' + escapeHtml(option.month) + '</span><small>' +
         escapeHtml(option.label) + '</small></button>';
@@ -465,15 +475,34 @@
     var dateList = document.querySelector('[data-checkout-date-list]');
     var timeGroup = document.querySelector('[data-checkout-time-group]');
     if (dateList) {
-      dateList.innerHTML = dateListMarkup();
+      if (!dateList.children.length) dateList.innerHTML = dateListMarkup();
+      dateList.querySelectorAll('[data-checkout-date]').forEach(function (button) {
+        button.setAttribute('aria-pressed', String(button.getAttribute('data-checkout-date') === selectedDate));
+      });
     }
     if (timeGroup) {
+      var restoreTimeFocus = timeGroup.contains(document.activeElement) && document.activeElement !== timeGroup;
       timeGroup.innerHTML = timeListMarkup();
+      if (restoreTimeFocus) timeGroup.querySelector('[aria-checked="true"]')?.focus();
     }
     if (window.lucide && typeof window.lucide.createIcons === 'function') {
       window.lucide.createIcons();
     }
     renderReview();
+  }
+
+  function revealFocusedDate(event) {
+    var button = event.target.closest('[data-checkout-date]');
+    if (!button) return;
+    var rail = button.parentElement;
+    var padding = parseFloat(getComputedStyle(rail).paddingInlineStart);
+    var bounds = button.getBoundingClientRect();
+    var view = rail.getBoundingClientRect();
+    if (bounds.left < view.left + padding) {
+      rail.scrollLeft += bounds.left - view.left - padding;
+    } else if (bounds.right > view.right - padding) {
+      rail.scrollLeft += bounds.right - view.right + padding;
+    }
   }
 
   function updateSourceButtons() {
@@ -532,7 +561,7 @@
         ? '<img src="' + escapeHtml(item.image) + '" alt="" loading="lazy" decoding="async"/>'
         : '<span class="pl-checkout-summary-item-icon"><i data-lucide="droplets" aria-hidden="true"></i></span>';
     return '<div class="pl-checkout-summary-item">' + imageMarkup +
-      '<span class="pl-checkout-summary-item-copy"><strong>' + escapeHtml(item.shortName || item.name) +
+      '<span class="pl-checkout-summary-item-copy"><strong>' + escapeHtml(item.name || item.shortName) +
       '</strong><small>Qty ' + Number(item.qty || 1) + ' · SKU ' + escapeHtml(item.sku || item.id) +
       (item.billing ? ' · ' + escapeHtml(item.billing === '2y' ? '2-Year AMC' : '1-Year AMC') : '') +
       '</small></span><strong class="pl-checkout-summary-item-price">' +
@@ -545,7 +574,6 @@
     }
     var items = cart.getDetailedItems();
     var totals = cart.getTotals();
-    var count = totals.itemCount;
     var itemsMarkup = items.map(itemSummaryMarkup).join('');
     var summaryMarkup = '<div class="pl-checkout-summary-items">' + itemsMarkup + '</div>' +
       '<div class="pl-checkout-summary-totals">' +
@@ -560,7 +588,6 @@
       '</div>';
     var mobileContent = document.querySelector('[data-checkout-summary-mobile-content]');
     var desktopContent = document.querySelector('[data-checkout-summary-desktop-content]');
-    var mobileLabel = document.querySelector('[data-checkout-summary-label]');
     var mobileTotal = document.querySelector('[data-checkout-summary-total]');
     if (mobileContent) {
       mobileContent.innerHTML = summaryMarkup;
@@ -568,9 +595,7 @@
     if (desktopContent) {
       desktopContent.innerHTML = summaryMarkup;
     }
-    if (mobileLabel) {
-      mobileLabel.textContent = 'Show Order Summary (' + count + (count === 1 ? ' item' : ' items') + ')';
-    }
+    updateMobileSummaryLabel(totals.itemCount);
     if (mobileTotal) {
       mobileTotal.textContent = formatPrice(totals.subtotal);
     }
@@ -642,6 +667,10 @@
     var empty = document.querySelector('[data-checkout-empty]');
     var totals = cart.getTotals();
     var hasItems = totals.itemCount > 0;
+    var stepper = document.querySelector('.pl-checkout-stepper');
+    if (stepper) {
+      stepper.hidden = !hasItems;
+    }
     if (layout) {
       layout.hidden = !hasItems;
     }
@@ -850,13 +879,9 @@
       return false;
     }
     if (!validateContactStep()) {
-      currentStep = 1;
-      renderSteps();
       return false;
     }
     if (!validateSlotStep()) {
-      currentStep = 2;
-      renderSteps();
       return false;
     }
     var snapshot = orderSnapshot();
@@ -913,7 +938,7 @@
       '<header class="pl-order-confirm-header">' +
         '<span class="pl-order-confirm-icon"><i data-lucide="check" aria-hidden="true"></i></span>' +
         '<p>Thank you for choosing PureLee</p>' +
-        '<h2>Order received</h2>' +
+        '<h2 id="pl-order-confirm-title" tabindex="-1">Order received</h2>' +
         '<p class="pl-order-confirm-intro">Your order is saved. Our Berhampur team will confirm stock, delivery and the scheduled service window with you.</p>' +
       '</header>' +
       '<div class="pl-order-id-box"><span>Order ID</span><strong data-confirm-order-id>' +
@@ -985,6 +1010,15 @@
     }
   }
 
+  function updateMobileSummaryLabel(count) {
+    var button = document.querySelector('[data-checkout-summary-toggle]');
+    var label = document.querySelector('[data-checkout-summary-label]');
+    if (button && label) {
+      var verb = button.getAttribute('aria-expanded') === 'true' ? 'Hide' : 'Show';
+      label.textContent = verb + ' Order Summary (' + count + (count === 1 ? ' item' : ' items') + ')';
+    }
+  }
+
   function toggleMobileSummary(button) {
     var panel = document.querySelector('[data-checkout-summary-mobile-content]');
     if (!panel) {
@@ -992,9 +1026,8 @@
     }
     var expanded = button.getAttribute('aria-expanded') === 'true';
     button.setAttribute('aria-expanded', String(!expanded));
-    panel.classList.toggle('is-open', !expanded);
-    panel.setAttribute('aria-hidden', String(expanded));
-    panel.inert = expanded;
+    panel.hidden = expanded;
+    updateMobileSummaryLabel(cart.getTotals().itemCount);
   }
 
   function updatePaymentAndDraft() {
@@ -1124,10 +1157,6 @@
     if (enabled[nextIndex]) {
       selectedTime = enabled[nextIndex].getAttribute('data-checkout-time');
       updateSlotMarkup();
-      var nextButton = document.querySelector('[data-checkout-time="' + selectedTime + '"]');
-      if (nextButton) {
-        nextButton.focus();
-      }
       saveDraft();
     }
   }
@@ -1152,10 +1181,6 @@
     } else if (pinField && pinField.value.length === 6) {
       checkPincode(pinField.value);
     }
-    var mobilePanel = document.querySelector('[data-checkout-summary-mobile-content]');
-    if (mobilePanel) {
-      mobilePanel.inert = true;
-    }
     updateSlotMarkup();
     renderCheckoutView();
     renderSteps();
@@ -1179,6 +1204,7 @@
       }
     });
     document.addEventListener('keydown', handleKeydown);
+    document.querySelector('[data-checkout-date-list]')?.addEventListener('focusin', revealFocusedDate);
     window.addEventListener('purelee:cart-updated', function () {
       renderCheckoutView();
     });

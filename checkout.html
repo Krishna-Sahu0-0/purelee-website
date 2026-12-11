@@ -170,11 +170,10 @@
           <span aria-current="page">Checkout</span>
         </nav>
         <div class="pl-checkout-hero-copy">
-          <p class="pl-checkout-eyebrow">Local support, clear next steps</p>
           <h1 id="pl-checkout-title" data-checkout-hero-title>Secure Checkout</h1>
           <p class="pl-checkout-intro">Share delivery details, choose a service window and confirm your preferred local payment option.</p>
         </div>
-        <ol class="pl-checkout-stepper" aria-label="Checkout progress">
+        <ol class="pl-checkout-stepper" aria-label="Checkout progress" hidden>
           <li class="is-active" data-checkout-step-indicator="1" aria-current="step"><span class="pl-checkout-step-marker">1</span><span class="pl-checkout-step-label">Address</span></li>
           <li data-checkout-step-indicator="2"><span class="pl-checkout-step-marker">2</span><span class="pl-checkout-step-label">Installation Slot</span></li>
           <li data-checkout-step-indicator="3"><span class="pl-checkout-step-marker">3</span><span class="pl-checkout-step-label">Payment &amp; Confirm</span></li>
@@ -184,7 +183,7 @@
 
     <section class="pl-checkout-empty" data-checkout-empty aria-labelledby="pl-checkout-empty-title" hidden>
       <span class="pl-checkout-empty-icon"><i data-lucide="shopping-bag" aria-hidden="true"></i></span>
-      <h2 id="pl-checkout-empty-title">Your cart is waiting</h2>
+      <h2 id="pl-checkout-empty-title" tabindex="-1">Your cart is waiting</h2>
       <p>Add a PureLee purifier, genuine spare or service plan to begin checkout. Your saved order details remain private to this browser.</p>
       <div class="pl-checkout-empty-actions">
         <a class="pl-btn pl-btn-primary" href="shop.html"><i data-lucide="store" aria-hidden="true"></i>Browse Storefront</a>
@@ -200,14 +199,14 @@
             <span><i data-lucide="receipt-text" aria-hidden="true"></i><span data-checkout-summary-label>Show Order Summary (0 items)</span></span>
             <strong data-checkout-summary-total>₹0</strong>
           </button>
-          <div class="pl-checkout-mobile-summary-panel" id="pl-checkout-summary-mobile-content" data-checkout-summary-mobile-content aria-hidden="true" inert></div>
+          <div class="pl-checkout-mobile-summary-panel" id="pl-checkout-summary-mobile-content" data-checkout-summary-mobile-content hidden></div>
         </section>
 
         <form data-checkout-form novalidate>
           <section class="pl-checkout-step" data-checkout-step-panel="1" aria-labelledby="pl-checkout-step1-title">
             <header class="pl-checkout-step-heading">
               <span class="pl-checkout-step-icon"><i data-lucide="map-pin" aria-hidden="true"></i></span>
-              <div><h2 id="pl-checkout-step1-title">Contact &amp; Delivery Address</h2><p>We use these details to coordinate your delivery and local service.</p></div>
+              <div><h2 id="pl-checkout-step1-title" tabindex="-1">Contact &amp; Delivery Address</h2><p>We use these details to coordinate your delivery and local service.</p></div>
             </header>
             <div class="pl-checkout-fields">
               <div class="pl-checkout-field">
@@ -262,7 +261,7 @@
               </div>
             </div>
             <div class="pl-checkout-actions">
-              <a class="pl-btn pl-checkout-back" href="shop.html"><i data-lucide="arrow-left" aria-hidden="true"></i>Cart</a>
+              <a class="pl-btn pl-checkout-back" href="shop.html"><i data-lucide="arrow-left" aria-hidden="true"></i>Return to Shop</a>
               <button class="pl-btn pl-btn-primary" type="button" data-checkout-next>Continue to Installation Slot<i data-lucide="arrow-right" aria-hidden="true"></i></button>
             </div>
           </section>
@@ -270,11 +269,11 @@
           <section class="pl-checkout-step" data-checkout-step-panel="2" aria-labelledby="pl-checkout-step2-title" hidden>
             <header class="pl-checkout-step-heading">
               <span class="pl-checkout-step-icon"><i data-lucide="calendar-clock" aria-hidden="true"></i></span>
-              <div><h2 id="pl-checkout-step2-title" data-checkout-slot-heading>Schedule Free Installation &amp; Delivery</h2><p data-checkout-slot-copy>Choose a convenient date and arrival window. Our local team will confirm the final timing.</p></div>
+              <div><h2 id="pl-checkout-step2-title" data-checkout-slot-heading tabindex="-1">Schedule Free Installation &amp; Delivery</h2><p data-checkout-slot-copy>Choose a convenient date and arrival window. Our local team will confirm the final timing.</p></div>
             </header>
             <div class="pl-checkout-fields">
               <div class="pl-checkout-field">
-                <span class="pl-checkout-field-label">Choose a date</span>
+              <span class="pl-checkout-field-label">Choose a date</span>
                 <div role="group" class="pl-checkout-date-list" data-checkout-date-list aria-label="Next seven available dates"></div>
               </div>
               <div class="pl-checkout-field">
@@ -305,7 +304,7 @@
           <section class="pl-checkout-step" data-checkout-step-panel="3" aria-labelledby="pl-checkout-step3-title" hidden>
             <header class="pl-checkout-step-heading">
               <span class="pl-checkout-step-icon"><i data-lucide="badge-check" aria-hidden="true"></i></span>
-              <div><h2 id="pl-checkout-step3-title">Payment Preference &amp; Review</h2><p>No online card payment is collected. The PureLee team will confirm your order and next steps.</p></div>
+              <div><h2 id="pl-checkout-step3-title" tabindex="-1">Payment Preference &amp; Review</h2><p>No online card payment is collected. The PureLee team will confirm your order and next steps.</p></div>
             </header>
             <div class="pl-checkout-review-pills">
               <div class="pl-checkout-review-pill">
@@ -337,7 +336,10 @@
               </div>
             </fieldset>
             <p class="pl-checkout-trust"><i data-lucide="shield-check" aria-hidden="true"></i>Free Doorstep Installation in Odisha · 1-Yr Warranty · Genuine Spares</p>
-            <button class="pl-btn pl-btn-primary pl-checkout-confirm-button" type="button" data-checkout-confirm>Confirm Order &amp; Generate Order ID<i data-lucide="arrow-right" aria-hidden="true"></i></button>
+            <div class="pl-checkout-actions">
+              <button class="pl-btn pl-checkout-back" type="button" data-checkout-back><i data-lucide="arrow-left" aria-hidden="true"></i>Back</button>
+              <button class="pl-btn pl-btn-primary pl-checkout-confirm-button" type="button" data-checkout-confirm>Confirm Order &amp; Generate Order ID<i data-lucide="arrow-right" aria-hidden="true"></i></button>
+            </div>
           </section>
         </form>
       </div>

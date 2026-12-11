@@ -1,50 +1,7 @@
 .pl-filtration {
   scroll-margin-top: 84px;
-  overflow: clip;
-  background: linear-gradient(180deg, var(--pl-surface) 0%, var(--pl-surface-soft) 100%);
-}
-
-.pl-filtration-inner {
-  width: min(100% - 32px, 1280px);
-  margin-inline: auto;
-}
-
-.pl-filtration-heading {
-  max-width: 760px;
-  margin: 0 auto clamp(28px, 5vw, 48px);
-  text-align: center;
-}
-
-.pl-filtration-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 13px;
-  border: 1px solid rgb(0 168 232 / 0.18);
-  border-radius: var(--radius-pill);
-  color: var(--pl-blue-700);
-  background: var(--pl-aqua-100);
-  font: 700 var(--text-xs) / 1.2 var(--font-body);
-  letter-spacing: 0.04em;
-}
-
-.pl-filtration-heading h2 {
-  margin-top: 16px;
-  color: var(--pl-navy-950);
-  font: 800 var(--text-3xl) / 1.12 var(--font-display);
-  letter-spacing: var(--tracking-display);
-}
-
-.pl-filtration-heading p {
-  max-width: 66ch;
-  margin: 14px auto 0;
-  color: var(--pl-slate-600);
-  font: 400 var(--text-base) / 1.65 var(--font-body);
-}
-
-.pl-stage-rail-wrap {
-  max-width: 100%;
-  overflow: hidden;
+  border-block-start: 1px solid var(--pl-slate-200);
+  background: var(--pl-surface-soft);
 }
 
 .pl-stage-rail {
@@ -54,10 +11,15 @@
   gap: 10px;
   max-width: 100%;
   overflow-x: auto;
-  padding: 5px 3px 15px;
-  scroll-snap-type: x mandatory;
+  padding: 6px 6px 15px;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 6px;
   overscroll-behavior-inline: contain;
   scrollbar-width: thin;
+}
+
+.pl-stage-tab:last-child {
+  scroll-snap-align: end;
 }
 
 .pl-stage-tab {
@@ -673,10 +635,6 @@
 }
 
 @media (min-width: 560px) {
-  .pl-filtration-inner {
-    width: min(100% - 48px, 1280px);
-  }
-
   .pl-spare-strip {
     align-items: center;
   }
@@ -700,7 +658,7 @@
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 9px;
     overflow: visible;
-    padding-bottom: 8px;
+    padding: 6px 0 8px;
   }
 
   .pl-stage-tab {
@@ -726,9 +684,6 @@
     margin-top: 22px;
   }
 
-  .pl-stage-rail-wrap {
-    overflow: visible;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

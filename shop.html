@@ -220,21 +220,22 @@
   <main id="main-content" tabindex="-1" class="pl-shop-main">
     <section class="pl-shop-hero" aria-labelledby="pl-shop-title">
       <div class="pl-shop-hero-inner">
-        <nav class="pl-shop-breadcrumbs" aria-label="Breadcrumb">
-          <a href="index.html#top">Home</a>
-          <i data-lucide="chevron-right" aria-hidden="true"></i>
-          <span aria-current="page">Shop</span>
-        </nav>
+        <div class="pl-shop-hero-top">
+          <nav class="pl-shop-breadcrumbs" aria-label="Breadcrumb">
+            <a href="index.html#top">Home</a>
+            <i data-lucide="chevron-right" aria-hidden="true"></i>
+            <span aria-current="page">Shop</span>
+          </nav>
+          <a class="pl-shop-quiz-cta" href="quiz.html">Find my purifier <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+        </div>
         <div class="pl-shop-hero-copy">
-          <p class="pl-shop-eyebrow"><i data-lucide="droplets" aria-hidden="true"></i>PureLee Online Store</p>
-          <h1 class="pl-shop-title" id="pl-shop-title">PureLee Storefront</h1>
-          <p class="pl-shop-subtitle">Smart IoT RO, 3-in-1 Copper Alkaline, UV, Commercial &amp; Genuine 6-Stage Spares</p>
+          <h1 class="pl-shop-title" id="pl-shop-title">Shop PureLee</h1>
+          <p class="pl-shop-subtitle">Purifiers, commercial RO and spares.</p>
           <form class="pl-shop-search" role="search" id="shop-search">
             <i data-lucide="search" aria-hidden="true"></i>
-            <input id="shopSearchInput" type="search" name="q" placeholder="Search purifiers, finishes, filters…" autocomplete="off" aria-label="Search PureLee products"/>
+            <input id="shopSearchInput" type="search" name="q" placeholder="Search model, finish or filter" autocomplete="off" aria-label="Search PureLee products"/>
             <button class="pl-shop-search-clear" type="button" data-clear-search aria-label="Clear search" hidden>&times;</button>
           </form>
-          <a class="pl-btn pl-btn-aqua pl-shop-quiz-cta" href="quiz.html"><i data-lucide="sparkles" aria-hidden="true"></i>Not sure which purifier? Take the 3-Step Quiz &rarr;</a>
         </div>
       </div>
     </section>
@@ -252,17 +253,17 @@
         <label for="pl-shop-mobile-sort">Sort</label>
         <select id="pl-shop-mobile-sort" data-shop-sort aria-label="Sort products">
           <option value="featured">Featured</option>
-          <option value="price-asc">Price: Low to High</option>
-          <option value="price-desc">Price: High to Low</option>
+          <option value="price-asc">Lowest price</option>
+          <option value="price-desc">Highest price</option>
           <option value="discount">Highest Discount</option>
         </select>
       </div>
     </div>
 
-    <section class="pl-shop-results" id="products" aria-label="PureLee product catalog">
+    <section class="pl-shop-results" id="products" aria-label="PureLee product catalog" tabindex="-1">
       <div class="pl-shop-workspace">
         <aside class="pl-shop-sidebar" aria-label="Filter products">
-          <h2 class="pl-shop-sidebar-title">Filter by</h2>
+          <h2 class="pl-shop-sidebar-title" tabindex="-1">Filters</h2>
           <div class="pl-shop-filter-panel" data-shop-filter-panel="desktop"></div>
         </aside>
         <div class="pl-shop-results-main">
@@ -271,8 +272,8 @@
             <label class="pl-shop-desktop-sort">Sort by
               <select data-shop-sort aria-label="Sort products">
                 <option value="featured">Featured</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
+                <option value="price-asc">Lowest price</option>
+                <option value="price-desc">Highest price</option>
                 <option value="discount">Highest Discount</option>
               </select>
             </label>

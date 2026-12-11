@@ -204,15 +204,8 @@
     }
     select.value = service;
     clearError('service');
-    var booking = document.getElementById('book-service');
-    if (booking) {
-      var reduceMotion = window.matchMedia &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      booking.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
-    }
-    if (typeof select.focus === 'function') {
-      select.focus({ preventScroll: true });
-    }
+    select.focus({ preventScroll: true });
+    select.scrollIntoView({ block: 'center' });
     return true;
   }
 
@@ -296,16 +289,38 @@
       return;
     }
     list.innerHTML = dateOptions.map(function (option) {
-      var noSlots = availableTimes(option.key).length === 0;
       return '<button class="pl-srv-date-card" type="button" data-srv-date="' +
-        escapeHtml(option.key) + '" aria-pressed="' + String(option.key === selectedDate) +
-        '" aria-description="' + escapeHtml(dateLabel(option.key)) + (noSlots ? ', no remaining time windows' : '') +
-        '"' + (noSlots ? ' disabled' : '') + '><span>' + escapeHtml(option.weekday) +
+        escapeHtml(option.key) + '" aria-label="' + escapeHtml(dateLabel(option.key)) +
+        '"><span>' + escapeHtml(option.weekday) +
         '</span><strong>' + escapeHtml(option.day) + '</strong><span>' + escapeHtml(option.month) +
         '</span>' + (option.label ? '<small>' + escapeHtml(option.label) + '</small>' : '') +
-        (noSlots ? '<small>Ended</small>' : '') + '</button>';
+        '<small data-srv-date-ended hidden>Ended</small></button>';
     }).join('');
-    createIcons();
+    updateDateButtons();
+  }
+
+  function updateDateButtons() {
+    document.querySelectorAll('[data-srv-date]').forEach(function (button) {
+      var key = button.getAttribute('data-srv-date');
+      var ended = availableTimes(key).length === 0;
+      button.disabled = ended;
+      button.setAttribute('aria-pressed', String(key === selectedDate));
+      button.querySelector('[data-srv-date-ended]').hidden = !ended;
+    });
+  }
+
+  function revealFocusedDate(event) {
+    var button = event.target.closest('[data-srv-date]');
+    if (!button) return;
+    var rail = button.parentElement;
+    var padding = parseFloat(getComputedStyle(rail).paddingInlineStart);
+    var day = button.getBoundingClientRect();
+    var frame = rail.getBoundingClientRect();
+    if (day.left < frame.left + padding) {
+      rail.scrollLeft += day.left - frame.left - padding;
+    } else if (day.right > frame.right - padding) {
+      rail.scrollLeft += day.right - frame.right + padding;
+    }
   }
 
   function renderTimes() {
@@ -320,13 +335,33 @@
     list.innerHTML = options.map(function (item) {
       var selected = selectedTime === item.id;
       return '<button class="pl-srv-time-card" type="button" role="radio" data-srv-time="' +
-        escapeHtml(item.id) + '" aria-checked="' + String(selected) + '">' +
+        escapeHtml(item.id) + '" aria-checked="' + String(selected) + '" tabindex="' +
+        (selected ? '0' : '-1') + '">' +
         '<strong>' + escapeHtml(item.label) + '</strong><span>' + escapeHtml(item.hours) +
         '</span></button>';
     }).join('');
     if (!options.length) {
       list.innerHTML = '<p class="pl-srv-field-help">No visit windows remain today. Choose another date.</p>';
     }
+  }
+
+  function selectTime(slot) {
+    selectedTime = slot.getAttribute('data-srv-time');
+    renderTimes();
+    document.querySelector('[data-srv-time][aria-checked="true"]')?.focus();
+    clearError('time');
+  }
+
+  function handleTimeKeydown(event) {
+    var slot = event.target.closest('[data-srv-time]');
+    var keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
+    if (!slot || !keys.includes(event.key)) return;
+    var slots = Array.from(slot.parentElement.querySelectorAll('[data-srv-time]'));
+    var step = ['ArrowLeft', 'ArrowUp'].includes(event.key) ? -1 : 1;
+    var index = event.key === 'Home' ? 0 : event.key === 'End' ? slots.length - 1 :
+      (slots.indexOf(slot) + step + slots.length) % slots.length;
+    event.preventDefault();
+    selectTime(slots[index]);
   }
 
   function initializeDates() {
@@ -468,8 +503,8 @@
       document.querySelector('[data-srv-time-list]'),
       document.querySelector('[data-srv-time-list]'));
     if (firstInvalid && typeof firstInvalid.focus === 'function') {
-      firstInvalid.focus();
-      firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      firstInvalid.focus({ preventScroll: true });
+      firstInvalid.scrollIntoView({ block: 'center' });
     }
     return !firstInvalid;
   }
@@ -620,7 +655,7 @@
     panel.hidden = false;
     panel.innerHTML =
       '<div class="pl-srv-ticket-head"><span class="pl-srv-ticket-check"><i data-lucide="check" aria-hidden="true"></i></span>' +
-        '<div><p class="pl-srv-kicker">Request received</p><h3 id="pl-srv-ticket-title">Your service visit request is ready</h3>' +
+        '<div><p class="pl-srv-kicker">Request received</p><h3 id="pl-srv-ticket-title" tabindex="-1">Your service visit request is ready</h3>' +
         '<p>Keep this ticket ID. PureLee will confirm the visit window and any applicable charges.</p></div></div>' +
       '<div class="pl-srv-ticket-id"><span>Service Ticket ID</span><strong>' + escapeHtml(ticket.ticketId) +
         '</strong><button type="button" data-srv-copy="' + escapeHtml(ticket.ticketId) + '">Copy Ticket ID</button></div>' +
@@ -635,7 +670,8 @@
         '<i data-lucide="message-circle" aria-hidden="true"></i>Send Booking on WhatsApp</a>' +
         '<button class="pl-btn pl-btn-outline" type="button" data-srv-another>Book Another Request</button></div>';
     createIcons();
-    panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    panel.querySelector('h3').focus({ preventScroll: true });
+    panel.scrollIntoView({ block: 'start' });
   }
 
   function showRecentTicket() {
@@ -770,7 +806,7 @@
     var dateButton = target.closest('[data-srv-date]');
     if (dateButton && !dateButton.disabled) {
       selectedDate = dateButton.getAttribute('data-srv-date');
-      renderDates();
+      updateDateButtons();
       renderTimes();
       clearError('date');
       clearError('time');
@@ -778,9 +814,7 @@
     }
     var timeButton = target.closest('[data-srv-time]');
     if (timeButton && !timeButton.disabled) {
-      selectedTime = timeButton.getAttribute('data-srv-time');
-      renderTimes();
-      clearError('time');
+      selectTime(timeButton);
       return;
     }
     if (target.closest('[data-srv-pin-chip]')) {
@@ -816,7 +850,7 @@
       var quickView = window.PureLeeQuickView;
       var quickViewId = quickViewButton.getAttribute('data-srv-quick-view');
       if (quickView && typeof quickView.open === 'function') {
-        quickView.open(quickViewId);
+        quickView.open(quickViewId, quickViewButton);
       } else {
         notify('Quick View is unavailable right now. Open the product page for details.');
       }
@@ -895,6 +929,8 @@
     document.addEventListener('input', handleInput);
     document.addEventListener('change', handleChange);
     document.addEventListener('submit', handleSubmit);
+    document.querySelector('[data-srv-date-list]')?.addEventListener('focusin', revealFocusedDate);
+    document.querySelector('[data-srv-time-list]')?.addEventListener('keydown', handleTimeKeydown);
   }
 
   window.PureLeeServices = {

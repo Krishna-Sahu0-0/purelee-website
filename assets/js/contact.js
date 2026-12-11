@@ -130,7 +130,7 @@
     }
   }
 
-  async function copyText(text, label = 'Text') {
+  async function copyText(text) {
     if (!text) return false;
 
     let copied = false;
@@ -143,7 +143,6 @@
       // Clipboard permissions can be blocked even when the API is available.
     }
     if (!copied) copied = copyWithSelection(text);
-    notify(copied ? label + ' copied.' : 'Could not copy ' + label.toLowerCase() + '.');
     return copied;
   }
 
@@ -230,6 +229,7 @@
       date.dateTime = inquiry.timestamp;
       date.textContent = formatRecallDate(new Date(inquiry.timestamp));
       recent.querySelector('[data-pl-copy]').dataset.plCopy = inquiry.id;
+      recent.querySelector('.pl-contact-copy-status')?.replaceChildren();
       recent.querySelector('[data-contact-recent-link]').href = whatsappUrl(inquiry);
       createIcons();
     }
@@ -237,6 +237,7 @@
     function renderReceipt(inquiry) {
       receipt.querySelector('[data-contact-confirm-id]').textContent = inquiry.id;
       receipt.querySelector('[data-pl-copy]').dataset.plCopy = inquiry.id;
+      receipt.querySelector('.pl-contact-copy-status')?.replaceChildren();
       receipt.querySelector('[data-contact-send]').href = whatsappUrl(inquiry);
       receipt.querySelector('[data-contact-summary]').innerHTML = inquiryDetails(inquiry)
         .map(([label, value]) => '<div><dt>' + escapeHtml(label) + '</dt><dd>' + escapeHtml(value) + '</dd></div>')
@@ -246,8 +247,7 @@
       createIcons();
 
       receipt.querySelector('h3').focus({ preventScroll: true });
-      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      receipt.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+      receipt.scrollIntoView({ block: 'start' });
     }
 
     function resetInquiry() {
@@ -278,7 +278,8 @@
       errors.forEach(([field, error]) => setFieldError(field, error));
       const firstInvalid = errors.find(([, error]) => error);
       if (firstInvalid) {
-        firstInvalid[0].focus();
+        firstInvalid[0].focus({ preventScroll: true });
+        firstInvalid[0].scrollIntoView({ block: 'center' });
         return;
       }
 
@@ -306,7 +307,11 @@
     main.addEventListener('click', event => {
       const copyButton = event.target.closest('button[data-pl-copy]');
       if (copyButton) {
-        copyText(copyButton.dataset.plCopy, copyButton.dataset.contactCopyLabel);
+        const label = copyButton.dataset.contactCopyLabel || 'Text';
+        copyText(copyButton.dataset.plCopy).then(copied => {
+          copyButton.nextElementSibling.textContent =
+            copied ? label + ' copied.' : 'Could not copy ' + label.toLowerCase() + '.';
+        });
         return;
       }
       const radio = event.target.closest('[role="radio"]');
@@ -358,6 +363,12 @@
     });
 
     form.hidden = false;
+    main.querySelectorAll('button[data-pl-copy]').forEach(button => {
+      const status = document.createElement('span');
+      status.className = 'pl-contact-copy-status';
+      status.setAttribute('role', 'status');
+      button.after(status);
+    });
     main.querySelectorAll('.pl-contact-channel [data-pl-copy]').forEach(button => { button.hidden = false; });
     createIcons();
   }

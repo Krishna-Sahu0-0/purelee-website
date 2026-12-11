@@ -219,8 +219,9 @@
       <div class="pl-amc-container">
         <nav class="pl-amc-breadcrumb" aria-label="Breadcrumb"><a href="index.html#top">Home</a><i data-lucide="chevron-right" aria-hidden="true"></i><span aria-current="page">AMC Plans</span></nav>
         <p class="pl-amc-eyebrow">Scheduled care • Berhampur, Ganjam &amp; Odisha</p>
-        <h1 id="pl-amc-title">Annual Maintenance Plans for Worry-Free Pure Water</h1>
-        <p class="pl-amc-hero-copy">Compare scheduled maintenance, catalog-listed service inclusions and Smart IoT support. Filter and visit coverage varies by plan; confirm the current terms with the PureLee team before enrolling.</p>
+        <h1 id="pl-amc-title">Annual Maintenance Plans</h1>
+        <p class="pl-amc-hero-copy">Compare scheduled maintenance, service inclusions and Smart IoT support. Confirm filter and visit coverage for your plan before enrolling.</p>
+        <a class="pl-btn pl-btn-primary pl-amc-hero-action" href="#plans"><i data-lucide="shield-check" aria-hidden="true"></i>Compare AMC Plans</a>
         <ul class="pl-amc-value-pills" aria-label="AMC plan highlights">
           <li><i data-lucide="filter" aria-hidden="true"></i>6-Stage Filter Lifecycle Guidance</li>
           <li><i data-lucide="clock-3" aria-hidden="true"></i>Priority Support on Gold</li>
@@ -230,7 +231,7 @@
       </div>
     </section>
 
-    <section class="pl-amc-section pl-amc-plans" id="plans" aria-labelledby="pl-amc-plans-title">
+    <section class="pl-amc-section pl-amc-plans" id="plans" tabindex="-1" aria-labelledby="pl-amc-plans-title">
       <div class="pl-amc-container">
         <header class="pl-amc-section-heading">
           <p class="pl-amc-kicker">Compare catalog pricing</p>
@@ -247,7 +248,7 @@
       </div>
     </section>
 
-    <section class="pl-amc-section pl-amc-matrix" id="coverage" aria-labelledby="pl-amc-matrix-title">
+    <section class="pl-amc-section pl-amc-matrix" id="coverage" tabindex="-1" aria-labelledby="pl-amc-matrix-title">
       <div class="pl-amc-container">
         <header class="pl-amc-section-heading">
           <p class="pl-amc-kicker">Compare what is published</p>
@@ -255,17 +256,17 @@
           <p>We show specific inclusions only where the current catalog says so. “Not specified in catalog” means coverage is not defined; confirm the written terms with PureLee before enrolling.</p>
         </header>
         <div class="pl-amc-table-wrap">
-          <table class="pl-amc-coverage-table" data-amc-matrix>
+          <table class="pl-amc-coverage-table" data-amc-matrix role="table">
             <caption>Published AMC plan inclusions and coverage terms</caption>
-            <thead><tr><th scope="col">Coverage detail</th><th scope="col" data-amc-plan-heading="silver">Silver</th><th scope="col" data-amc-plan-heading="gold">Gold</th><th scope="col" data-amc-plan-heading="smart-iot-platinum">Smart IoT Platinum</th></tr></thead>
-            <tbody data-amc-matrix-body></tbody>
+            <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Coverage detail</th><th id="pl-amc-column-silver" scope="col" role="columnheader" data-amc-plan-heading="silver">Silver</th><th id="pl-amc-column-gold" scope="col" role="columnheader" data-amc-plan-heading="gold">Gold</th><th id="pl-amc-column-smart-iot-platinum" scope="col" role="columnheader" data-amc-plan-heading="smart-iot-platinum">Smart IoT Platinum</th></tr></thead>
+            <tbody data-amc-matrix-body role="rowgroup"></tbody>
           </table>
         </div>
         <p class="pl-amc-disclaimer">Plan details can change. Confirm the written coverage, eligible purifier model and any visit charges before purchase.</p>
       </div>
     </section>
 
-    <section class="pl-amc-section pl-amc-calc" id="cost-estimator" aria-labelledby="pl-amc-calc-title">
+    <section class="pl-amc-section pl-amc-calc" id="cost-estimator" tabindex="-1" aria-labelledby="pl-amc-calc-title">
       <div class="pl-amc-container">
         <header class="pl-amc-section-heading">
           <p class="pl-amc-kicker">A transparent planning estimate</p>
@@ -304,7 +305,7 @@
       </div>
     </section>
 
-    <section class="pl-amc-section pl-amc-faq" id="amc-faq" aria-labelledby="pl-amc-faq-title">
+    <section class="pl-amc-section pl-amc-faq" id="amc-faq" tabindex="-1" aria-labelledby="pl-amc-faq-title">
       <div class="pl-amc-container">
         <header class="pl-amc-section-heading"><p class="pl-amc-kicker">Clear answers before you enroll</p><h2 id="pl-amc-faq-title">AMC coverage questions</h2></header>
         <div class="pl-amc-faq-list">
@@ -322,42 +323,45 @@
     <button class="pl-amc-modal-backdrop" type="button" data-amc-close aria-label="Close AMC enrollment"></button>
     <section class="pl-amc-dialog" role="dialog" aria-modal="true" aria-labelledby="pl-amc-dialog-title" aria-describedby="pl-amc-dialog-description" tabindex="-1" data-amc-dialog>
       <div class="pl-amc-dialog-head">
-        <div><p class="pl-amc-kicker">Local team • Berhampur, Odisha</p><h2 id="pl-amc-dialog-title">Request AMC Enrollment</h2><p id="pl-amc-dialog-description">Share your purifier details. The team will confirm eligibility, coverage and charges before activation.</p></div>
+        <h2 id="pl-amc-dialog-title">Request AMC Enrollment</h2>
         <button class="pl-amc-modal-close" type="button" data-amc-close aria-label="Close enrollment dialog"><i data-lucide="x" aria-hidden="true"></i></button>
       </div>
-      <form class="pl-amc-form" data-amc-form novalidate>
-        <div class="pl-amc-form-grid">
-          <div class="pl-amc-field"><label for="pl-amc-plan">Plan tier</label><select id="pl-amc-plan" data-amc-plan-select></select></div>
-          <div class="pl-amc-field"><label for="pl-amc-billing">Billing duration</label><select id="pl-amc-billing" data-amc-billing-select><option value="1y">1 Year</option><option value="2y">2 Years</option></select></div>
-        </div>
-        <p class="pl-amc-modal-price" data-amc-modal-price aria-live="polite"></p>
-        <div class="pl-amc-form-grid">
-          <div class="pl-amc-field"><label for="pl-amc-name">Full name <span aria-hidden="true">*</span></label><input id="pl-amc-name" type="text" autocomplete="name" maxlength="100" required aria-describedby="pl-amc-error-name"/><p class="pl-amc-error" id="pl-amc-error-name" data-amc-error="name" role="alert" hidden></p></div>
-          <div class="pl-amc-field"><label for="pl-amc-phone">10-digit Indian mobile number <span aria-hidden="true">*</span></label><input id="pl-amc-phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" pattern="[6-9][0-9]{9}" required aria-describedby="pl-amc-error-phone" placeholder="9876543210"/><p class="pl-amc-error" id="pl-amc-error-phone" data-amc-error="phone" role="alert" hidden></p></div>
-        </div>
-        <div class="pl-amc-field">
-          <label for="pl-amc-pincode">6-digit pincode <span aria-hidden="true">*</span></label>
-          <div class="pl-amc-pin-row"><input id="pl-amc-pincode" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="6" pattern="[1-9][0-9]{5}" required aria-describedby="pl-amc-error-pincode pl-amc-pin-result" placeholder="760001"/><button class="pl-amc-pin-chip" type="button" data-amc-pin-chip>760001 Berhampur</button></div>
-          <p class="pl-amc-error" id="pl-amc-error-pincode" data-amc-error="pincode" role="alert" hidden></p>
-          <p class="pl-amc-pin-result" id="pl-amc-pin-result" data-amc-pin-result role="status" aria-live="polite" hidden></p>
-        </div>
-        <fieldset class="pl-amc-field pl-amc-brand-field">
-          <legend>Purifier brand &amp; model <span aria-hidden="true">*</span></legend>
-          <div class="pl-amc-choice-list" data-amc-brands role="group" aria-label="Purifier brand and model" tabindex="-1">
-            <button type="button" data-amc-brand="PureLee 500-Series" aria-pressed="false">PureLee 500-Series</button>
-            <button type="button" data-amc-brand="PureLee Aqua 4070" aria-pressed="false">PureLee Aqua 4070</button>
-            <button type="button" data-amc-brand="PureLee Classic RO" aria-pressed="false">PureLee Classic RO</button>
-            <button type="button" data-amc-brand="Other Brand RO" aria-pressed="false">Other Brand RO</button>
+      <div class="pl-amc-dialog-body">
+        <div class="pl-amc-dialog-intro"><p class="pl-amc-kicker">Local team • Berhampur, Odisha</p><p id="pl-amc-dialog-description">Share your purifier details. The team will confirm eligibility, coverage and charges before activation.</p></div>
+        <form class="pl-amc-form" data-amc-form novalidate>
+          <div class="pl-amc-form-grid">
+            <div class="pl-amc-field"><label for="pl-amc-plan">Plan tier</label><select id="pl-amc-plan" data-amc-plan-select></select></div>
+            <div class="pl-amc-field"><label for="pl-amc-billing">Billing duration</label><select id="pl-amc-billing" data-amc-billing-select><option value="1y">1 Year</option><option value="2y">2 Years</option></select></div>
           </div>
-          <p class="pl-amc-error" data-amc-error="brand" role="alert" hidden></p>
-        </fieldset>
-        <div class="pl-amc-form-grid">
-          <div class="pl-amc-field"><label for="pl-amc-device">Smart Device ID <span class="pl-amc-optional">(optional)</span></label><input id="pl-amc-device" type="text" maxlength="40" placeholder="PL-RO-12345" aria-describedby="pl-amc-error-device"/><p class="pl-amc-error" id="pl-amc-error-device" data-amc-error="device" role="alert" hidden></p></div>
-          <div class="pl-amc-field"><label for="pl-amc-date">Preferred start / inspection date <span aria-hidden="true">*</span></label><input id="pl-amc-date" type="date" required aria-describedby="pl-amc-error-date"/><p class="pl-amc-error" id="pl-amc-error-date" data-amc-error="date" role="alert" hidden></p></div>
-        </div>
-        <button class="pl-btn pl-btn-primary pl-amc-submit" type="submit"><i data-lucide="shield-check" aria-hidden="true"></i>Submit Enrollment Request</button>
-      </form>
-      <section class="pl-amc-receipt" data-amc-receipt hidden aria-live="polite" aria-labelledby="pl-amc-receipt-title"></section>
+          <p class="pl-amc-modal-price" data-amc-modal-price aria-live="polite"></p>
+          <div class="pl-amc-form-grid">
+            <div class="pl-amc-field"><label for="pl-amc-name">Full name <span aria-hidden="true">*</span></label><input id="pl-amc-name" type="text" autocomplete="name" maxlength="100" required aria-describedby="pl-amc-error-name"/><p class="pl-amc-error" id="pl-amc-error-name" data-amc-error="name" role="alert" hidden></p></div>
+            <div class="pl-amc-field"><label for="pl-amc-phone">10-digit Indian mobile number <span aria-hidden="true">*</span></label><input id="pl-amc-phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" pattern="[6-9][0-9]{9}" required aria-describedby="pl-amc-error-phone" placeholder="9876543210"/><p class="pl-amc-error" id="pl-amc-error-phone" data-amc-error="phone" role="alert" hidden></p></div>
+          </div>
+          <div class="pl-amc-field">
+            <label for="pl-amc-pincode">6-digit pincode <span aria-hidden="true">*</span></label>
+            <div class="pl-amc-pin-row"><input id="pl-amc-pincode" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="6" pattern="[1-9][0-9]{5}" required aria-describedby="pl-amc-error-pincode pl-amc-pin-result" placeholder="760001"/><button class="pl-amc-pin-chip" type="button" data-amc-pin-chip>760001 Berhampur</button></div>
+            <p class="pl-amc-error" id="pl-amc-error-pincode" data-amc-error="pincode" role="alert" hidden></p>
+            <p class="pl-amc-pin-result" id="pl-amc-pin-result" data-amc-pin-result role="status" aria-live="polite" hidden></p>
+          </div>
+          <fieldset class="pl-amc-field pl-amc-brand-field">
+            <legend>Purifier brand &amp; model <span aria-hidden="true">*</span></legend>
+            <div class="pl-amc-choice-list" data-amc-brands role="group" aria-label="Purifier brand and model" tabindex="-1">
+              <button type="button" data-amc-brand="PureLee 500-Series" aria-pressed="false">PureLee 500-Series</button>
+              <button type="button" data-amc-brand="PureLee Aqua 4070" aria-pressed="false">PureLee Aqua 4070</button>
+              <button type="button" data-amc-brand="PureLee Classic RO" aria-pressed="false">PureLee Classic RO</button>
+              <button type="button" data-amc-brand="Other Brand RO" aria-pressed="false">Other Brand RO</button>
+            </div>
+            <p class="pl-amc-error" data-amc-error="brand" role="alert" hidden></p>
+          </fieldset>
+          <div class="pl-amc-form-grid">
+            <div class="pl-amc-field"><label for="pl-amc-device">Smart Device ID <span class="pl-amc-optional">(optional)</span></label><input id="pl-amc-device" type="text" maxlength="40" placeholder="PL-RO-12345" aria-describedby="pl-amc-error-device"/><p class="pl-amc-error" id="pl-amc-error-device" data-amc-error="device" role="alert" hidden></p></div>
+            <div class="pl-amc-field"><label for="pl-amc-date">Preferred start / inspection date <span aria-hidden="true">*</span></label><input id="pl-amc-date" type="date" required aria-describedby="pl-amc-error-date"/><p class="pl-amc-error" id="pl-amc-error-date" data-amc-error="date" role="alert" hidden></p></div>
+          </div>
+          <button class="pl-btn pl-btn-primary pl-amc-submit" type="submit"><i data-lucide="shield-check" aria-hidden="true"></i>Submit Enrollment Request</button>
+        </form>
+        <section class="pl-amc-receipt" data-amc-receipt hidden aria-live="polite" aria-labelledby="pl-amc-receipt-title"></section>
+      </div>
     </section>
   </div>
 

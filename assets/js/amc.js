@@ -12,6 +12,7 @@
   var modal = null;
   var dialog = null;
   var modalOpen = false;
+  var enrollmentOpener = null;
   var savedEstimate = null;
   var idAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -167,15 +168,14 @@
     return '<article class="pl-amc-card' + (isRecommended ? ' is-recommended' : '') +
       (isQuerySelected ? ' is-query-selected' : '') + '">' +
       (isRecommended ? '<span class="pl-amc-card-badge">Recommended · Smart IoT</span>' : '') +
-      '<span class="pl-amc-card-eyebrow">' + escapeHtml(plan.name) + ' AMC</span>' +
       '<h3>' + escapeHtml(textOr(plan.name, 'Maintenance Plan')) + '</h3>' +
-      '<p class="pl-amc-card-description">' + escapeHtml(textOr(plan.description, 'Contact PureLee for plan details.')) + '</p>' +
-      '<span class="pl-amc-audience">' + escapeHtml(audienceLabel(plan)) + '</span>' +
       '<div class="pl-amc-price-block" aria-live="polite">' +
         '<strong class="pl-amc-price">' + escapeHtml(price) + '</strong>' +
         '<span class="pl-amc-monthly">' + monthlyMarkup + ' · ' +
           (activeBilling === '2y' ? '24 months' : '12 months') + '</span>' + savingMarkup +
       '</div>' +
+      '<p class="pl-amc-card-description">' + escapeHtml(textOr(plan.description, 'Contact PureLee for plan details.')) + '</p>' +
+      '<span class="pl-amc-audience">' + escapeHtml(audienceLabel(plan)) + '</span>' +
       '<ul class="pl-amc-feature-list">' + featuresMarkup + '</ul>' +
       '<div class="pl-amc-plan-actions">' +
         '<button class="pl-btn pl-btn-primary" type="button" data-amc-add="' + escapeHtml(plan.id) +
@@ -286,11 +286,15 @@
       }
     });
     body.innerHTML = matrixRows.map(function (row) {
+      var rowRef = 'pl-amc-row-' + row.id;
       var cells = plans.map(function (plan) {
-        return '<td data-plan="' + escapeHtml(plan.name) + '">' +
-          escapeHtml(matrixValue(plan, row.id)) + '</td>';
+        return '<td role="cell" data-plan="' + escapeHtml(plan.name) + '" headers="' +
+          escapeHtml(rowRef + ' pl-amc-column-' + plan.id) + '">' +
+          '<span class="pl-amc-cell-plan" aria-hidden="true">' + escapeHtml(plan.name) + '</span>' +
+          '<span>' + escapeHtml(matrixValue(plan, row.id)) + '</span></td>';
       }).join('');
-      return '<tr><th scope="row">' + escapeHtml(row.label) + '</th>' + cells + '</tr>';
+      return '<tr role="row"><th role="rowheader" scope="row" id="' + escapeHtml(rowRef) +
+        '">' + escapeHtml(row.label) + '</th>' + cells + '</tr>';
     }).join('');
   }
 
@@ -607,10 +611,12 @@
     updateModalPrice();
     modal.hidden = false;
     modalOpen = true;
+    enrollmentOpener = trigger || document.activeElement;
+    dialog.querySelector('.pl-amc-dialog-body').scrollTop = 0;
     window.PureLeeUI.modal.open(modal, {
       panel: dialog,
       backdrop: modal.querySelector('.pl-amc-modal-backdrop'),
-      opener: trigger,
+      opener: enrollmentOpener,
       initialFocus: '[data-amc-plan-select]',
       dismiss: closeEnrollment
     });
@@ -624,7 +630,15 @@
     }
     modal.hidden = true;
     modalOpen = false;
-    window.PureLeeUI.modal.close(modal, restoreFocus);
+    var openerPlan = enrollmentOpener?.getAttribute('data-amc-enroll');
+    var replacement = restoreFocus !== false && openerPlan && !enrollmentOpener.isConnected
+      ? Array.from(document.querySelectorAll('[data-amc-enroll]')).find(function (button) {
+          return button.getAttribute('data-amc-enroll') === openerPlan;
+        })
+      : null;
+    enrollmentOpener = null;
+    window.PureLeeUI.modal.close(modal, replacement ? false : restoreFocus);
+    if (replacement) window.PureLeeUI.modal.restoreFocus(replacement);
     return true;
   }
 
@@ -781,12 +795,8 @@
     check('billing', billingSelect && (billingSelect.value === '1y' || billingSelect.value === '2y')
       ? '' : 'Choose a billing duration.', billingSelect);
     if (firstInvalid) {
-      if (typeof firstInvalid.focus === 'function') {
-        firstInvalid.focus();
-      }
-      if (typeof firstInvalid.scrollIntoView === 'function') {
-        firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
+      firstInvalid.focus({ preventScroll: true });
+      firstInvalid.scrollIntoView({ block: 'center' });
       return false;
     }
     return true;

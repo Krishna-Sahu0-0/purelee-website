@@ -104,6 +104,10 @@
   }
 
   function whatsappUrl(product, count, pin) {
+    if (!product.inStock) {
+      return 'https://wa.me/917008804323?text=' + encodeURIComponent(
+        'Hi PureLee, is ' + product.name + ' (SKU: ' + product.sku + ') available?');
+    }
     var total = Number(product.price || 0) * count;
     var message = 'Hi PureLee, I would like to order ' + product.name +
       ' (SKU: ' + product.sku + '), quantity ' + count +
@@ -150,12 +154,6 @@
     }
     if (product.hasCopperAlkaline) {
       badges.push('<span class="pl-qv-badge pl-qv-badge-copper">Copper + Zinc + Alkaline</span>');
-    }
-    var discount = catalog && catalog.getDiscountPercent
-      ? catalog.getDiscountPercent(product)
-      : 0;
-    if (discount > 0) {
-      badges.push('<span class="pl-qv-badge pl-qv-badge-discount">' + discount + '% OFF</span>');
     }
     return badges.join('');
   }
@@ -209,6 +207,7 @@
     modal.innerHTML =
       '<button class="pl-qv-backdrop" type="button" data-qv-backdrop aria-label="Close quick view"></button>' +
       '<section class="pl-qv-dialog" role="dialog" aria-modal="true" aria-labelledby="pl-qv-title" tabindex="-1" data-qv-dialog>' +
+      '<div class="pl-qv-toolbar"><button class="pl-qv-close" type="button" data-qv-close aria-label="Close quick view"><i data-lucide="x" aria-hidden="true"></i></button></div>' +
       '<div class="pl-qv-content" data-qv-content></div></section>';
     document.body.appendChild(modal);
     content = modal.querySelector('[data-qv-content]');
@@ -242,48 +241,35 @@
     var wishlisted = Array.isArray(wishlist) && wishlist.some(function (item) {
       return (typeof item === 'string' ? item : item && item.id) === product.id;
     });
-    var dialog = modal.querySelector('[data-qv-dialog]');
-    if (dialog) {
-      dialog.setAttribute('aria-labelledby', 'pl-qv-title');
-    }
     content.innerHTML =
-      '<button class="pl-qv-close" type="button" data-qv-close aria-label="Close quick view"><i data-lucide="x" aria-hidden="true"></i></button>' +
       '<div class="pl-qv-product">' +
+        '<header class="pl-qv-summary">' +
+          '<p class="pl-qv-category">' + escapeHtml(categoryLabel(product.category)) +
+            (product.sku ? ' · SKU ' + escapeHtml(product.sku) : '') + '</p>' +
+          '<h2 id="pl-qv-title">' + escapeHtml(product.name || 'PureLee product') + '</h2>' +
+          '<p class="pl-qv-price"><strong>' + escapeHtml(formatPrice(price)) + '</strong>' +
+            (Number.isFinite(mrp) && mrp > price ? '<del>' + escapeHtml(formatPrice(mrp)) + '</del>' : '') +
+            (discount > 0 ? '<span>' + discount + '% OFF</span>' : '') + '</p>' +
+        '</header>' +
         '<div class="pl-qv-gallery">' +
           '<div class="pl-qv-image-stage" style="--pl-qv-accent:' +
             escapeHtml(product.visualAccent || '#F4F9FD') + '">' +
-            '<div class="pl-qv-badges">' + renderBadges(product) + '</div>' +
             (image
               ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(alt) + '" data-qv-main-image loading="lazy" decoding="async"/>'
               : '<i data-lucide="' + escapeHtml(product.visualIcon || 'droplets') + '" aria-hidden="true"></i>') +
           '</div>' + gallery +
         '</div>' +
         '<div class="pl-qv-copy">' +
-          '<p class="pl-qv-category">' + escapeHtml(categoryLabel(product.category)) +
-            (product.sku ? ' · SKU ' + escapeHtml(product.sku) : '') + '</p>' +
-          '<h2 id="pl-qv-title">' + escapeHtml(product.name || 'PureLee product') + '</h2>' +
-          (product.shortDesc
-            ? '<p class="pl-qv-description">' + escapeHtml(product.shortDesc) + '</p>'
-            : '') +
-          '<p class="pl-qv-price"><strong>' + escapeHtml(formatPrice(price)) + '</strong>' +
-            (Number.isFinite(mrp) && mrp > price ? '<del>' + escapeHtml(formatPrice(mrp)) + '</del>' : '') +
-            (discount > 0 ? '<span>' + discount + '% OFF</span>' : '') + '</p>' +
           renderVariantPicker(product) +
-          '<div role="group" class="pl-qv-specs" aria-label="Key specifications">' + specChips(product) + '</div>' +
-          '<section class="pl-qv-delivery" aria-label="Delivery and installation checker">' +
-            '<label for="pl-qv-pincode">Check delivery &amp; installation</label>' +
-            '<div class="pl-qv-pin-controls"><input id="pl-qv-pincode" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="6" pattern="[1-9][0-9]{5}" value="' + escapeHtml(pinValue) + '" placeholder="6-digit pincode"/>' +
-              '<button type="button" data-qv-check-pin>Check</button></div>' +
-            '<button class="pl-qv-pin-chip" type="button" data-qv-pin-chip>760001 · Berhampur</button>' +
-            '<div data-qv-delivery-result>' + deliveryResultMarkup(checkedPincode) + '</div>' +
-          '</section>' +
           '<div class="pl-qv-quantity"><span>Quantity</span><div>' +
             '<button type="button" data-qv-qty="-1" aria-label="Decrease quantity">−</button>' +
             '<output aria-live="polite" data-qv-qty-value>' + quantity + '</output>' +
             '<button type="button" data-qv-qty="1" aria-label="Increase quantity">+</button>' +
           '</div></div>' +
           '<div class="pl-qv-actions">' +
-            '<button class="pl-btn pl-btn-primary" type="button" data-qv-add><i data-lucide="shopping-bag" aria-hidden="true"></i>Add to Cart</button>' +
+            '<button class="pl-btn pl-btn-primary" type="button" data-qv-add' +
+              (product.inStock ? '' : ' disabled') + '><i data-lucide="shopping-bag" aria-hidden="true"></i>' +
+              (product.inStock ? 'Add to Cart' : 'Out of stock') + '</button>' +
             '<button class="pl-btn pl-btn-outline pl-qv-wishlist' + (wishlisted ? ' is-active' : '') +
               '" type="button" data-qv-wishlist="' + escapeHtml(product.id) + '" aria-pressed="' + String(wishlisted) +
               '"><i data-lucide="heart" aria-hidden="true"></i>Wishlist</button>' +
@@ -294,8 +280,21 @@
             '<a class="pl-btn pl-btn-outline" href="' + escapeHtml(productUrl(product)) +
               '">View Full Details <span aria-hidden="true">→</span></a>' +
             '<a class="pl-btn pl-btn-whatsapp" href="' + escapeHtml(whatsappUrl(product, quantity, whatsappPin)) +
-              '" data-qv-whatsapp target="_blank" rel="noopener noreferrer"><i data-lucide="message-circle" aria-hidden="true"></i>Order on WhatsApp</a>' +
+              '" data-qv-whatsapp target="_blank" rel="noopener noreferrer"><i data-lucide="message-circle" aria-hidden="true"></i>' +
+              (product.inStock ? 'Order on WhatsApp' : 'Ask about availability') + '</a>' +
           '</div>' +
+          '<div role="group" class="pl-qv-specs" aria-label="Key specifications">' + renderBadges(product) + specChips(product) + '</div>' +
+          (product.shortDesc
+            ? '<p class="pl-qv-description">' + escapeHtml(product.shortDesc) + '</p>'
+            : '') +
+          '<section class="pl-qv-delivery" aria-label="Delivery and installation checker">' +
+            '<label for="pl-qv-pincode">Check delivery &amp; installation</label>' +
+            '<div class="pl-qv-pin-controls"><input id="pl-qv-pincode" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="6" pattern="[1-9][0-9]{5}" value="' + escapeHtml(pinValue) + '" placeholder="6-digit pincode"' +
+              (checkedPincode && !checkedPincode.valid ? ' aria-invalid="true"' : '') + '/>' +
+              '<button type="button" data-qv-check-pin>Check</button></div>' +
+            '<button class="pl-qv-pin-chip" type="button" data-qv-pin-chip>760001 · Berhampur</button>' +
+            '<div data-qv-delivery-result>' + deliveryResultMarkup(checkedPincode) + '</div>' +
+          '</section>' +
         '</div>' +
       '</div>';
     if (window.lucide) {
@@ -340,6 +339,7 @@
       notify('Cart storage is unavailable. Please try again or contact PureLee.');
       return false;
     }
+    if (!activeProduct.inStock) return false;
     var cart = ui.storage.get('pl_cart', []);
     if (!Array.isArray(cart)) {
       cart = [];
@@ -451,6 +451,7 @@
     checkedPincode = null;
     render();
     modal.hidden = false;
+    content.scrollTop = 0;
     window.PureLeeWishlist?.recordView(product.id);
     ui.modal.open(modal, {
       panel: modal.querySelector('[data-qv-dialog]'),
@@ -493,7 +494,7 @@
       close(true);
     } else if (variantButton) {
       var selected = catalog.getById(variantButton.getAttribute('data-qv-variant'));
-      if (selected) {
+      if (selected && selected.id !== activeProduct.id) {
         activeProduct = selected;
         activeImages = getImages(selected);
         activeImageIndex = 0;

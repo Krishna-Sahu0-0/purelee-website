@@ -538,7 +538,7 @@
   font-size: 10px;
 }
 
-.pl-specialty-actions .pl-btn-whatsapp {
+.pl-specialty-actions .pl-btn-call {
   grid-column: 1 / -1;
 }
 
@@ -643,7 +643,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .pl-specialty-actions .pl-btn-whatsapp {
+  .pl-specialty-actions .pl-btn-call {
     grid-column: auto;
   }
 }

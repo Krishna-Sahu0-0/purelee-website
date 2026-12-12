@@ -5,7 +5,6 @@
   var ui = window.PureLeeUI;
   var activeDuration = 1;
   var modalIsOpen = false;
-  var toastTimeout;
 
   function escapeHtml(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function (character) {
@@ -30,31 +29,6 @@
     if (window.lucide) {
       window.lucide.createIcons();
     }
-  }
-
-  function showConfirmationToast(message) {
-    var navigation = window.PureLeeNav;
-    if (navigation && typeof navigation.showToast === 'function') {
-      navigation.showToast(message);
-      return;
-    }
-
-    var toast = document.querySelector('[data-pl-nav-toast]');
-    if (!toast) {
-      toast = document.createElement('div');
-      toast.className = 'pl-nav-toast';
-      toast.setAttribute('data-pl-nav-toast', '');
-      toast.setAttribute('role', 'status');
-      toast.setAttribute('aria-live', 'polite');
-      toast.setAttribute('aria-atomic', 'true');
-      document.body.appendChild(toast);
-    }
-    toast.textContent = message;
-    toast.classList.add('is-visible');
-    window.clearTimeout(toastTimeout);
-    toastTimeout = window.setTimeout(function () {
-      toast.classList.remove('is-visible');
-    }, 3000);
   }
 
   function getPlanTerm(plan, durationYears) {
@@ -92,10 +66,6 @@
       : 0;
     var isPopular = plan.isSmartIoT === true || /platinum/i.test(planId + ' ' + name);
     var billingLabel = activeDuration + (activeDuration === 1 ? ' Year' : ' Years');
-    var amountLabel = hasPrice ? formatINR(term.price) : 'pricing to be confirmed';
-    var message = 'Hi PureLee, I would like to enroll in the ' + name +
-      ' AMC plan for ' + billingLabel + ' at ' + amountLabel + '.';
-    var whatsappUrl = 'https://wa.me/917008804323?text=' + encodeURIComponent(message);
 
     return '<article class="pl-amc-card' + (isPopular ? ' is-popular' : '') + '">' +
       (isPopular ? '<span class="pl-amc-popular">Most Popular</span>' : '') +
@@ -120,8 +90,8 @@
           : '<li><i data-lucide="info" aria-hidden="true"></i><span>Contact PureLee for inclusions.</span></li>') +
       '</ul>' +
       '<a class="pl-btn ' + (isPopular ? 'pl-btn-aqua' : 'pl-btn-primary') +
-        ' pl-amc-enroll" href="' + escapeHtml(whatsappUrl) +
-        '" target="_blank" rel="noopener noreferrer"><i data-lucide="message-circle" aria-hidden="true"></i>Enroll on WhatsApp</a>' +
+        ' pl-amc-enroll" href="' + window.PureLeeBusinessContact.tel +
+        '"><i data-lucide="phone" aria-hidden="true"></i>Call About This Plan</a>' +
     '</article>';
   }
 
@@ -132,7 +102,7 @@
     }
     var plans = catalog && Array.isArray(catalog.amcPlans) ? catalog.amcPlans : [];
     if (!plans.length) {
-      root.innerHTML = '<p class="pl-amc-empty">AMC plan details are temporarily unavailable. Please call +91 7008804323.</p>';
+      root.innerHTML = '<p class="pl-amc-empty">AMC plan details are temporarily unavailable. Please call ' + window.PureLeeBusinessContact.display + '.</p>';
       console.error('PureLee AMC plan data is unavailable; the plans preview could not be populated.');
       return;
     }
@@ -185,6 +155,7 @@
       });
       serviceSelect.value = hasMatchingOption ? requestedService : '';
     }
+    modal.querySelector('[data-pl-service-status]').textContent = '';
     modal.hidden = false;
     modalIsOpen = true;
     window.PureLeeUI.modal.open(modal, {
@@ -207,41 +178,29 @@
     return true;
   }
 
-  function serviceBookingUrl(form) {
+  function serviceDraft(form) {
     var fields = new FormData(form);
     var service = String(fields.get('serviceType') || '').trim();
     var purifier = String(fields.get('purifier') || '').trim();
-    var area = String(fields.get('area') || '').trim() || 'Berhampur, Odisha';
+    var area = String(fields.get('area') || '').trim() || 'Not specified';
     var preferredTime = String(fields.get('preferredTime') || '').trim();
-    var message = [
-      'Hi PureLee, I would like to book a service.',
+    return [
+      'PURELEE SERVICE REQUEST DRAFT',
       'Service: ' + service,
       'Purifier brand/model: ' + (purifier || 'Not specified'),
       'Area/Pincode: ' + area,
       'Preferred time: ' + (preferredTime || 'Flexible')
     ].join('\n');
-    return 'https://wa.me/917008804323?text=' + encodeURIComponent(message);
   }
 
-  function handleServiceSubmit(event) {
+  async function handleServiceSubmit(event) {
     event.preventDefault();
     var form = event.currentTarget;
-    var serviceSelect = form.querySelector('[name="serviceType"]');
-    if (!serviceSelect || !serviceSelect.value) {
-      if (serviceSelect) {
-        serviceSelect.focus();
-      }
-      showConfirmationToast('Choose a service to prepare your WhatsApp booking.');
-      return;
-    }
-    var bookingWindow = window.open(serviceBookingUrl(form), '_blank');
-    if (!bookingWindow) {
-      showConfirmationToast('Your browser blocked WhatsApp. Use the call option below or allow popups to continue.');
-      return;
-    }
-    bookingWindow.opener = null;
-    showConfirmationToast('Your service request is ready in WhatsApp. You can also call +91 7008804323.');
-    closeServiceModal();
+    var status = form.querySelector('[data-pl-service-status]');
+    var copied = await window.PureLeeBusinessContact.copyText(serviceDraft(form));
+    status.textContent = copied
+      ? 'Service draft copied. Call PureLee to arrange the visit.'
+      : 'Copying is unavailable. Call PureLee to arrange service.';
   }
 
   function initialize() {
@@ -285,6 +244,10 @@
     var form = document.querySelector('[data-pl-service-form]');
     if (form) {
       form.addEventListener('submit', handleServiceSubmit);
+      form.addEventListener('input', function () {
+        form.querySelector('[data-pl-service-status]').textContent = '';
+      });
+      form.querySelector('button[type="submit"]').disabled = false;
     }
 
     var modal = document.querySelector('[data-pl-service-modal]');

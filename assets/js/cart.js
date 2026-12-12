@@ -353,32 +353,6 @@
     return 'Delivering to ' + pin + ' · ' + area;
   }
 
-  function buildWhatsAppOrderUrl() {
-    var detailed = getDetailedItems();
-    var totals = getTotals();
-    var messageLines = ['Hi PureLee, I would like to place this order:'];
-    detailed.forEach(function (item, index) {
-      messageLines.push(
-        (index + 1) + '. ' + item.name +
-        ' (SKU: ' + item.sku +
-        (item.type === 'amc' ? ', ' + (item.billing === '2y' ? '2-Year' : '1-Year') + ' plan' : '') +
-        '), Qty: ' + item.qty +
-        ', Unit: ' + formatPrice(item.price) +
-        ', Line total: ' + formatPrice(item.lineTotal)
-      );
-    });
-    var savings = Math.max(0, totals.mrpTotal - totals.subtotal);
-    messageLines.push('Items subtotal: ' + formatPrice(totals.subtotal));
-    messageLines.push('Total savings: ' + formatPrice(savings));
-    messageLines.push('Order total: ' + formatPrice(totals.subtotal));
-    var pin = ui && ui.storage ? ui.storage.get('pl_pincode', '') : '';
-    if (typeof pin === 'string' && pin.trim()) {
-      messageLines.push('Delivery pincode: ' + pin.trim());
-    }
-    messageLines.push('Please confirm availability, delivery and installation.');
-    return 'https://wa.me/917008804323?text=' + encodeURIComponent(messageLines.join('\n'));
-  }
-
   function recommendAmcPlan() {
     var products = items.filter(function (item) {
       return item.type !== 'amc';
@@ -530,11 +504,12 @@
     var checkoutAction = totals.itemCount
       ? '<a class="pl-btn pl-btn-primary pl-cart-checkout" href="checkout.html" data-pl-cart-checkout>Proceed to Checkout<i data-lucide="arrow-right" aria-hidden="true"></i></a>'
       : '';
-    var whatsappAction = totals.itemCount
-      ? '<a class="pl-btn pl-cart-whatsapp" href="' + escapeHtml(buildWhatsAppOrderUrl()) + '" target="_blank" rel="noopener noreferrer" data-pl-cart-whatsapp><i data-lucide="message-circle" aria-hidden="true"></i>Order on WhatsApp</a>'
-      : '<button class="pl-btn pl-btn-whatsapp pl-cart-order-disabled" type="button" disabled><i data-lucide="message-circle" aria-hidden="true"></i>Order on WhatsApp</button>';
+    var callAction = totals.itemCount
+      ? '<a class="pl-btn pl-cart-call" href="' + window.PureLeeBusinessContact.tel +
+        '"><i data-lucide="phone" aria-hidden="true"></i>Call About Your Cart</a>'
+      : '';
     return '<div class="pl-cart-summary-row is-total"><span>Order Total</span><strong>' + formatPrice(totals.subtotal) + '</strong></div>' +
-      '<div class="pl-cart-actions">' + checkoutAction + whatsappAction + continueButton + '</div>';
+      '<div class="pl-cart-actions">' + checkoutAction + callAction + continueButton + '</div>';
   }
 
   function render() {
@@ -711,8 +686,7 @@
     clear: clear,
     open: open,
     close: close,
-    toggle: toggle,
-    buildWhatsAppOrderUrl: buildWhatsAppOrderUrl
+    toggle: toggle
   };
   window.PureLeeCart = api;
 

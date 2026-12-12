@@ -919,7 +919,7 @@
   background: rgba(255, 255, 255, .1);
 }
 
-.pl-quiz-whatsapp {
+.pl-quiz-call {
   display: inline-flex;
   min-height: 46px;
   align-items: center;
@@ -934,11 +934,11 @@
   text-decoration: none;
 }
 
-.pl-quiz-whatsapp:hover {
+.pl-quiz-call:hover {
   background: rgba(255, 255, 255, .1);
 }
 
-.pl-quiz-whatsapp svg {
+.pl-quiz-call svg {
   width: 17px;
   height: 17px;
 }
@@ -1118,7 +1118,7 @@
   }
 
   .pl-quiz-advice .pl-btn,
-  .pl-quiz-whatsapp {
+  .pl-quiz-call {
     width: 100%;
   }
 }

@@ -538,20 +538,15 @@
   flex: 0 0 auto;
 }
 
-.pl-cart-whatsapp {
+.pl-cart-call {
   border-color: #BBF7D0;
   color: #166534;
   background: #F0FDF4;
 }
 
-.pl-cart-whatsapp:hover {
+.pl-cart-call:hover {
   border-color: #86EFAC;
   background: #DCFCE7;
-}
-
-.pl-cart-order-disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
 }
 
 .pl-cart-continue {

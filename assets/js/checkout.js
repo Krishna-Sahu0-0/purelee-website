@@ -13,8 +13,8 @@
   var toastTimeout = 0;
   var paymentMethods = {
     installation: 'Pay on Installation / Delivery (Cash or UPI)',
-    upi: 'UPI Prepay via PureLee Official Desk',
-    assisted: 'WhatsApp Assisted Confirmation'
+    upi: 'UPI preference',
+    assisted: 'Phone-assisted confirmation'
   };
   var timeWindows = [
     { id: 'morning', label: 'Morning', hours: '9:00 AM – 12:00 PM', endHour: 12, icon: 'sunrise' },
@@ -174,7 +174,7 @@
       window.sessionStorage.setItem('pl_checkout_draft', JSON.stringify(draftData()));
     } catch (error) {
       if (!draftStorageNotified) {
-        notify('Your checkout details could not be saved for this session. Keep this page open until your order is confirmed.');
+        notify('Your checkout details could not be saved for this session. Keep this page open while you finish the draft.');
         draftStorageNotified = true;
       }
     }
@@ -228,7 +228,7 @@
       pincode: value,
       region: 'India',
       delivery: '4–7 Business Days Courier Dispatch',
-      installation: 'Guided Video & WhatsApp Setup'
+      installation: 'Guided Setup by Phone'
     };
     if (/^76000[1-9]$|^760010$/.test(value)) {
       result.region = 'Berhampur City';
@@ -611,24 +611,6 @@
     }) : [];
   }
 
-  function safeOrderWhatsAppUrl(value) {
-    if (typeof value !== 'string') {
-      return '';
-    }
-    var url;
-    try {
-      url = new URL(value);
-    } catch (error) {
-      return '';
-    }
-    return url.protocol === 'https:' &&
-      url.hostname === 'wa.me' &&
-      url.pathname === '/917008804323' &&
-      url.searchParams.has('text')
-      ? url.href
-      : '';
-  }
-
   function renderRecentOrder() {
     var container = document.querySelector('[data-checkout-recent-order]');
     if (!container) {
@@ -640,19 +622,16 @@
       container.innerHTML = '';
       return;
     }
-    var whatsappUrl = safeOrderWhatsAppUrl(recent.whatsappUrl);
     container.hidden = false;
     container.innerHTML =
-      '<h3>Your Recent PureLee Order</h3>' +
+      '<h3>Your Recent Order Draft</h3>' +
       '<p>Order ID: <strong>' + escapeHtml(recent.orderId) + '</strong><br>' +
       'Order total: <strong>' + formatPrice(recent.totals && recent.totals.grandTotal || 0) + '</strong></p>' +
       '<div class="pl-checkout-recent-actions">' +
         '<button class="pl-btn pl-btn-outline" type="button" data-checkout-copy-id="' +
           escapeHtml(recent.orderId) + '"><i data-lucide="copy" aria-hidden="true"></i>Copy Order ID</button>' +
-        (whatsappUrl
-          ? '<a class="pl-btn pl-btn-whatsapp" href="' + escapeHtml(whatsappUrl) +
-            '" target="_blank" rel="noopener noreferrer"><i data-lucide="message-circle" aria-hidden="true"></i>Open WhatsApp Slip</a>'
-          : '<p class="pl-checkout-field-help">The WhatsApp slip is unavailable for this saved order.</p>') +
+        '<a class="pl-btn pl-btn-call" href="' + window.PureLeeBusinessContact.tel +
+          '"><i data-lucide="phone" aria-hidden="true"></i>Call to Confirm</a>' +
       '</div>';
     if (window.lucide && typeof window.lucide.createIcons === 'function') {
       window.lucide.createIcons();
@@ -752,52 +731,6 @@
     return source ? source.label : 'Not specified';
   }
 
-  function receiptMessage(order) {
-    var lines = [
-      'PURELEE ORDER DISPATCH SLIP',
-      'Order ID: ' + order.orderId,
-      'Placed: ' + new Intl.DateTimeFormat('en-IN', {
-        dateStyle: 'medium',
-        timeStyle: 'short'
-      }).format(new Date(order.createdAt)),
-      '',
-      'Customer: ' + order.customer.fullName,
-      'Mobile: +91 ' + order.customer.phone,
-      'Delivery address: ' + order.customer.formatted,
-      'Delivery pincode: ' + order.customer.pincode,
-      'Scheduled: ' + order.slot.dateLabel + ' · ' + order.slot.timeLabel,
-      'Payment preference: ' + order.paymentLabel,
-      'Water source: ' + order.slot.source
-    ];
-    if (order.slot.notes) {
-      lines.push('Technician note: ' + order.slot.notes);
-    }
-    lines.push('', 'ORDER ITEMS');
-    order.items.forEach(function (item, index) {
-      lines.push(
-        (index + 1) + '. ' + item.name + ' (SKU: ' + item.sku +
-        (item.type === 'amc' ? ', ' + (item.billing === '2y' ? '2-Year AMC' : '1-Year AMC') : '') +
-        '), Qty: ' + item.qty + ', Unit: ' + formatPrice(item.price) +
-        ', Line total: ' + formatPrice(item.lineTotal)
-      );
-    });
-    lines.push(
-      '',
-      'Items subtotal: ' + formatPrice(order.totals.subtotal),
-      'Total savings: ' + formatPrice(order.totals.totalSavings),
-      'Order total: ' + formatPrice(order.totals.grandTotal),
-      order.totals.hasPurifier
-        ? 'Installation: Free doorstep installation in Odisha (confirm local slot).'
-        : 'Delivery / technician visit: Confirm with PureLee.',
-      'Please confirm this order and share any verified UPI advance instructions if applicable.'
-    );
-    return lines.join('\n');
-  }
-
-  function orderWhatsappUrl(order) {
-    return 'https://wa.me/917008804323?text=' + encodeURIComponent(receiptMessage(order));
-  }
-
   function freezeSnapshot(value) {
     if (!value || typeof value !== 'object' || Object.isFrozen(value)) {
       return value;
@@ -865,10 +798,8 @@
         hasPurifier: totals.hasPurifier,
         hasSpares: totals.hasSpares,
         hasAmc: totals.hasAmc
-      },
-      whatsappUrl: ''
+      }
     };
-    snapshot.whatsappUrl = orderWhatsappUrl(snapshot);
     return freezeSnapshot(snapshot);
   }
 
@@ -926,7 +857,7 @@
       return;
     }
     receipt.hidden = false;
-    document.querySelector('[data-checkout-hero-title]').textContent = 'Order Confirmed';
+    document.querySelector('[data-checkout-hero-title]').textContent = 'Order Draft Saved';
     var stepper = document.querySelector('.pl-checkout-stepper');
     if (stepper) {
       stepper.hidden = true;
@@ -938,8 +869,8 @@
       '<header class="pl-order-confirm-header">' +
         '<span class="pl-order-confirm-icon"><i data-lucide="check" aria-hidden="true"></i></span>' +
         '<p>Thank you for choosing PureLee</p>' +
-        '<h2 id="pl-order-confirm-title" tabindex="-1">Order received</h2>' +
-        '<p class="pl-order-confirm-intro">Your order is saved. Our Berhampur team will confirm stock, delivery and the scheduled service window with you.</p>' +
+        '<h2 id="pl-order-confirm-title" tabindex="-1">Order draft saved</h2>' +
+        '<p class="pl-order-confirm-intro">Keep this reference and call PureLee to confirm stock, delivery and the requested service window.</p>' +
       '</header>' +
       '<div class="pl-order-id-box"><span>Order ID</span><strong data-confirm-order-id>' +
         escapeHtml(order.orderId) + '</strong><button type="button" data-checkout-copy-id="' +
@@ -965,8 +896,8 @@
         '</div>' +
       '</section>' +
       '<div class="pl-order-confirm-actions">' +
-        '<a class="pl-btn pl-btn-whatsapp" href="' + escapeHtml(order.whatsappUrl) +
-          '" target="_blank" rel="noopener noreferrer" data-checkout-order-whatsapp><i data-lucide="message-circle" aria-hidden="true"></i>Send Order Slip on WhatsApp</a>' +
+        '<a class="pl-btn pl-btn-call" href="' + window.PureLeeBusinessContact.tel +
+          '"><i data-lucide="phone" aria-hidden="true"></i>Call to Confirm</a>' +
         '<button class="pl-btn pl-btn-outline" type="button" data-checkout-print><i data-lucide="printer" aria-hidden="true"></i>Print / Save Receipt</button>' +
         '<a class="pl-btn pl-btn-primary" href="shop.html"><i data-lucide="shopping-bag" aria-hidden="true"></i>Continue Shopping</a>' +
       '</div>';

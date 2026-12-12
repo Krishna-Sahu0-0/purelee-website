@@ -473,9 +473,6 @@
 }
 
 .pl-drawer-utilities {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
   padding-top: 18px;
 }
 
@@ -508,11 +505,6 @@
 .pl-drawer-utility-call {
   color: var(--pl-navy-900);
   background: var(--pl-aqua-100);
-}
-
-.pl-drawer-utility-whatsapp {
-  color: var(--pl-surface);
-  background: var(--pl-eco-600);
 }
 
 .pl-mobile-bar {
@@ -578,7 +570,7 @@
   height: 6px;
 }
 
-.pl-mobile-bar-item-whatsapp {
+.pl-mobile-bar-item-call {
   color: var(--pl-eco-600);
 }
 

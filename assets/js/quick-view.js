@@ -57,7 +57,7 @@
       pincode: value,
       region: 'India',
       delivery: '4–7 Business Days Courier Dispatch',
-      installation: 'Guided Video & WhatsApp Setup',
+      installation: 'Guided Setup by Phone',
       freeTdsTest: false,
       tone: 'regional'
     };
@@ -101,19 +101,6 @@
     return product.slug
       ? 'product.html?slug=' + encodeURIComponent(product.slug)
       : 'product.html?id=' + encodeURIComponent(product.id);
-  }
-
-  function whatsappUrl(product, count, pin) {
-    if (!product.inStock) {
-      return 'https://wa.me/917008804323?text=' + encodeURIComponent(
-        'Hi PureLee, is ' + product.name + ' (SKU: ' + product.sku + ') available?');
-    }
-    var total = Number(product.price || 0) * count;
-    var message = 'Hi PureLee, I would like to order ' + product.name +
-      ' (SKU: ' + product.sku + '), quantity ' + count +
-      ', total ' + formatPrice(total) + '.' +
-      (pin ? ' Delivery pincode: ' + pin + '.' : '');
-    return 'https://wa.me/917008804323?text=' + encodeURIComponent(message);
   }
 
   function getImages(product) {
@@ -236,7 +223,6 @@
             '"><img src="' + escapeHtml(src) + '" alt="" loading="lazy" decoding="async"/></button>';
         }).join('') + '</div>'
       : '';
-    var whatsappPin = checkedPincode && checkedPincode.valid ? checkedPincode.pincode : '';
     var wishlist = ui && ui.storage ? ui.storage.get('pl_wishlist', []) : [];
     var wishlisted = Array.isArray(wishlist) && wishlist.some(function (item) {
       return (typeof item === 'string' ? item : item && item.id) === product.id;
@@ -279,9 +265,9 @@
               : '') +
             '<a class="pl-btn pl-btn-outline" href="' + escapeHtml(productUrl(product)) +
               '">View Full Details <span aria-hidden="true">→</span></a>' +
-            '<a class="pl-btn pl-btn-whatsapp" href="' + escapeHtml(whatsappUrl(product, quantity, whatsappPin)) +
-              '" data-qv-whatsapp target="_blank" rel="noopener noreferrer"><i data-lucide="message-circle" aria-hidden="true"></i>' +
-              (product.inStock ? 'Order on WhatsApp' : 'Ask about availability') + '</a>' +
+            '<a class="pl-btn pl-btn-call" href="' + window.PureLeeBusinessContact.tel +
+              '"><i data-lucide="phone" aria-hidden="true"></i>' +
+              (product.inStock ? 'Call About This Product' : 'Call About Availability') + '</a>' +
           '</div>' +
           '<div role="group" class="pl-qv-specs" aria-label="Key specifications">' + renderBadges(product) + specChips(product) + '</div>' +
           (product.shortDesc
@@ -327,10 +313,6 @@
     var input = content.querySelector('#pl-qv-pincode');
     if (input) {
       input.setAttribute('aria-invalid', String(!result.valid));
-    }
-    var link = content.querySelector('[data-qv-whatsapp]');
-    if (link) {
-      link.href = whatsappUrl(activeProduct, quantity, result.valid ? result.pincode : '');
     }
   }
 
@@ -512,11 +494,6 @@
       if (output) {
         output.textContent = String(quantity);
       }
-      var whatsapp = content.querySelector('[data-qv-whatsapp]');
-      if (whatsapp) {
-        whatsapp.href = whatsappUrl(activeProduct, quantity,
-          checkedPincode && checkedPincode.valid ? checkedPincode.pincode : '');
-      }
     } else if (pinChip) {
       var pinInput = content.querySelector('#pl-qv-pincode');
       pinInput.value = '760001';
@@ -550,10 +527,6 @@
         result.innerHTML = '';
       }
       event.target.removeAttribute('aria-invalid');
-      var whatsapp = content.querySelector('[data-qv-whatsapp]');
-      if (whatsapp) {
-        whatsapp.href = whatsappUrl(activeProduct, quantity, '');
-      }
     }
   });
 

@@ -320,7 +320,7 @@
   min-height: 46px;
 }
 
-.pl-amc-whatsapp-link {
+.pl-amc-call-link {
   display: inline-flex;
   min-height: 42px;
   align-items: center;
@@ -331,7 +331,7 @@
   text-decoration: none;
 }
 
-.pl-amc-whatsapp-link [data-lucide] {
+.pl-amc-call-link [data-lucide] {
   width: 16px;
   height: 16px;
 }

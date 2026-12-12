@@ -537,20 +537,6 @@
     }
   }
 
-  function syncExpertLink(products) {
-    var link = document.querySelector('[data-compare-expert]');
-    if (!link) {
-      return;
-    }
-    var choices = products.map(function (product) {
-      return product.name + ' (' + formatINR(product.price) + ')';
-    });
-    var text = choices.length
-      ? 'Hi PureLee, please help me compare ' + choices.join(' vs ') + '.'
-      : 'Hi PureLee, please help me choose a water purifier.';
-    link.href = 'https://wa.me/917008804323?text=' + encodeURIComponent(text);
-  }
-
   function renderComparePage() {
     compareRoot = document.querySelector('[data-compare-root]');
     if (!compareRoot) {
@@ -581,7 +567,6 @@
       }
     }
     fitCompareHeading();
-    syncExpertLink(products);
     syncButtons();
     if (window.lucide) {
       window.lucide.createIcons();

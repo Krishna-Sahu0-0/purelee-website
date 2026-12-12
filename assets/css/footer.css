@@ -142,6 +142,21 @@
   gap: 10px;
 }
 
+.pl-footer-callback-form[hidden] {
+  display: none;
+}
+
+.pl-footer-callback-call {
+  margin-top: 12px;
+}
+
+.pl-footer-callback-form [role="status"] {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #d8f3ff;
+  font: 600 var(--text-xs) / 1.45 var(--font-body);
+}
+
 .pl-footer-callback-form label {
   display: grid;
   min-width: 0;

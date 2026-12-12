@@ -230,13 +230,11 @@
         </article>`;
       }).join('');
       const compareIds = items.filter(product => product.category !== 'spares').slice(0, 3).map(product => product.id);
-      const share = 'https://wa.me/917008804323?text=' + encodeURIComponent(
-        'My PureLee wishlist\n' + items.map(product => `${product.name} — ${price(product.price)}`).join('\n'));
       const total = items.reduce((sum, product) => sum + Number(product.price), 0);
       footer.innerHTML = `<div class="pl-wl-summary"><span>${count} saved ${count === 1 ? 'item' : 'items'}</span><strong>${escapeHtml(price(total))}</strong></div>
         <button class="pl-btn pl-btn-primary" type="button" data-wl-add-all>Add All to Cart</button>
         ${compareIds.length >= 2 ? `<a class="pl-btn pl-btn-outline" data-wl-compare="${escapeHtml(compareIds.join(','))}" href="compare.html?ids=${encodeURIComponent(compareIds.join(','))}">Compare Saved (up to 3)</a>` : ''}
-        <a class="pl-btn pl-btn-outline" href="${escapeHtml(share)}" target="_blank" rel="noopener noreferrer">Share Wishlist on WhatsApp</a>`;
+        <a class="pl-btn pl-btn-outline" href="${window.PureLeeBusinessContact.tel}">Call About Saved Items</a>`;
     }
     hydrate();
     if (focusLost) drawer.querySelector('[data-wl-close]').focus({ preventScroll: true });

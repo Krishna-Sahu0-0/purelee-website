@@ -404,22 +404,6 @@
     }).join('');
   }
 
-  function updateWhatsApp(products) {
-    const link = document.querySelector('[data-quiz-whatsapp]');
-    if (!link) {
-      return;
-    }
-    const labels = answerLabels();
-    const models = products.map(function (product) {
-      return safeText(product.name) || safeText(product.shortName);
-    }).filter(Boolean);
-    const text = 'Hi PureLee, please help me verify my purifier choices. My answers: water source: ' +
-      labels.water + '; daily users: ' + labels.family + '; priority: ' + labels.priority +
-      '. My catalog matches: ' + (models.length ? models.join(', ') : 'no available models') +
-      '. Please advise on the best fit and a free home TDS test.';
-    link.href = 'https://wa.me/917008804323?text=' + encodeURIComponent(text);
-  }
-
   function hydrateImages() {
     document.querySelectorAll('.pl-quiz-best-media img, .pl-quiz-runner-media img').forEach(function (image) {
       image.addEventListener('error', function () {
@@ -450,7 +434,6 @@
       best.innerHTML = '<p class="pl-quiz-empty">No catalog matches are available for this combination yet. Please contact PureLee for a personalized recommendation.</p>';
       runners.innerHTML = '';
       announce('No eligible catalog matches were returned. Please contact PureLee for a recommendation.');
-      updateWhatsApp([]);
       return [];
     }
     best.innerHTML = productCard(products[0], true);
@@ -458,7 +441,6 @@
       return productCard(product, false);
     }).join('') || '<p class="pl-quiz-empty">The catalog returned one eligible match for your selections.</p>';
     renderSummary();
-    updateWhatsApp(products);
     hydrateImages();
     if (window.PureLeeCompare && typeof window.PureLeeCompare.syncButtons === 'function') {
       window.PureLeeCompare.syncButtons();

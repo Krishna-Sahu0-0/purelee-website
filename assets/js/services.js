@@ -170,7 +170,7 @@
     if (!catalog || !products.length) {
       grid.innerHTML = '';
       if (empty) {
-        empty.textContent = 'Spare parts are temporarily unavailable. Please call +91 7008804323 for assistance.';
+        empty.textContent = 'Spare parts are temporarily unavailable. Please call ' + window.PureLeeBusinessContact.display + ' for assistance.';
         empty.hidden = false;
       }
       return false;
@@ -387,7 +387,7 @@
       pincode: value,
       region: 'India',
       delivery: '4–7 Business Days Courier Dispatch',
-      installation: 'Guided Video & WhatsApp Setup'
+      installation: 'Guided Setup by Phone'
     };
   }
 
@@ -547,46 +547,6 @@
     return candidate;
   }
 
-  function bookingMessage(ticket) {
-    return [
-      'PURELEE SERVICE BOOKING REQUEST',
-      'Ticket ID: ' + ticket.ticketId,
-      'Service type: ' + ticket.serviceType,
-      'Purifier brand: ' + ticket.brand,
-      'Common issue: ' + ticket.symptoms,
-      'Customer: ' + ticket.customer.name,
-      'Mobile: +91 ' + ticket.customer.phone,
-      'Pincode: ' + ticket.customer.pincode,
-      'Address: ' + ticket.customer.address,
-      'Preferred date: ' + ticket.slot.dateLabel,
-      'Time window: ' + ticket.slot.timeLabel,
-      '',
-      'Please confirm visit availability and any applicable service charges.'
-    ].join('\n');
-  }
-
-  function bookingWhatsAppUrl(ticket) {
-    return 'https://wa.me/917008804323?text=' + encodeURIComponent(bookingMessage(ticket));
-  }
-
-  function safeWhatsAppUrl(value) {
-    if (typeof value !== 'string') {
-      return '';
-    }
-    var url;
-    try {
-      url = new URL(value);
-    } catch (error) {
-      return '';
-    }
-    return url.protocol === 'https:' &&
-      url.hostname === 'wa.me' &&
-      url.pathname === '/917008804323' &&
-      url.searchParams.has('text')
-      ? url.href
-      : '';
-  }
-
   function currentBooking() {
     var option = timeWindows.filter(function (item) { return item.id === selectedTime; })[0];
     return {
@@ -606,8 +566,7 @@
         dateLabel: dateLabel(selectedDate),
         time: selectedTime,
         timeLabel: option ? option.label + ' · ' + option.hours : ''
-      },
-      whatsappUrl: ''
+      }
     };
   }
 
@@ -655,8 +614,8 @@
     panel.hidden = false;
     panel.innerHTML =
       '<div class="pl-srv-ticket-head"><span class="pl-srv-ticket-check"><i data-lucide="check" aria-hidden="true"></i></span>' +
-        '<div><p class="pl-srv-kicker">Request received</p><h3 id="pl-srv-ticket-title" tabindex="-1">Your service visit request is ready</h3>' +
-        '<p>Keep this ticket ID. PureLee will confirm the visit window and any applicable charges.</p></div></div>' +
+        '<div><p class="pl-srv-kicker">Draft saved</p><h3 id="pl-srv-ticket-title" tabindex="-1">Your service visit request is ready</h3>' +
+        '<p>Keep this ticket ID and call PureLee to confirm the visit window and any applicable charges.</p></div></div>' +
       '<div class="pl-srv-ticket-id"><span>Service Ticket ID</span><strong>' + escapeHtml(ticket.ticketId) +
         '</strong><button type="button" data-srv-copy="' + escapeHtml(ticket.ticketId) + '">Copy Ticket ID</button></div>' +
       '<div class="pl-srv-ticket-summary"><span><strong>Service:</strong> ' + escapeHtml(ticket.serviceType) +
@@ -665,9 +624,9 @@
         escapeHtml(ticket.slot.dateLabel) + ' · ' + escapeHtml(ticket.slot.timeLabel) +
         '</span><span><strong>Address:</strong> ' + escapeHtml(ticket.customer.address) +
         ', ' + escapeHtml(ticket.customer.pincode) + '</span></div>' +
-      '<div class="pl-srv-ticket-actions"><a class="pl-btn pl-btn-whatsapp" href="' +
-        escapeHtml(ticket.whatsappUrl) + '" target="_blank" rel="noopener noreferrer" data-srv-ticket-whatsapp>' +
-        '<i data-lucide="message-circle" aria-hidden="true"></i>Send Booking on WhatsApp</a>' +
+      '<div class="pl-srv-ticket-actions"><a class="pl-btn pl-btn-call" href="' +
+        window.PureLeeBusinessContact.tel + '">' +
+        '<i data-lucide="phone" aria-hidden="true"></i>Call to Confirm</a>' +
         '<button class="pl-btn pl-btn-outline" type="button" data-srv-another>Book Another Request</button></div>';
     createIcons();
     panel.querySelector('h3').focus({ preventScroll: true });
@@ -685,16 +644,13 @@
       container.innerHTML = '';
       return;
     }
-    var whatsappUrl = safeWhatsAppUrl(ticket.whatsappUrl);
     container.hidden = false;
     container.innerHTML =
       '<div class="pl-srv-recent"><span><strong>Your Recent Service Request</strong><br>' +
         escapeHtml(ticket.ticketId) + ' · ' + escapeHtml(textOr(ticket.serviceType, 'Service booking')) +
       '</span><span class="pl-srv-recent-actions"><button type="button" data-srv-copy="' +
         escapeHtml(ticket.ticketId) + '">Copy Ticket ID</button>' +
-        (whatsappUrl
-          ? '<a href="' + escapeHtml(whatsappUrl) + '" target="_blank" rel="noopener noreferrer">WhatsApp slip</a>'
-          : '<span>WhatsApp slip unavailable</span>') +
+        '<a href="' + window.PureLeeBusinessContact.tel + '">Call to Confirm</a>' +
       '</span></div>';
   }
 
@@ -704,13 +660,12 @@
       return false;
     }
     var ticket = currentBooking();
-    ticket.whatsappUrl = bookingWhatsAppUrl(ticket);
     var history = getTicketHistory().filter(function (existing) {
       return existing.ticketId !== ticket.ticketId;
     });
     history.unshift(ticket);
     if (!ui || !ui.storage || !ui.storage.set('pl_service_bookings', history.slice(0, 5))) {
-      notify('Your service request could not be saved in this browser. Please call +91 7008804323 to book.');
+      notify('Your service request could not be saved in this browser. Please call ' + window.PureLeeBusinessContact.display + ' to book.');
       return false;
     }
     showRecentTicket();

@@ -264,9 +264,9 @@
           ? '<button class="pl-compare-btn" type="button" data-pl-compare-toggle="' + escapeHtml(product.id) +
             '" aria-pressed="false"><i data-lucide="scale" aria-hidden="true"></i><span data-pl-compare-label>Compare</span></button>'
           : '') +
-        '<a class="pl-btn pl-btn-whatsapp" href="' + escapeHtml(whatsappUrl()) +
-          '" data-pdp-whatsapp target="_blank" rel="noopener noreferrer"><i data-lucide="message-circle" aria-hidden="true"></i>' +
-          (product.inStock ? 'Order on WhatsApp' : 'Ask about availability') + '</a>' +
+        '<a class="pl-btn pl-btn-call" href="' + window.PureLeeBusinessContact.tel +
+          '" data-pdp-call><i data-lucide="phone" aria-hidden="true"></i>' +
+          (product.inStock ? 'Call About This Product' : 'Call About Availability') + '</a>' +
       '</div></div>' +
       '<div class="pl-pdp-badges">' + badgesMarkup(product) + '</div>' +
       '<p class="pl-pdp-tagline">' + escapeHtml(product.shortDesc || product.description || '') + '</p>' +
@@ -446,7 +446,6 @@
     var discount = catalog.getDiscountPercent(product);
     sticky.querySelector('[data-sticky-price]').textContent = formatPrice(price);
     sticky.querySelector('[data-sticky-discount]').textContent = discount > 0 ? discount + '% OFF' : '';
-    sticky.querySelector('[data-sticky-whatsapp]').href = whatsappUrl();
   }
 
   function renderPage() {
@@ -523,27 +522,6 @@
     });
   }
 
-  function whatsappUrl() {
-    if (!product.inStock) {
-      return 'https://wa.me/917008804323?text=' + encodeURIComponent(
-        'Hi PureLee, is ' + product.name + ' (SKU: ' + product.sku + ') available?');
-    }
-    var total = Number(product.price || 0) * quantity;
-    var pin = checkedPincode && checkedPincode.valid ? checkedPincode.pincode : '';
-    var message = 'Hi PureLee, I would like to order ' + product.name +
-      ' (SKU: ' + product.sku + ', finish: ' + (product.colorName || 'standard') +
-      '), quantity ' + quantity + ', total ' + formatPrice(total) + '.' +
-      (pin ? ' Delivery pincode: ' + pin + '.' : '');
-    return 'https://wa.me/917008804323?text=' + encodeURIComponent(message);
-  }
-
-  function updateWhatsappLinks() {
-    var url = whatsappUrl();
-    document.querySelectorAll('[data-pdp-whatsapp], [data-sticky-whatsapp]').forEach(function (link) {
-      link.href = url;
-    });
-  }
-
   function changeImage(nextIndex) {
     if (!images.length) {
       return;
@@ -576,7 +554,6 @@
     if (input) {
       input.setAttribute('aria-invalid', String(!result.valid));
     }
-    updateWhatsappLinks();
   }
 
   function addToCart(button, item, count) {
@@ -823,7 +800,6 @@
       if (output) {
         output.textContent = String(quantity);
       }
-      updateWhatsappLinks();
     } else if (pinChip) {
       var pinInput = document.getElementById('pl-pdp-pincode');
       pinInput.value = pinChip.getAttribute('data-pdp-pin');
@@ -896,7 +872,6 @@
         if (resultNode) {
           resultNode.innerHTML = '';
         }
-        updateWhatsappLinks();
       }
     });
     document.addEventListener('keydown', function (event) {

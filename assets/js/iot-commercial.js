@@ -189,25 +189,10 @@
     }).join('');
   }
 
-  function whatsappUrl(message) {
-    return 'https://wa.me/917008804323?text=' + encodeURIComponent(message);
-  }
-
   function productUrl(product) {
     return product.slug
       ? 'product.html?slug=' + encodeURIComponent(product.slug)
       : 'product.html?id=' + encodeURIComponent(product.id);
-  }
-
-  function productQuoteMessage(product) {
-    var rate = product.specs && product.specs.purificationRate;
-    var capacity = typeof rate === 'number' && Number.isFinite(rate)
-      ? rate + ' LPH'
-      : typeof rate === 'string' && rate.trim()
-        ? rate
-        : 'capacity to be confirmed after site assessment (25–50+ LPH options)';
-    return 'Hi PureLee, I would like a commercial quote for ' + product.name +
-      ' (SKU: ' + product.sku + '), capacity: ' + capacity + '.';
   }
 
   function productSpecsChips(product) {
@@ -263,7 +248,7 @@
           '<button class="pl-btn pl-btn-outline" type="button" data-pl-specialty-specs="' + escapeHtml(product.id) + '"><i data-lucide="scan-search" aria-hidden="true"></i>Quick View</button>' +
           '<button class="pl-compare-btn" type="button" data-pl-compare-toggle="' + escapeHtml(product.id) + '" aria-pressed="false"><i data-lucide="scale" aria-hidden="true"></i><span data-pl-compare-label>Compare</span></button>' +
           '<a class="pl-btn pl-btn-outline" href="' + escapeHtml(productUrl(product)) + '">View Details <span aria-hidden="true">→</span></a>' +
-          (isCommercial ? '<a class="pl-btn pl-btn-whatsapp" href="' + escapeHtml(whatsappUrl(productQuoteMessage(product))) + '" target="_blank" rel="noopener noreferrer"><i data-lucide="message-circle" aria-hidden="true"></i>Get Commercial Quote</a>' : '') +
+          (isCommercial ? '<a class="pl-btn pl-btn-call" href="' + window.PureLeeBusinessContact.tel + '"><i data-lucide="phone" aria-hidden="true"></i>Call for a Commercial Quote</a>' : '') +
         '</div>' +
       '</div>' +
     '</article>';

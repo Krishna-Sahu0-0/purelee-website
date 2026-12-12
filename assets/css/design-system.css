@@ -147,7 +147,7 @@ body {
   background: transparent;
 }
 
-.pl-btn-whatsapp {
+.pl-btn-call {
   color: var(--pl-surface);
   background: var(--pl-eco-600);
 }
@@ -344,8 +344,8 @@ body[data-pl-modal-open] :is(.pl-drawer, .pl-drawer-backdrop, .pl-cart-drawer, .
     min-height: 44px;
   }
 
-  body#top :is(.pl-brand, .pl-shop-whatsapp, .pl-cart-item-title, .pl-srv-spare-title,
-      .pl-amc-whatsapp-link, .pl-quiz-details-link, .pl-footer-live-link,
+  body#top :is(.pl-brand, .pl-shop-call, .pl-cart-item-title, .pl-srv-spare-title,
+      .pl-amc-call-link, .pl-quiz-details-link, .pl-footer-live-link,
       .pl-srv-commercial-card > a, .pl-hero-iot-chip, input[type="range"]) {
     min-height: 44px;
   }

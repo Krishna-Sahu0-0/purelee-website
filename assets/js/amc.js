@@ -114,16 +114,6 @@
     return Math.round(price / (billing === '2y' ? 24 : 12));
   }
 
-  function whatsappUrl(plan, billing) {
-    var price = getPrice(plan, billing);
-    var durationLabel = billing === '2y' ? '2 Years' : '1 Year';
-    var priceLabel = price === null ? 'pricing to be confirmed' : formatINR(price);
-    var message = 'Hi PureLee, I would like to enroll in the ' +
-      textOr(plan && plan.name, 'AMC') + ' AMC plan for ' + durationLabel +
-      ' at ' + priceLabel + '. Please confirm eligibility and coverage for my purifier.';
-    return 'https://wa.me/917008804323?text=' + encodeURIComponent(message);
-  }
-
   function audienceLabel(plan) {
     if (plan && plan.isSmartIoT === true) {
       return 'For compatible Smart IoT purifiers';
@@ -182,8 +172,8 @@
           '" aria-label="Add Plan to Cart: ' + escapeHtml(plan.name) + '">Add Plan to Cart</button>' +
         '<button class="pl-btn pl-btn-outline" type="button" data-amc-enroll="' + escapeHtml(plan.id) +
           '">Instant Enroll</button>' +
-        '<a class="pl-amc-whatsapp-link" href="' + escapeHtml(whatsappUrl(plan, activeBilling)) +
-          '" target="_blank" rel="noopener noreferrer"><i data-lucide="message-circle" aria-hidden="true"></i>Ask on WhatsApp</a>' +
+        '<a class="pl-amc-call-link" href="' + window.PureLeeBusinessContact.tel +
+          '"><i data-lucide="phone" aria-hidden="true"></i>Call About This Plan</a>' +
       '</div></article>';
   }
 
@@ -194,7 +184,7 @@
     }
     var plans = getPlans();
     if (!plans.length) {
-      root.innerHTML = '<p class="pl-amc-empty">AMC details are temporarily unavailable. Please call +91 7008804323.</p>';
+      root.innerHTML = '<p class="pl-amc-empty">AMC details are temporarily unavailable. Please call ' + window.PureLeeBusinessContact.display + '.</p>';
       console.error('PureLee AMC plan data is unavailable; the plan cards could not be populated.');
       return;
     }
@@ -412,7 +402,7 @@
             escapeHtml(plan.id) + '">Add Recommended Plan to Cart</button>' +
             '<button class="pl-btn pl-btn-outline" type="button" data-amc-enroll="' +
             escapeHtml(plan.id) + '">Enroll in Recommended Plan</button>'
-          : '<a class="pl-btn pl-btn-outline" href="tel:+917008804323">Call to check current plan availability</a>') +
+          : '<a class="pl-btn pl-btn-outline" href="' + window.PureLeeBusinessContact.tel + '">Call to check current plan availability</a>') +
       '</div>';
     savedEstimate = {
       annualLitres: estimate.annualLitres,
@@ -439,41 +429,6 @@
     return Array.isArray(saved) ? saved.filter(function (item) {
       return item && typeof item.enrollmentId === 'string';
     }) : [];
-  }
-
-  function safeWhatsAppUrl(value) {
-    if (typeof value !== 'string') {
-      return '';
-    }
-    try {
-      var url = new URL(value);
-      return url.protocol === 'https:' && url.hostname === 'wa.me' &&
-        url.pathname === '/917008804323' && url.searchParams.has('text') ? url.href : '';
-    } catch (error) {
-      return '';
-    }
-  }
-
-  function enrollmentMessage(item) {
-    return [
-      'PURELEE AMC ENROLLMENT REQUEST',
-      'AMC ID: ' + item.enrollmentId,
-      'Plan: ' + item.planName,
-      'Billing: ' + (item.billing === '2y' ? '2 Years' : '1 Year'),
-      'Price: ' + item.priceLabel,
-      'Customer: ' + item.customer.name,
-      'Mobile: +91 ' + item.customer.phone,
-      'Pincode: ' + item.customer.pincode,
-      'Purifier: ' + item.customer.brand,
-      'Smart Device ID: ' + (item.customer.deviceId || 'Not provided'),
-      'Preferred start / inspection date: ' + item.customer.startDate,
-      '',
-      'Please confirm eligibility, written coverage, start date and any visit charges.'
-    ].join('\n');
-  }
-
-  function createWhatsAppUrl(item) {
-    return 'https://wa.me/917008804323?text=' + encodeURIComponent(enrollmentMessage(item));
   }
 
   function localDateCode(date) {
@@ -537,10 +492,7 @@
         ' · ' + escapeHtml(latest.billing === '2y' ? '2 Years' : '1 Year') + '</span>' +
         '<span class="pl-amc-recent-actions"><button type="button" data-amc-copy="' +
           escapeHtml(latest.enrollmentId) + '">Copy AMC ID</button>' +
-          (safeWhatsAppUrl(latest.whatsappUrl)
-            ? '<a href="' + escapeHtml(safeWhatsAppUrl(latest.whatsappUrl)) +
-              '" target="_blank" rel="noopener noreferrer">WhatsApp request</a>'
-            : '') +
+          '<a href="' + window.PureLeeBusinessContact.tel + '">Call to Confirm</a>' +
         '</span></div>';
   }
 
@@ -828,10 +780,8 @@
         brand: selectedBrand,
         deviceId: document.getElementById('pl-amc-device').value.trim(),
         startDate: document.getElementById('pl-amc-date').value
-      },
-      whatsappUrl: ''
+      }
     };
-    entry.whatsappUrl = createWhatsAppUrl(entry);
     return entry;
   }
 
@@ -871,12 +821,11 @@
     if (!receipt || !form) {
       return;
     }
-    var whatsApp = safeWhatsAppUrl(entry.whatsappUrl);
     form.hidden = true;
     receipt.hidden = false;
     receipt.innerHTML =
       '<h3 id="pl-amc-receipt-title" tabindex="-1">Your AMC request is ready</h3>' +
-      '<p>Keep this ID. PureLee will confirm the start date, eligible purifier and written coverage.</p>' +
+      '<p>Keep this ID and call PureLee to confirm the start date, purifier eligibility and written coverage.</p>' +
       '<div class="pl-amc-receipt-id"><span>AMC Enrollment ID</span><strong>' +
         escapeHtml(entry.enrollmentId) + '</strong><button type="button" data-amc-copy="' +
         escapeHtml(entry.enrollmentId) + '">Copy AMC ID</button></div>' +
@@ -884,10 +833,8 @@
         escapeHtml(entry.billing === '2y' ? '2 Years' : '1 Year') + ' · ' +
         escapeHtml(entry.priceLabel) + '</p>' +
       '<div class="pl-amc-receipt-actions">' +
-        (whatsApp
-          ? '<a class="pl-btn pl-btn-aqua" href="' + escapeHtml(whatsApp) +
-            '" target="_blank" rel="noopener noreferrer"><i data-lucide="message-circle" aria-hidden="true"></i>Confirm on WhatsApp</a>'
-          : '') +
+        '<a class="pl-btn pl-btn-aqua" href="' + window.PureLeeBusinessContact.tel +
+          '"><i data-lucide="phone" aria-hidden="true"></i>Call to Confirm</a>' +
         '<button class="pl-btn pl-btn-primary" type="button" data-amc-checkout="' +
           escapeHtml(entry.planId) + '" data-amc-checkout-billing="' +
           escapeHtml(entry.billing) + '"><i data-lucide="shopping-bag" aria-hidden="true"></i>Add to Cart &amp; Checkout</button>' +
@@ -908,7 +855,7 @@
       return item.enrollmentId !== record.enrollmentId;
     });
     if (!ui || !ui.storage || !ui.storage.set('pl_amc_enrollments', [record].concat(history).slice(0, 5))) {
-      notify('This AMC request could not be saved in browser storage. Please call +91 7008804323 to continue.');
+      notify('This AMC request could not be saved in browser storage. Please call ' + window.PureLeeBusinessContact.display + ' to continue.');
       return false;
     }
     renderRecent();
@@ -919,7 +866,7 @@
   function addPlanToCart(planId, billing) {
     var cart = window.PureLeeCart;
     if (!cart || typeof cart.addAmc !== 'function') {
-      notify('Cart service is unavailable. Please refresh the page or call +91 7008804323.');
+      notify('Cart service is unavailable. Please refresh the page or call ' + window.PureLeeBusinessContact.display + '.');
       return false;
     }
     var selectedBilling = billing === '2y' ? '2y' : billing === '1y' ? '1y' : activeBilling;

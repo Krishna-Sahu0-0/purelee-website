@@ -223,7 +223,7 @@
   flex: 0 0 auto;
 }
 
-.pl-contact-main .pl-contact-whatsapp {
+.pl-contact-main .pl-contact-call {
   color: var(--pl-navy-950);
   background: var(--pl-eco-500);
 }
@@ -561,16 +561,6 @@
   color: var(--pl-blue-700);
   font-size: var(--text-sm);
   font-weight: 700;
-}
-
-.pl-contact-clipboard {
-  position: fixed;
-  inset: 0 auto auto 0;
-  width: 1px;
-  height: 1px;
-  font-size: 16px;
-  opacity: 0;
-  pointer-events: none;
 }
 
 @media (min-width: 600px) {

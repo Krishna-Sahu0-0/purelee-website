@@ -2,9 +2,9 @@
   'use strict';
 
   const storage = window.PureLeeUI?.storage;
+  const { copyText } = window.PureLeeBusinessContact;
   const inquiryKey = 'pl_contact_inquiries';
   const pincodeKey = 'pl_pincode';
-  const whatsappBase = 'https://wa.me/917008804323';
   const timeZone = 'Asia/Kolkata';
   const pincodePattern = /^[1-9]\d{5}$/;
   const referencePattern = /^PL-INQ-\d{8}-[A-HJ-NP-Z2-9]{4}$/;
@@ -48,7 +48,7 @@
     pill.dataset.state = state;
     pill.querySelector('[data-contact-hours]').textContent = state === 'open'
       ? 'Open Today • 9:00 AM – 8:00 PM IST'
-      : 'Closed Now • Opens at 9:00 AM IST • WhatsApp Accepted 24/7';
+      : 'Closed Now • Opens at 9:00 AM IST';
     createIcons();
   }
 
@@ -98,54 +98,6 @@
     ].filter(([, value]) => value);
   }
 
-  function whatsappUrl(inquiry) {
-    const details = inquiryDetails(inquiry).map(([label, value]) => label + ': ' + value);
-    const url = new URL(whatsappBase);
-    url.searchParams.set('text', [
-      'Hi PureLee, I would like to send an inquiry.',
-      'Reference ID: ' + inquiry.id,
-      ...details
-    ].join('\n'));
-    return url.href;
-  }
-
-  function copyWithSelection(text) {
-    const previousFocus = document.activeElement;
-    const textarea = document.createElement('textarea');
-    textarea.className = 'pl-contact-clipboard';
-    textarea.value = text;
-    textarea.readOnly = true;
-    textarea.tabIndex = -1;
-    document.body.append(textarea);
-
-    try {
-      textarea.select();
-      textarea.setSelectionRange(0, textarea.value.length);
-      return document.execCommand('copy');
-    } catch {
-      return false;
-    } finally {
-      textarea.remove();
-      previousFocus?.focus({ preventScroll: true });
-    }
-  }
-
-  async function copyText(text) {
-    if (!text) return false;
-
-    let copied = false;
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text);
-        copied = true;
-      }
-    } catch {
-      // Clipboard permissions can be blocked even when the API is available.
-    }
-    if (!copied) copied = copyWithSelection(text);
-    return copied;
-  }
-
   function activateRadio(radio) {
     radio.parentElement.querySelectorAll('[role="radio"]').forEach(option => {
       const selected = option === radio;
@@ -165,7 +117,7 @@
     return {
       valid: true,
       region: 'Coverage to be confirmed',
-      installation: 'Call the helpline or message us to check delivery and installation for this pincode.'
+      installation: 'Call the helpline to check delivery and installation for this pincode.'
     };
   }
 
@@ -193,7 +145,6 @@
       ['name', 'mobile', 'email', 'pincode', 'model', 'message'].map(field => [field, form.elements.namedItem(field)])
     );
     const topicGroup = form.querySelector('[data-contact-group="topic"]');
-    const modeGroup = form.querySelector('[data-contact-group="mode"]');
     const coverage = form.querySelector('.pl-contact-coverage');
     const recent = main.querySelector('.pl-recent-inquiry');
     const receipt = main.querySelector('.pl-inquiry-confirm');
@@ -230,7 +181,6 @@
       date.textContent = formatRecallDate(new Date(inquiry.timestamp));
       recent.querySelector('[data-pl-copy]').dataset.plCopy = inquiry.id;
       recent.querySelector('.pl-contact-copy-status')?.replaceChildren();
-      recent.querySelector('[data-contact-recent-link]').href = whatsappUrl(inquiry);
       createIcons();
     }
 
@@ -238,7 +188,6 @@
       receipt.querySelector('[data-contact-confirm-id]').textContent = inquiry.id;
       receipt.querySelector('[data-pl-copy]').dataset.plCopy = inquiry.id;
       receipt.querySelector('.pl-contact-copy-status')?.replaceChildren();
-      receipt.querySelector('[data-contact-send]').href = whatsappUrl(inquiry);
       receipt.querySelector('[data-contact-summary]').innerHTML = inquiryDetails(inquiry)
         .map(([label, value]) => '<div><dt>' + escapeHtml(label) + '</dt><dd>' + escapeHtml(value) + '</dd></div>')
         .join('');
@@ -254,7 +203,6 @@
       form.reset();
       for (const field of form.querySelectorAll('[aria-invalid]')) setFieldError(field, '');
       activateRadio(topicGroup.querySelector('[role="radio"]'));
-      activateRadio(modeGroup.querySelector('[role="radio"]'));
       renderCoverage();
       receipt.hidden = true;
       form.hidden = false;
@@ -295,7 +243,7 @@
         pincode: pincode.value.trim(),
         region: result.region === 'India' ? 'Pan-India' : result.region,
         model: model.value.trim(),
-        mode: modeGroup.querySelector('[aria-checked="true"]').textContent.trim(),
+        mode: '',
         message: normalizedMessage
       };
       const persisted = storage?.set(inquiryKey, [inquiry, ...saved].slice(0, 5));

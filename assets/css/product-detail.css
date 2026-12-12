@@ -568,7 +568,7 @@
   white-space: normal;
 }
 
-.pl-pdp-actions > :is(.pl-pdp-add, [data-pdp-whatsapp]) {
+.pl-pdp-actions > :is(.pl-pdp-add, [data-pdp-call]) {
   grid-column: 1 / -1;
 }
 
@@ -962,7 +962,7 @@
   font-size: 11px;
 }
 
-.pl-sticky-whatsapp {
+.pl-sticky-call {
   display: grid;
   width: 44px;
   height: 44px;
@@ -972,7 +972,7 @@
   background: var(--pl-eco-600);
 }
 
-.pl-sticky-whatsapp [data-lucide] {
+.pl-sticky-call [data-lucide] {
   width: 20px;
   height: 20px;
 }

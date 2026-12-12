@@ -3,31 +3,6 @@
 
   var conciergeIsOpen = false;
 
-  function showToast(message) {
-    var navigation = window.PureLeeNav;
-    if (navigation && typeof navigation.showToast === 'function') {
-      navigation.showToast(message);
-      return;
-    }
-
-    var toast = document.querySelector('[data-pl-nav-toast]');
-    if (!toast) {
-      toast = document.createElement('div');
-      toast.className = 'pl-nav-toast';
-      toast.setAttribute('data-pl-nav-toast', '');
-      toast.setAttribute('role', 'status');
-      toast.setAttribute('aria-live', 'polite');
-      toast.setAttribute('aria-atomic', 'true');
-      document.body.appendChild(toast);
-    }
-    toast.textContent = message;
-    toast.classList.add('is-visible');
-    window.clearTimeout(showToast.timeoutId);
-    showToast.timeoutId = window.setTimeout(function () {
-      toast.classList.remove('is-visible');
-    }, 3000);
-  }
-
   function reducedMotionPreferred() {
     return window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -108,7 +83,7 @@
       'My name is ' + name + ' and my 10-digit mobile number is ' + phone + '. Please call me back.';
   }
 
-  function handleCallbackSubmit(event) {
+  async function handleCallbackSubmit(event) {
     event.preventDefault();
     var form = event.currentTarget;
     if (!validateCallback(form)) {
@@ -121,22 +96,11 @@
 
     var name = form.querySelector('[name="callbackName"]').value.trim();
     var phone = form.querySelector('[name="callbackPhone"]').value.trim();
-    var url = 'https://wa.me/917008804323?text=' +
-      encodeURIComponent(callbackMessage(name, phone));
-    var callbackWindow = window.open(url, '_blank');
-    if (!callbackWindow) {
-      setCallbackError(
-        form,
-        'Your browser blocked WhatsApp. Please use the WhatsApp support link or call +91 7008804323.',
-        false,
-        false
-      );
-      return;
-    }
-    callbackWindow.opener = null;
-    setCallbackError(form, '', false, false);
-    form.reset();
-    showToast('Your callback request is ready in WhatsApp.');
+    var status = form.querySelector('[data-pl-callback-status]');
+    var copied = await window.PureLeeBusinessContact.copyText(callbackMessage(name, phone));
+    status.textContent = copied
+      ? 'Callback draft copied. Call PureLee to follow up.'
+      : 'Copying is unavailable. Call PureLee for help.';
   }
 
   function setupCallbackForm() {
@@ -151,10 +115,12 @@
       handleCallbackSubmit(event);
     });
     form.addEventListener('input', function () {
+      form.querySelector('[data-pl-callback-status]').textContent = '';
       if (attempted) {
         validateCallback(form);
       }
     });
+    form.hidden = false;
   }
 
   function setupCategoryLinks() {

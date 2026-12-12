@@ -349,12 +349,6 @@
     return getWishlistIds().indexOf(productId) !== -1;
   }
 
-  function whatsappUrl(product) {
-    var message = 'Hi PureLee, I would like to order ' + textOrEmpty(product.name) +
-      ' (SKU: ' + textOrEmpty(product.sku) + ') at ' + formatPrice(product.price) + '.';
-    return 'https://wa.me/917008804323?text=' + encodeURIComponent(message);
-  }
-
   function variantMarkup(product) {
     if (!catalog || typeof catalog.getVariants !== 'function') {
       return '';
@@ -459,9 +453,8 @@
       (product.category !== 'spares'
         ? '<button class="pl-compare-btn" type="button" data-pl-compare-toggle="' + escapeHtml(product.id) + '" aria-pressed="false"><i data-lucide="scale" aria-hidden="true"></i><span data-pl-compare-label>Compare</span></button>'
         : '') +
-      '<a class="pl-shop-whatsapp" href="' + escapeHtml(whatsappUrl(product)) +
-      '" target="_blank" rel="noopener noreferrer" aria-label="Order ' +
-      escapeHtml(name) + ' on WhatsApp"><i data-lucide="message-circle" aria-hidden="true"></i>WhatsApp</a>' +
+      '<a class="pl-shop-call" href="' + window.PureLeeBusinessContact.tel +
+      '" aria-label="Call about ' + escapeHtml(name) + '"><i data-lucide="phone" aria-hidden="true"></i>Call</a>' +
       '</div></div></article>';
   }
 
@@ -943,7 +936,7 @@
       typeof ui.storage.set !== 'function') {
       if (error) {
         error.hidden = false;
-        error.textContent = 'The storefront could not load product data. Please refresh or call +91 7008804323 for assistance.';
+        error.textContent = 'The storefront could not load product data. Please refresh or call ' + window.PureLeeBusinessContact.display + ' for assistance.';
       }
       return;
     }

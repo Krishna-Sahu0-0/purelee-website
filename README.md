@@ -12,7 +12,7 @@ Official website and IoT customer dashboard for **PureLee Water Purifiers** (Ber
 ### 1. Storefront & Service Landing Page (`index.html`)
 - **Product Showcase:** Highlights featured domestic RO+UV+UF+TDS models (`AQUA EDGE 7`, `AQUA NATURAL GRAND`, `AQUA ALFA`), UV purifiers, and Smart RO Water Purifiers.
 - **Services Overview:** Dedicated sections for Purifier Service, RO Spare Parts, Commercial RO Plants, and Brand-Based Service.
-- **Direct Contact & Navigation:** Sticky header navigation, one-tap phone call CTA (`+91 7008804323`), store address, and entry points to the Smart Purifier portal.
+- **Direct Contact & Navigation:** Sticky header navigation, one-tap phone call CTA (`+91 90406 43642`), store address, and entry points to the Smart Purifier portal.
 - **Responsive Design:** Clean desktop and mobile layouts powered by shared CSS custom properties in `style.css`.
 
 ### 2. Customer Smart Purifier IoT Portal (`smart-purifier.html`)
@@ -128,7 +128,7 @@ Open in your browser:
 ## Customization Guide
 
 - **Theme & Colors:** Update CSS variables (`--navy`, `--blue`, `--gold`, `--orange`, `--red`, `--bg-light`) in `:root` at the top of `style.css` and portal accent variables in `assets/css/smart-purifier.css`.
-- **Contact Phone & Address:** Update `+91 7008804323` and `Berhampur, Odisha` across `index.html` and `smart-purifier.html`.
+- **Support phone:** Update the shared source in `assets/js/business-contact.js` and mirror its phone number and link in the static HTML, JSON-LD, and README so phone links also work without JavaScript.
 - **Product Photos:** Replace the inline `<svg>` placeholders inside `.product-img` blocks in `index.html` with optimized `<img>` assets.
 - **CORS Allowlist:** If deploying to a new custom domain, add the new origin to your backend Edge Function CORS allowlist and Supabase **Authentication → URL Configuration** (`Site URL` and `Redirect URLs`).
 

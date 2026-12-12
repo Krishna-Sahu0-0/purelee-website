@@ -556,6 +556,12 @@
   margin-top: 20px;
 }
 
+.pl-service-form [role="status"] {
+  margin: 0;
+  color: var(--pl-navy-950);
+  font-size: var(--text-sm);
+}
+
 .pl-service-form label {
   display: grid;
   gap: 6px;

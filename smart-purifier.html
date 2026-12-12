@@ -40,7 +40,7 @@
   <link rel="stylesheet" href="assets/css/cart.css"/>
   <link rel="stylesheet" href="assets/css/wishlist-toast.css"/>
   <link rel="stylesheet" href="assets/css/footer.css"/>
-  <link rel="stylesheet" href="assets/css/smart-purifier.css"/>
+  <link rel="stylesheet" href="assets/css/smart-purifier.css?v=portal-auth-2"/>
   <script src="https://unpkg.com/lucide@latest" defer></script>
   <script type="application/ld+json">
   {
@@ -176,8 +176,8 @@
       <div class="sp-auth-panel">
         <h2><i data-lucide="key-round" aria-hidden="true"></i>Purifier account</h2>
         <div class="sp-auth-tabs">
-          <button type="button" id="tabSignIn" class="sp-auth-tab active">Sign In</button>
-          <button type="button" id="tabSignUp" class="sp-auth-tab">Create Account</button>
+          <button type="button" id="tabSignIn" class="sp-auth-tab active" aria-pressed="true">Sign In</button>
+          <button type="button" id="tabSignUp" class="sp-auth-tab" aria-pressed="false">Create Account</button>
         </div>
 
         <form id="authForm">
@@ -197,8 +197,8 @@
           </div>
 
           <button type="submit" id="authSubmitBtn" class="sp-btn sp-btn-primary sp-btn-full">Sign In</button>
-          <div id="authMsg" class="sp-msg sp-hidden" role="status"></div>
         </form>
+        <div id="authMsg" class="sp-msg" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></div>
       </div>
       <aside class="sp-features">
         <h2>Your purifier at a glance</h2>
@@ -531,6 +531,6 @@
   <script src="assets/js/footer.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
   <script src="assets/js/supabase-config.js" defer></script>
-  <script src="assets/js/purifier-app.js?v=portal-boot-1" defer></script>
+  <script src="assets/js/purifier-app.js?v=portal-auth-2" defer></script>
 </body>
 </html>

@@ -175,7 +175,9 @@
       "autocomplete",
       mode === "signup" ? "new-password" : "current-password"
     );
-    clearMessage(els.authMsg);
+    els.tabSignIn.setAttribute("aria-pressed", String(mode === "signin"));
+    els.tabSignUp.setAttribute("aria-pressed", String(mode === "signup"));
+    els.authMsg.textContent = "";
   }
 
   function parseQueryParamsForClaim() {
@@ -1001,42 +1003,110 @@
   els.tabSignIn.addEventListener("click", () => setAuthMode("signin"));
   els.tabSignUp.addEventListener("click", () => setAuthMode("signup"));
 
-  els.authForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (!supabaseClient) return;
-    clearMessage(els.authMsg);
-    els.authSubmitBtn.disabled = true;
+  function authDiagnostic(route, status) {
+    console.info({
+      origin: window.location.origin,
+      route,
+      status,
+      timestamp: new Date().toISOString(),
+    });
+  }
 
+  // Bound only interactive requests. Session refresh and data reads use the SDK defaults.
+  function portalFetch(input, options = {}) {
+    const url = new URL(input instanceof Request ? input.url : input, location.origin);
+    const passwordGrant = url.pathname === "/auth/v1/token" &&
+      url.searchParams.get("grant_type") === "password";
+    if (url.origin !== new URL(cfg.url).origin ||
+        (!passwordGrant && url.pathname !== "/auth/v1/signup")) {
+      return fetch(input, options);
+    }
+    const controller = new AbortController();
+    const upstream = options.signal || (input instanceof Request && input.signal);
+    const abort = () => controller.abort();
+    if (upstream) {
+      if (upstream.aborted) abort();
+      else upstream.addEventListener("abort", abort, { once: true });
+    }
+    const timer = setTimeout(abort, 20000);
+    return fetch(input, { ...options, signal: controller.signal }).finally(() => {
+      clearTimeout(timer);
+      if (upstream) upstream.removeEventListener("abort", abort);
+    });
+  }
+
+  function authFailure(error) {
+    const status = error?.status;
+    if (error?.code === "invalid_credentials") {
+      return "The email or password is incorrect. Check both and try again.";
+    }
+    if (error?.code === "email_not_confirmed") {
+      return "Confirm your email using the link in your inbox, then sign in. Check your spam folder too.";
+    }
+    if (status === 429 || error?.code === "over_request_rate_limit") {
+      return "Too many attempts. Wait a few minutes before trying again.";
+    }
+    if (status >= 500) {
+      return "The account service is temporarily unavailable. Try again in a few minutes.";
+    }
+    if (status === 0 || status === 408 || error?.name === "AuthRetryableFetchError" ||
+        error?.name === "TimeoutError" || error?.name === "AbortError" ||
+        error instanceof TypeError || navigator.onLine === false) {
+      return "The connection failed or timed out. Check your internet connection or switch networks, then try again.";
+    }
+    if (error?.code === "weak_password") {
+      return "Choose a stronger password and try again.";
+    }
+    return "We couldn’t complete your account request. Try again later or contact PureLee support.";
+  }
+
+  function setAuthBusy(busy) {
+    els.authForm.setAttribute("aria-busy", String(busy));
+    els.authSubmitBtn.disabled = busy;
+    els.tabSignIn.disabled = busy;
+    els.tabSignUp.disabled = busy;
+    els.authEmail.readOnly = busy;
+    els.authPassword.readOnly = busy;
+    els.authFullName.readOnly = busy;
+  }
+
+  els.authForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!supabaseClient || els.authSubmitBtn.disabled) return;
+    const signup = authMode === "signup";
     const email = els.authEmail.value.trim();
     const password = els.authPassword.value;
-    const fullName = els.authFullName.value.trim();
+    setAuthBusy(true);
+    els.authMsg.className = "sp-msg";
+    els.authMsg.textContent = signup ? "Creating your account…" : "Signing in…";
 
     try {
-      if (authMode === "signup") {
-        const { data, error } = await supabaseClient.auth.signUp({
-          email,
-          password,
-          options: { data: { full_name: fullName } },
-        });
-        if (error) {
-          showMessage(els.authMsg, error.message, true);
-        } else if (!data.session) {
-          showMessage(
-            els.authMsg,
-            "Account created. Please check your email inbox to confirm your address, then sign in.",
-            false
-          );
-        }
+      const { data, error } = signup
+        ? await supabaseClient.auth.signUp({
+            email,
+            password,
+            options: { data: { full_name: els.authFullName.value.trim() } },
+          })
+        : await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      if (data?.session?.user) {
+        els.authPassword.value = "";
+        els.authMsg.textContent = "";
+        if (!currentUser) applySession(data.session);
+      } else if (signup && data?.user) {
+        showMessage(els.authMsg, "Check your inbox for a confirmation link, then sign in.", false);
       } else {
-        const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-        if (error) {
-          showMessage(els.authMsg, error.message, true);
-        }
+        throw new Error();
       }
-    } catch {
-      showMessage(els.authMsg, "Network error while signing in. Please try again.", true);
+    } catch (error) {
+      authDiagnostic(signup ? "signup" : "password", Number.isInteger(error?.status) ? error.status : "unavailable");
+      showMessage(els.authMsg, authFailure(error), true);
     } finally {
-      els.authSubmitBtn.disabled = false;
+      setAuthBusy(false);
+      if (els.authMsg.textContent && !currentUser &&
+          (document.activeElement === document.body || els.authForm.contains(document.activeElement))) {
+        els.authMsg.focus();
+      }
     }
   });
 
@@ -1163,7 +1233,7 @@
       bootFailure("The session check is taking longer than usual. You can wait or reload the portal.");
     }, 12000);
     try {
-      const client = window.supabase.createClient(cfg.url, cfg.anonKey);
+      const client = window.supabase.createClient(cfg.url, cfg.anonKey, { global: { fetch: portalFetch } });
       const { data, error } = await client.auth.getSession();
       if (error || !data || data.session === undefined) throw error;
       supabaseClient = client;
@@ -1172,7 +1242,8 @@
       });
       applySession(data.session);
       showEl(els.configWarning, false);
-    } catch {
+    } catch (error) {
+      authDiagnostic("session", Number.isInteger(error?.status) ? error.status : "unavailable");
       bootFailure("We couldn’t check your session. Check your connection and reload the portal.");
     } finally {
       clearTimeout(timer);

@@ -163,6 +163,19 @@
 }
 .sp-empty ol { width: fit-content; margin: 0 auto 20px; padding-left: 24px; text-align: left; }
 .sp-empty li { padding-block: 4px; }
+.sp-read-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+  color: var(--pl-slate-600);
+  font-size: var(--text-sm);
+}
+.sp-read-status span { flex: 1 1 14rem; }
+.sp-read-status [data-state="error"] { color: #991b1b; }
+.sp-event > div, #heroOnlineBadge { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .sp-device-title { margin-bottom: 8px; }
 .sp-device-meta > span { padding: 5px 10px; border-radius: var(--radius-sm); background: var(--pl-surface-soft); font-size: var(--text-sm); }
 .sp-badge { display: inline-flex; max-width: 100%; align-items: center; gap: 7px; padding: 5px 12px; border-radius: var(--radius-pill); font-weight: 700; font-size: var(--text-sm); }

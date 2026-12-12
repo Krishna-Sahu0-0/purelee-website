@@ -40,6 +40,8 @@
     authMsg: document.getElementById("authMsg"),
     dashboardSection: document.getElementById("dashboardSection"),
     userEmailLabel: document.getElementById("userEmailLabel"),
+    deviceStatus: document.querySelector("[data-device-status]"),
+    refresh: document.querySelector("[data-refresh]"),
     deviceSelectWrap: document.getElementById("deviceSelectWrap"),
     deviceSelect: document.getElementById("deviceSelect"),
     openClaimBtn: document.getElementById("openClaimBtn"),
@@ -109,6 +111,7 @@
   let devices = [];
   let activeDeviceId = null;
   let latestTelemetry = null;
+  let readingStatus = "";
   let dailyUsageRows = [];
   let historyRows = [];
   let realtimeChannel = null;
@@ -207,37 +210,33 @@
       return;
     }
 
-    const tz = dev.timezone || "Asia/Kolkata";
-    const online = isDeviceOnline(latestTelemetry);
-
-    if (!online) {
-      showHardwareState("neutral", "neutral", "off", latestTelemetry
-        ? "Service LED: Device offline" : "Service LED: Waiting for telemetry");
+    if (!latestTelemetry) {
+      els.devLastSeen.textContent = "—";
+      els.connBadge.className = "sp-badge sp-badge-neutral";
+      els.connBadge.textContent = readingStatus;
+      els.heroOnlineBadge.replaceChildren();
+      return;
     }
 
-    els.devLastSeen.textContent = latestTelemetry
-      ? formatDisplayTimestamp(latestTelemetry.last_seen_at, tz)
-      : "Waiting for first upload";
+    const tz = dev.timezone || "Asia/Kolkata";
+    const online = isDeviceOnline(latestTelemetry);
+    if (readingStatus || !online) {
+      els.devLastSeen.textContent = formatDisplayTimestamp(latestTelemetry.last_seen_at, tz);
+      els.connBadge.className = "sp-badge sp-badge-neutral";
+      els.connBadge.textContent = "Last known";
+      els.heroOnlineBadge.replaceChildren();
+      return;
+    }
 
-    els.connBadge.className = "sp-badge " + (online ? "sp-badge-online" : "sp-badge-offline");
-    els.connBadge.innerHTML = "";
+    els.devLastSeen.textContent = formatDisplayTimestamp(latestTelemetry.last_seen_at, tz);
+    els.connBadge.className = "sp-badge sp-badge-online";
     const dot = document.createElement("span");
     dot.className = "sp-dot";
-    els.connBadge.appendChild(dot);
-    els.connBadge.appendChild(document.createTextNode(online ? "ONLINE" : "OFFLINE (>15m)"));
-
-    els.heroOnlineBadge.innerHTML = "";
+    els.connBadge.replaceChildren(dot, "Online");
     const heroBadge = document.createElement("span");
-    heroBadge.className = "sp-badge " + (online ? "sp-badge-online" : "sp-badge-offline");
-    const heroDot = document.createElement("span");
-    heroDot.className = "sp-dot";
-    heroBadge.appendChild(heroDot);
-    heroBadge.appendChild(
-      document.createTextNode(
-        (dev.device_name || dev.device_id) + (online ? " \u2022 Online" : " \u2022 Offline")
-      )
-    );
-    els.heroOnlineBadge.appendChild(heroBadge);
+    heroBadge.className = "sp-badge sp-badge-online";
+    heroBadge.append(dot.cloneNode(), (dev.device_name || dev.device_id) + " • Online");
+    els.heroOnlineBadge.replaceChildren(heroBadge);
   }
 
   function createAlertElement(level, title, body) {
@@ -263,19 +262,7 @@
 
   function renderAlerts(t) {
     els.alertsContainer.innerHTML = "";
-    const online = isDeviceOnline(t);
     let count = 0;
-
-    if (!online) {
-      count++;
-      els.alertsContainer.appendChild(
-        createAlertElement(
-          "critical",
-          "Device Offline",
-          "No heartbeat received in the last 15 minutes. Check purifier power and home Wi-Fi. Local UV service lock and monitoring remain active on the unit."
-        )
-      );
-    }
 
     if (t && (t.uv_expired || t.uv_due)) {
       count++;
@@ -408,6 +395,10 @@
   }
 
   function renderConsumptionSummary() {
+    if (!dailyUsageRows.length) {
+      els.kpiToday.textContent = els.kpiWeek.textContent = els.kpiMonth.textContent = "—";
+      return;
+    }
     const dev = getActiveDevice();
     const tz = (dev && dev.timezone) || "Asia/Kolkata";
 
@@ -443,22 +434,19 @@
       (latestTelemetry && latestTelemetry.fw_version) || dev.fw_version || "--";
 
     renderConnectionState();
-    renderAlerts(latestTelemetry);
-    renderConsumptionSummary();
-
     if (!latestTelemetry) {
-      els.kpiTotal.textContent = "-- L";
-      els.kpiFlow.textContent = "-- L/min";
-      els.tdsValue.textContent = "-- ppm";
-      els.tdsStatusText.textContent = "Waiting for telemetry...";
-      els.tdsRecoveryText.textContent = "";
-      els.pumpStatusValue.textContent = "--";
-      els.pumpStatusDesc.textContent = "Waiting for telemetry...";
+      clearReadings(readingStatus);
       return;
     }
+    if (readingStatus || !isDeviceOnline(latestTelemetry)) {
+      clearReadings(readingStatus || "No recent heartbeat. Showing last known readings.");
+      els.tdsValue.textContent = (latestTelemetry.tds_ppm ?? "—") + " ppm";
+      els.kpiTotal.textContent = (latestTelemetry.total_litres ?? "—") + " L";
+      return;
+    }
+    renderAlerts(latestTelemetry);
 
     const t = latestTelemetry;
-    const online = isDeviceOnline(t);
 
     els.kpiTotal.textContent = Number(t.total_litres || 0).toFixed(1) + " L";
     els.kpiFlow.textContent = Number(t.flow_rate_lpm || 0).toFixed(2) + " L/min";
@@ -483,11 +471,7 @@
 
     // Pump card
     const uvLocked = Boolean(t.uv_expired || t.uv_due);
-    if (!online) {
-      els.pumpStatusValue.className = "sp-status-val sp-status-warn";
-      els.pumpStatusValue.textContent = "Offline";
-      els.pumpStatusDesc.textContent = "Last reported state before disconnect: " + (t.pump_running ? "Running" : "Stopped");
-    } else if (uvLocked) {
+    if (uvLocked) {
       els.pumpStatusValue.className = "sp-status-val sp-status-bad";
       els.pumpStatusValue.textContent = "UV Filter Lock Active";
       els.pumpStatusDesc.textContent = "Pump stopped at 7,000 L UV filter limit (Red LED solid ON)";
@@ -573,21 +557,19 @@
       "UV Filter limit reached \u2014 machine locked (Red LED solid ON)"
     );
 
-    if (online) {
-      const running = !uvLocked && !t.startup_hold && t.pump_running;
-      const filterDue = t.pre_expired || (t.pre_remaining_l != null && els.preBar.classList.contains("bar-bad")) ||
-        [els.sedBar, els.preCarbBar, els.postCarbBar, els.ufBar].some(bar => bar.classList.contains("bar-bad"));
-      const tdsState = highTdsWarn || t.tds_sensor_fault ? "warn" : "good";
-      const pumpState = running ? "running" : "stopped";
-      if (uvLocked) {
-        showHardwareState(tdsState, pumpState, "solid", "Red LED Solid ON (7,000 L UV Lock • Pump Stopped)");
-      } else if (running && (highTdsWarn || filterDue)) {
-        showHardwareState(tdsState, pumpState, "blink", "Red LED Blinking (Warning Active • Pump Running)");
-      } else {
-        const label = t.tds_sensor_fault || t.unexpected_flow ? "Service LED: Check purifier" :
-          running ? "Service LED: Off (Normal Operation)" : "Service LED: Off";
-        showHardwareState(tdsState, pumpState, "off", label);
-      }
+    const running = !uvLocked && !t.startup_hold && t.pump_running;
+    const filterDue = t.pre_expired || (t.pre_remaining_l != null && els.preBar.classList.contains("bar-bad")) ||
+      [els.sedBar, els.preCarbBar, els.postCarbBar, els.ufBar].some(bar => bar.classList.contains("bar-bad"));
+    const tdsState = highTdsWarn || t.tds_sensor_fault ? "warn" : "good";
+    const pumpState = running ? "running" : "stopped";
+    if (uvLocked) {
+      showHardwareState(tdsState, pumpState, "solid", "Red LED Solid ON (7,000 L UV Lock • Pump Stopped)");
+    } else if (running && (highTdsWarn || filterDue)) {
+      showHardwareState(tdsState, pumpState, "blink", "Red LED Blinking (Warning Active • Pump Running)");
+    } else {
+      const label = t.tds_sensor_fault || t.unexpected_flow ? "Service LED: Check purifier" :
+        running ? "Service LED: Off (Normal Operation)" : "Service LED: Off";
+      showHardwareState(tdsState, pumpState, "off", label);
     }
   }
 
@@ -603,25 +585,31 @@
   }
 
   function renderCharts() {
-    if (typeof window.Chart !== "function") return;
+    for (const [name, rows] of [["usage", dailyUsageRows], ["tds", historyRows]]) {
+      if (!rows.length) continue;
+      const canvas = document.getElementById(name + "Chart");
+      try {
+        if (typeof window.Chart !== "function") throw new Error();
+        showEl(canvas.parentElement, true);
+        drawChart(name);
+        chartStatus(name, "");
+      } catch {
+        window.Chart?.getChart?.(canvas)?.destroy();
+        chartStatus(name, "Chart unavailable. Reload the portal to try again.");
+      }
+    }
+  }
+
+  function chartStatus(name, message) {
+    const canvas = document.getElementById(name + "Chart");
+    document.querySelector('[data-chart-status="' + name + '"]').textContent = message;
+    showEl(canvas.parentElement, !message);
+  }
+
+  function drawChart(name) {
 
     const dev = getActiveDevice();
     const tz = (dev && dev.timezone) || "Asia/Kolkata";
-
-    // Build continuous last 14 IST dates
-    const usageMap = new Map();
-    for (const r of dailyUsageRows) {
-      usageMap.set(r.usage_date, Number(r.litres_consumed || 0));
-    }
-
-    const dayLabels = [];
-    const dayValues = [];
-    for (let i = 13; i >= 0; i--) {
-      const d = new Date(Date.now() - i * 86400000);
-      const key = formatISTDate(d, tz);
-      dayLabels.push(key.slice(5)); // MM-DD
-      dayValues.push(Number((usageMap.get(key) || 0).toFixed(2)));
-    }
 
     const tickFont = { family: "Inter, sans-serif", size: 11 };
     const ticks = { font: tickFont, color: "#475569", autoSkip: true, maxTicksLimit: 7, maxRotation: 0 };
@@ -634,35 +622,53 @@
       bodyFont: tickFont
     };
 
-    const usageCtx = document.getElementById("usageChart").getContext("2d");
-    if (usageChartInstance) usageChartInstance.destroy();
-    usageChartInstance = new window.Chart(usageCtx, {
-      type: "bar",
-      data: {
-        labels: dayLabels,
-        datasets: [
-          {
-            label: "Litres Used",
-            data: dayValues,
-            backgroundColor: chartGradient("#00A8E8", "#0F3D8A"),
-            borderRadius: 6,
-            borderSkipped: false,
+    if (name === "usage") {
+      // Build continuous last 14 IST dates
+      const usageMap = new Map();
+      for (const r of dailyUsageRows) {
+        usageMap.set(r.usage_date, Number(r.litres_consumed || 0));
+      }
+
+      const dayLabels = [];
+      const dayValues = [];
+      for (let i = 13; i >= 0; i--) {
+        const d = new Date(Date.now() - i * 86400000);
+        const key = formatISTDate(d, tz);
+        dayLabels.push(key.slice(5)); // MM-DD
+        dayValues.push(Number((usageMap.get(key) || 0).toFixed(2)));
+      }
+
+      const usageCtx = document.getElementById("usageChart").getContext("2d");
+      if (usageChartInstance) usageChartInstance.destroy();
+      usageChartInstance = new window.Chart(usageCtx, {
+        type: "bar",
+        data: {
+          labels: dayLabels,
+          datasets: [
+            {
+              label: "Litres Used",
+              data: dayValues,
+              backgroundColor: chartGradient("#00A8E8", "#0F3D8A"),
+              borderRadius: 6,
+              borderSkipped: false,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { ...tooltip, callbacks: { label: item => item.parsed.y.toFixed(1) + " L" } }
           },
-        ],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-          tooltip: { ...tooltip, callbacks: { label: item => item.parsed.y.toFixed(1) + " L" } }
+          scales: {
+            x: { ticks, grid: { display: false } },
+            y: { ticks, grid, beginAtZero: true, title: { display: true, text: "Litres", font: tickFont } },
+          },
         },
-        scales: {
-          x: { ticks, grid: { display: false } },
-          y: { ticks, grid, beginAtZero: true, title: { display: true, text: "Litres", font: tickFont } },
-        },
-      },
-    });
+      });
+      return;
+    }
 
     // TDS & Flow Trend
     const sortedHist = [...historyRows].sort(
@@ -790,6 +796,7 @@
         },
         (payload) => {
           if (payload.new) {
+            readingStatus = "";
             latestTelemetry = payload.new;
             renderTelemetry();
           }
@@ -818,15 +825,84 @@
       .subscribe();
   }
 
+  function clearReadings(message) {
+    els.alertsContainer.replaceChildren();
+    els.tdsValue.className = els.pumpStatusValue.className = "sp-status-val";
+    els.kpiTotal.textContent = els.kpiFlow.textContent = els.tdsValue.textContent = "—";
+    els.tdsStatusText.textContent = message;
+    els.tdsRecoveryText.textContent = "";
+    els.pumpStatusValue.textContent = "—";
+    els.pumpStatusDesc.textContent = message;
+    showHardwareState("neutral", "neutral", "off", "Service LED: Unknown");
+    for (const key of ["pre", "sed", "preCarb", "postCarb", "uf", "uv"]) {
+      els[key + "Rem"].textContent = els[key + "Pct"].textContent = "—";
+      els[key + "Note"].textContent = message;
+      const bar = els[key + "Bar"];
+      bar.style.width = "0%";
+      bar.className = "sp-bar-fill";
+    }
+  }
+
+  function resetDevice() {
+    teardownRealtime();
+    activeDeviceId = null;
+    latestTelemetry = null;
+    dailyUsageRows = [];
+    historyRows = [];
+    usageChartInstance?.destroy();
+    tdsChartInstance?.destroy();
+    usageChartInstance = tdsChartInstance = null;
+    chartStatus("usage", "Loading usage…");
+    chartStatus("tds", "Loading trend…");
+    els.eventsList.replaceChildren();
+    els.heroOnlineBadge.replaceChildren();
+    for (const label of [els.devTitle, els.devIdLabel, els.devFwLabel, els.devLastSeen, els.connBadge]) {
+      label.textContent = "";
+    }
+    clearReadings("");
+    renderConsumptionSummary();
+  }
+
+  function deviceStatus(message, failed = false) {
+    els.deviceStatus.dataset.state = failed ? "error" : "info";
+    els.deviceStatus.textContent = message;
+  }
+
+  async function readQuery(query) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20000);
+    try {
+      return await query.abortSignal(controller.signal);
+    } catch {
+      return { error: true };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function eventStatus(message) {
+    const item = document.createElement("li");
+    item.textContent = message;
+    els.eventsList.replaceChildren(item);
+  }
+
   async function loadDeviceData(deviceId) {
-    if (!supabaseClient || !deviceId) return;
+    if (!supabaseClient || !currentUser || !devices.some(d => d.device_id === deviceId)) return;
+    const owner = currentUser.id;
+    const previous = deviceId === activeDeviceId ? latestTelemetry : null;
+    resetDevice();
     activeDeviceId = deviceId;
+    latestTelemetry = previous;
+    readingStatus = "Loading readings…";
+    deviceStatus("Loading purifier data…");
+    eventStatus("Loading service history…");
+    renderTelemetry();
 
     const dev = getActiveDevice();
     const tz = (dev && dev.timezone) || "Asia/Kolkata";
     const start30Str = formatISTDate(new Date(Date.now() - 29 * 86400000), tz);
 
-    const [latestRes, usageRes, histRes, eventsRes] = await Promise.all([
+    const [latest, usage, history, events] = await Promise.all([
       supabaseClient
         .from("telemetry_latest")
         .select("*")
@@ -850,39 +926,69 @@
         .eq("device_id", deviceId)
         .order("created_at", { ascending: false })
         .limit(10),
-    ]);
+    ].map(readQuery));
+    if (currentUser?.id !== owner || activeDeviceId !== deviceId) return;
 
-    latestTelemetry = latestRes.data || null;
-    dailyUsageRows = usageRes.data || [];
-    historyRows = histRes.data || [];
+    const latestFailed = latest.error || latest.data === undefined ||
+      (latest.data !== null && latest.data.device_id !== deviceId);
+    const usageFailed = usage.error || !Array.isArray(usage.data);
+    const historyFailed = history.error || !Array.isArray(history.data);
+    const eventsFailed = events.error || !Array.isArray(events.data);
 
+    if (!latestFailed) latestTelemetry = latest.data;
+    else if ([401, 403].includes(latest.status) || latest.error?.code === "42501") latestTelemetry = null;
+    readingStatus = latestFailed ? "Readings unavailable. Try refreshing." :
+      latestTelemetry ? "" : "No readings received yet.";
+    dailyUsageRows = usageFailed ? [] : usage.data;
+    historyRows = historyFailed ? [] : history.data;
     renderTelemetry();
+    renderConsumptionSummary();
+    chartStatus("usage", usageFailed ? "Usage unavailable." : "No daily usage recorded yet.");
+    chartStatus("tds", historyFailed ? "Trend unavailable." : "No trend readings recorded yet.");
     renderCharts();
-    renderEvents(eventsRes.data || []);
+    if (eventsFailed) eventStatus("Service history unavailable.");
+    else renderEvents(events.data);
+
+    const failures = [];
+    if (latestFailed) failures.push("readings");
+    if (usageFailed) failures.push("daily usage");
+    if (historyFailed) failures.push("trend");
+    if (eventsFailed) failures.push("service history");
+    if (failures.length) deviceStatus("Unavailable: " + failures.join(", ") + ". Try refreshing.", true);
+    else deviceStatus("Purifier data checked.");
     subscribeRealtime(deviceId);
   }
 
-  async function loadCustomerDevices() {
+  async function loadCustomerDevices(preferredId = activeDeviceId) {
     if (!supabaseClient || !currentUser) return;
-
-    const { data, error } = await supabaseClient
+    const owner = currentUser.id;
+    teardownRealtime();
+    els.heroOnlineBadge.replaceChildren();
+    deviceStatus("Loading your purifiers…");
+    els.refresh.disabled = true;
+    showEl(els.openClaimBtn, false);
+    showEl(els.emptyDeviceState, false);
+    showEl(els.deviceSelectWrap, false);
+    showEl(els.deviceContent, false);
+    const { data, error } = await readQuery(supabaseClient
       .from("customer_devices")
       .select("device_id, product_model, device_name, timezone, fw_version, claimed_at")
-      .order("claimed_at", { ascending: false });
-
-    if (error) {
+      .order("claimed_at", { ascending: false }));
+    if (currentUser?.id !== owner) return;
+    els.refresh.disabled = false;
+    els.deviceSelect.replaceChildren();
+    if (error || !Array.isArray(data)) {
+      resetDevice();
       devices = [];
-    } else {
-      devices = data || [];
+      deviceStatus("Your purifier list is unavailable. Check your connection or account access and refresh.", true);
+      return;
     }
-
-    if (devices.length === 0) {
-      activeDeviceId = null;
-      teardownRealtime();
-      showEl(els.deviceSelectWrap, false);
+    devices = data;
+    showEl(els.openClaimBtn, true);
+    if (!devices.length) {
+      resetDevice();
+      deviceStatus("No purifiers connected.");
       showEl(els.emptyDeviceState, true);
-      showEl(els.deviceContent, false);
-      els.heroOnlineBadge.innerHTML = "";
       return;
     }
 
@@ -899,8 +1005,8 @@
     }
 
     const chosen =
-      activeDeviceId && devices.some((d) => d.device_id === activeDeviceId)
-        ? activeDeviceId
+      preferredId && devices.some((d) => d.device_id === preferredId)
+        ? preferredId
         : devices[0].device_id;
     els.deviceSelect.value = chosen;
 
@@ -908,10 +1014,21 @@
   }
 
   function applySession(session) {
-    currentUser = session ? session.user : null;
+    const nextUser = session?.user;
+    if (currentUser && currentUser.id !== nextUser?.id) {
+      resetDevice();
+      devices = [];
+      els.deviceSelect.replaceChildren();
+      els.userEmailLabel.textContent = "";
+      els.authForm.reset();
+      closeClaimModal();
+      els.claimForm.reset();
+      clearMessage(els.claimMsg);
+      deviceStatus("");
+    }
+    currentUser = nextUser;
 
     if (!currentUser) {
-      teardownRealtime();
       if (offlineTicker) {
         clearInterval(offlineTicker);
         offlineTicker = null;
@@ -928,7 +1045,7 @@
 
     if (!offlineTicker) {
       offlineTicker = setInterval(() => {
-        if (activeDeviceId) renderConnectionState();
+        if (latestTelemetry && !isDeviceOnline(latestTelemetry)) renderTelemetry();
       }, 15000);
     }
 
@@ -1115,6 +1232,7 @@
     await supabaseClient.auth.signOut();
   });
 
+  els.refresh.addEventListener("click", () => loadCustomerDevices());
   els.deviceSelect.addEventListener("change", () => {
     loadDeviceData(els.deviceSelect.value);
   });
@@ -1165,10 +1283,10 @@
         return;
       }
 
-      activeDeviceId = result.device_id || els.claimDeviceId.value.trim().toUpperCase();
+      const claimedId = result.device_id || els.claimDeviceId.value.trim().toUpperCase();
       closeClaimModal();
       els.claimForm.reset();
-      await loadCustomerDevices();
+      await loadCustomerDevices(claimedId);
     } catch {
       showMessage(els.claimMsg, "Network error while connecting purifier.", true);
     } finally {

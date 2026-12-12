@@ -40,7 +40,7 @@
   <link rel="stylesheet" href="assets/css/cart.css"/>
   <link rel="stylesheet" href="assets/css/wishlist-toast.css"/>
   <link rel="stylesheet" href="assets/css/footer.css"/>
-  <link rel="stylesheet" href="assets/css/smart-purifier.css?v=portal-auth-2"/>
+  <link rel="stylesheet" href="assets/css/smart-purifier.css?v=portal-reads-3"/>
   <script src="https://unpkg.com/lucide@latest" defer></script>
   <script type="application/ld+json">
   {
@@ -229,6 +229,11 @@
         </div>
       </div>
 
+      <div class="sp-read-status">
+        <span data-device-status role="status" aria-atomic="true"></span>
+        <button type="button" class="sp-btn sp-btn-outline" data-refresh>Refresh</button>
+      </div>
+
       <!-- EMPTY STATE -->
       <div id="emptyDeviceState" class="sp-card sp-empty sp-hidden">
         <i data-lucide="droplets" aria-hidden="true"></i>
@@ -283,7 +288,7 @@
           <div class="sp-card">
             <div class="sp-card-label"><i data-lucide="gauge" aria-hidden="true"></i>Flow Rate</div>
             <div class="sp-kpi-val" id="kpiFlow">-- L/min</div>
-            <div class="sp-kpi-sub">Live dispensing rate</div>
+            <div class="sp-kpi-sub">Last reported rate</div>
           </div>
         </div>
 
@@ -410,6 +415,7 @@
           <div class="sp-card">
             <h2 class="sp-card-label"><i data-lucide="bar-chart-3" aria-hidden="true"></i>Daily Water Usage</h2>
             <p class="sp-kpi-sub">Daily purified litres (IST) · Last 14 days</p>
+            <p class="sp-kpi-sub" role="status" data-chart-status="usage"></p>
             <div class="sp-chart-box">
               <canvas id="usageChart" role="img" aria-label="Daily purified litres over the last 14 days"></canvas>
             </div>
@@ -418,6 +424,7 @@
           <div class="sp-card">
             <h2 class="sp-card-label"><i data-lucide="activity" aria-hidden="true"></i>Recent TDS &amp; Flow Trend</h2>
             <p class="sp-kpi-sub">Recent TDS (ppm) vs. dispensing flow</p>
+            <p class="sp-kpi-sub" role="status" data-chart-status="tds"></p>
             <div class="sp-chart-box">
               <canvas id="tdsChart" role="img" aria-label="Recent TDS and dispensing flow trend"></canvas>
             </div>
@@ -430,7 +437,7 @@
             <h2>Service &amp; Maintenance Log</h2>
             <a href="services.html#book-service">Book Technician Visit</a>
           </header>
-          <ul id="eventsList" class="sp-events-list">
+          <ul aria-live="polite" id="eventsList" class="sp-events-list">
             <li><span class="sp-kpi-sub">Loading service history...</span></li>
           </ul>
         </div>
@@ -531,6 +538,6 @@
   <script src="assets/js/footer.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
   <script src="assets/js/supabase-config.js" defer></script>
-  <script src="assets/js/purifier-app.js?v=portal-auth-2" defer></script>
+  <script src="assets/js/purifier-app.js?v=portal-reads-3" defer></script>
 </body>
 </html>

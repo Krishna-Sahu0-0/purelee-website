@@ -3,6 +3,7 @@
 
   var catalog = window.PureLeeCatalog;
   var ui = window.PureLeeUI;
+  var checkPincode = ui.checkPincode;
   var modal = null;
   var content = null;
   var activeProduct = null;
@@ -39,54 +40,6 @@
       toast.textContent = message;
       toast.classList.add('is-visible');
     }
-  }
-
-  function checkPincode(pin) {
-    var value = String(pin == null ? '' : pin).trim();
-    if (!/^[1-9][0-9]{5}$/.test(value)) {
-      return {
-        valid: false,
-        pincode: value,
-        error: 'Enter a valid 6-digit Indian pincode.'
-      };
-    }
-
-    var numericPin = Number(value);
-    var result = {
-      valid: true,
-      pincode: value,
-      region: 'India',
-      delivery: '4–7 Business Days Courier Dispatch',
-      installation: 'Guided Setup by Phone',
-      freeTdsTest: false,
-      tone: 'regional'
-    };
-
-    if (numericPin >= 760001 && numericPin <= 760010) {
-      result.region = 'Berhampur City';
-      result.delivery = 'Same-Day / Next-Day Delivery';
-      result.installation = 'Free Technician Installation';
-      result.freeTdsTest = true;
-      result.tone = 'local';
-    } else if (value.slice(0, 3) === '761') {
-      result.region = 'Ganjam District';
-      result.delivery = '1–2 Business Days Delivery';
-      result.installation = 'Free Doorstep Installation';
-      result.localities = ['Chhatrapur', 'Gopalpur', 'Hinjilicut', 'Aska'];
-      result.tone = 'district';
-    } else if (/^7[5-7][0-9]{4}$/.test(value)) {
-      result.region = 'Odisha';
-      result.delivery = '2–4 Business Days Delivery';
-      result.installation = 'Regional Installation Support';
-      result.tone = 'odisha';
-    }
-
-    var saved = Boolean(ui && ui.storage && ui.storage.set('pl_pincode', value));
-    result.persisted = saved;
-    if (!saved) {
-      notify('Delivery is available, but this pincode could not be saved in browser storage.');
-    }
-    return result;
   }
 
   function categoryLabel(categoryId) {
@@ -173,14 +126,9 @@
       return '<p class="pl-qv-delivery-result is-error" role="alert">' +
         escapeHtml(result.error) + '</p>';
     }
-    return '<div class="pl-qv-delivery-result is-' + escapeHtml(result.tone) +
-      '" role="status"><strong>' + escapeHtml(result.region) + ' · ' +
-      escapeHtml(result.delivery) + '</strong><span>' +
-      escapeHtml(result.installation) +
-      (result.freeTdsTest ? ' · Free Home Water TDS Test' : '') +
-      '</span>' + (result.localities
-        ? '<small>Ganjam service towns: ' + escapeHtml(result.localities.join(', ')) + '</small>'
-        : '') + '</div>';
+    return '<div class="pl-qv-delivery-result" role="status"><strong>' +
+      escapeHtml(result.region) + '</strong><span><a href="' + window.PureLeeBusinessContact.tel +
+      '">Call PureLee</a> to confirm delivery and service for this pincode.</span></div>';
   }
 
   function ensureModal() {
@@ -273,12 +221,11 @@
           (product.shortDesc
             ? '<p class="pl-qv-description">' + escapeHtml(product.shortDesc) + '</p>'
             : '') +
-          '<section class="pl-qv-delivery" aria-label="Delivery and installation checker">' +
-            '<label for="pl-qv-pincode">Check delivery &amp; installation</label>' +
+          '<section class="pl-qv-delivery" aria-label="Delivery and installation availability">' +
+            '<label for="pl-qv-pincode">Enter pincode for delivery &amp; installation</label>' +
             '<div class="pl-qv-pin-controls"><input id="pl-qv-pincode" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="6" pattern="[1-9][0-9]{5}" value="' + escapeHtml(pinValue) + '" placeholder="6-digit pincode"' +
               (checkedPincode && !checkedPincode.valid ? ' aria-invalid="true"' : '') + '/>' +
               '<button type="button" data-qv-check-pin>Check</button></div>' +
-            '<button class="pl-qv-pin-chip" type="button" data-qv-pin-chip>760001 · Berhampur</button>' +
             '<div data-qv-delivery-result>' + deliveryResultMarkup(checkedPincode) + '</div>' +
           '</section>' +
         '</div>' +
@@ -469,7 +416,6 @@
     var imageButton = target.closest('[data-qv-image]');
     var quantityButton = target.closest('[data-qv-qty]');
     var pinButton = target.closest('[data-qv-check-pin]');
-    var pinChip = target.closest('[data-qv-pin-chip]');
     var addButton = target.closest('[data-qv-add]');
     var wishlistButton = target.closest('[data-qv-wishlist]');
     if (closeButton) {
@@ -494,10 +440,6 @@
       if (output) {
         output.textContent = String(quantity);
       }
-    } else if (pinChip) {
-      var pinInput = content.querySelector('#pl-qv-pincode');
-      pinInput.value = '760001';
-      showDelivery(checkPincode(pinInput.value));
     } else if (pinButton) {
       var input = content.querySelector('#pl-qv-pincode');
       showDelivery(checkPincode(input ? input.value : ''));

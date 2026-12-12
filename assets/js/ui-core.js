@@ -68,6 +68,22 @@
     }
   };
 
+  function checkPincode(pin) {
+    const pincode = String(pin ?? '').trim();
+    if (!/^[1-9]\d{5}$/.test(pincode)) {
+      return { valid: false, pincode, error: 'Enter a valid 6-digit Indian pincode.' };
+    }
+    if (!storage.set('pl_pincode', pincode)) {
+      window.PureLeeNav?.showToast('This pincode could not be saved in your browser.');
+    }
+    return {
+      valid: true,
+      pincode,
+      region: 'Availability unconfirmed',
+      detail: 'Call PureLee to confirm delivery and service for this pincode.'
+    };
+  }
+
   let activeModal;
   let savedOverflow;
   let notifications;
@@ -213,6 +229,7 @@
     formatINR: formatINR,
     debounce: debounce,
     storage: storage,
+    checkPincode,
     modal,
     measureLayer
   };

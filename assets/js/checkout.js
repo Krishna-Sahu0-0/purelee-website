@@ -12,7 +12,7 @@
   var draftStorageNotified = false;
   var toastTimeout = 0;
   var paymentMethods = {
-    installation: 'Pay on Installation / Delivery (Cash or UPI)',
+    installation: 'Prefer to pay on installation or delivery',
     upi: 'UPI preference',
     assisted: 'Phone-assisted confirmation'
   };
@@ -25,7 +25,7 @@
     { id: 'borewell', label: 'Borewell' },
     { id: 'municipal', label: 'Municipal / Tap' },
     { id: 'tanker', label: 'Tanker / Mixed' },
-    { id: 'tds-check', label: 'Not Sure — Check Free TDS' }
+    { id: 'tds-check', label: 'Not Sure — Ask About a TDS Test' }
   ];
   var fieldRules = [
     { id: 'pl-checkout-name', validate: function (value) { return value.trim() ? '' : 'Enter your full name.'; } },
@@ -152,8 +152,6 @@
       selectedDate: selectedDate,
       selectedTime: selectedTime,
       selectedSource: selectedSource,
-      cityAutoHint: Boolean(document.getElementById('pl-checkout-city') &&
-        document.getElementById('pl-checkout-city').dataset.autoHint === 'true'),
       fields: {},
       paymentMethod: 'installation'
     };
@@ -192,10 +190,6 @@
         field.value = fields[id];
       }
     });
-    var city = document.getElementById('pl-checkout-city');
-    if (city && draft.cityAutoHint === true) {
-      city.dataset.autoHint = 'true';
-    }
     if (waterSources.some(function (source) { return source.id === draft.selectedSource; })) {
       selectedSource = draft.selectedSource;
     }
@@ -215,43 +209,8 @@
     selectedTime = typeof draft.selectedTime === 'string' ? draft.selectedTime : '';
   }
 
-  function pincodeResult(pin) {
-    var value = String(pin || '').trim();
-    if (window.PureLeeQuickView && typeof window.PureLeeQuickView.checkPincode === 'function') {
-      return window.PureLeeQuickView.checkPincode(value);
-    }
-    if (!/^[1-9][0-9]{5}$/.test(value)) {
-      return { valid: false, pincode: value, error: 'Enter a valid 6-digit Indian pincode.' };
-    }
-    var result = {
-      valid: true,
-      pincode: value,
-      region: 'India',
-      delivery: '4–7 Business Days Courier Dispatch',
-      installation: 'Guided Setup by Phone'
-    };
-    if (/^76000[1-9]$|^760010$/.test(value)) {
-      result.region = 'Berhampur City';
-      result.delivery = 'Same-Day / Next-Day Delivery';
-      result.installation = 'Free Technician Installation';
-    } else if (value.indexOf('761') === 0) {
-      result.region = 'Ganjam District';
-      result.delivery = '1–2 Business Days Delivery';
-      result.installation = 'Free Doorstep Installation';
-    } else if (/^7[5-7][0-9]{4}$/.test(value)) {
-      result.region = 'Odisha';
-      result.delivery = '2–4 Business Days Delivery';
-      result.installation = 'Regional Installation Support';
-    }
-    if (ui && ui.storage) {
-      result.persisted = ui.storage.set('pl_pincode', value);
-    }
-    return result;
-  }
-
   function setPincodeResult(result) {
     var resultNode = document.querySelector('[data-checkout-pin-result]');
-    var city = document.getElementById('pl-checkout-city');
     if (!resultNode) {
       return;
     }
@@ -263,34 +222,18 @@
     resultNode.hidden = false;
     resultNode.classList.toggle('is-error', !result.valid);
     resultNode.innerHTML = result.valid
-      ? '<i data-lucide="map-pin-check" aria-hidden="true"></i><span><strong>' +
-        escapeHtml(result.region) + ' · ' + escapeHtml(result.delivery) +
-        '</strong><br>' + escapeHtml(result.installation) + '</span>'
+      ? '<i data-lucide="map-pin" aria-hidden="true"></i><span><strong>' +
+        escapeHtml(result.region) +
+        '</strong><br>' + escapeHtml(result.detail) + '</span>'
       : '<i data-lucide="circle-alert" aria-hidden="true"></i><span>' +
         escapeHtml(result.error || 'Check this pincode and try again.') + '</span>';
-    if (result.valid && city) {
-      var cityHint = result.region === 'Berhampur City'
-        ? 'Berhampur'
-        : result.region === 'Ganjam District'
-          ? 'Ganjam'
-          : result.region === 'Odisha'
-            ? 'Odisha'
-            : '';
-      if (cityHint && (!city.value.trim() || city.dataset.autoHint === 'true')) {
-        city.value = cityHint;
-        city.dataset.autoHint = 'true';
-      }
-      if (ui && ui.storage && typeof ui.storage.set === 'function') {
-        ui.storage.set('pl_pincode', result.pincode);
-      }
-    }
     if (window.lucide && typeof window.lucide.createIcons === 'function') {
       window.lucide.createIcons();
     }
   }
 
   function checkPincode(pin) {
-    var result = pincodeResult(pin);
+    var result = ui.checkPincode(pin);
     setPincodeResult(result);
     return result;
   }
@@ -581,9 +524,8 @@
           formatPrice(totals.subtotal) + '</strong></div>' +
         '<div class="pl-checkout-summary-total-row is-saving"><span>Total Savings</span><strong>−' +
           formatPrice(totals.totalSavings) + '</strong></div>' +
-        '<div class="pl-checkout-summary-total-row"><span>Installation</span><strong>' +
-          (totals.hasPurifier ? 'FREE' : 'Standard / Included') + '</strong></div>' +
-        '<div class="pl-checkout-summary-total-row is-grand"><span>Order Total</span><strong>' +
+        '<div class="pl-checkout-summary-total-row"><span>Delivery &amp; service charges</span><strong>Confirm by phone</strong></div>' +
+        '<div class="pl-checkout-summary-total-row is-grand"><span>Item Total</span><strong>' +
           formatPrice(totals.subtotal) + '</strong></div>' +
       '</div>';
     var mobileContent = document.querySelector('[data-checkout-summary-mobile-content]');
@@ -660,13 +602,13 @@
     var slotCopy = document.querySelector('[data-checkout-slot-copy]');
     if (slotHeading) {
       slotHeading.textContent = totals.hasPurifier
-        ? 'Schedule Free Installation & Delivery'
-        : 'Schedule Delivery / Technician Visit';
+        ? 'Preferred Delivery & Installation Window'
+        : 'Preferred Delivery or Visit Window';
     }
     if (slotCopy) {
       slotCopy.textContent = totals.hasPurifier
-        ? 'Choose a convenient date and arrival window. Our local team will confirm the final timing.'
-        : 'Choose a delivery or technician visit window. Our local team will confirm the final timing.';
+        ? 'Choose a preferred date and time. Call PureLee to confirm availability.'
+        : 'Choose a preferred delivery or visit window. Call PureLee to confirm availability.';
     }
     renderRecentOrder();
     if (hasItems) {
@@ -892,7 +834,7 @@
         '<div class="pl-order-confirm-totals">' +
           '<div class="pl-checkout-summary-total-row"><span>Items Subtotal</span><strong>' + formatPrice(totals.subtotal) + '</strong></div>' +
           '<div class="pl-checkout-summary-total-row is-saving"><span>Total Savings</span><strong>−' + formatPrice(totals.totalSavings) + '</strong></div>' +
-          '<div class="pl-checkout-summary-total-row is-grand"><span>Order Total</span><strong>' + formatPrice(totals.grandTotal) + '</strong></div>' +
+          '<div class="pl-checkout-summary-total-row is-grand"><span>Item Total</span><strong>' + formatPrice(totals.grandTotal) + '</strong></div>' +
         '</div>' +
       '</section>' +
       '<div class="pl-order-confirm-actions">' +
@@ -970,9 +912,6 @@
     if (!(target instanceof Element)) {
       return;
     }
-    if (target.id === 'pl-checkout-city') {
-      target.dataset.autoHint = 'false';
-    }
     if (target.id === 'pl-checkout-pincode') {
       var pin = target.value.trim();
       if (pin.length === 6) {
@@ -1014,15 +953,6 @@
     var editLink = target.closest('[data-checkout-edit]');
     if (editLink) {
       goToStep(Number(editLink.getAttribute('data-checkout-edit')));
-      return;
-    }
-    var pinChip = target.closest('[data-checkout-pin-chip]');
-    if (pinChip) {
-      var pinInput = document.getElementById('pl-checkout-pincode');
-      pinInput.value = pinChip.getAttribute('data-checkout-pin-chip');
-      checkPincode(pinInput.value);
-      setFieldError(pinInput.id, '');
-      saveDraft();
       return;
     }
     var dateButton = target.closest('[data-checkout-date]');

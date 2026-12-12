@@ -1,6 +1,6 @@
 # PureLee Water Purifiers — Website & Smart Purifier Portal
 
-Official website and IoT customer dashboard for **PureLee Water Purifiers** (Berhampur, Odisha). Built with zero-build static **HTML5, CSS3, and Vanilla JavaScript**, deployed on GitHub Pages with a custom domain and backed by Supabase Realtime cloud telemetry.
+Official website and IoT customer dashboard for **PureLee Water Purifiers** (Srikakulam, Andhra Pradesh). Built with zero-build static **HTML5, CSS3, and Vanilla JavaScript**, deployed on GitHub Pages with a custom domain and backed by Supabase Realtime cloud telemetry.
 
 - **Live Website:** [https://purelee.in](https://purelee.in)
 - **Customer Smart Purifier Portal:** [https://purelee.in/smart-purifier.html](https://purelee.in/smart-purifier.html)
@@ -12,7 +12,7 @@ Official website and IoT customer dashboard for **PureLee Water Purifiers** (Ber
 ### 1. Storefront & Service Landing Page (`index.html`)
 - **Product Showcase:** Highlights featured domestic RO+UV+UF+TDS models (`AQUA EDGE 7`, `AQUA NATURAL GRAND`, `AQUA ALFA`), UV purifiers, and Smart RO Water Purifiers.
 - **Services Overview:** Dedicated sections for Purifier Service, RO Spare Parts, Commercial RO Plants, and Brand-Based Service.
-- **Direct Contact & Navigation:** Sticky header navigation, one-tap phone call CTA (`+91 90406 43642`), store address, and entry points to the Smart Purifier portal.
+- **Direct Contact & Navigation:** Sticky header navigation, one-tap phone call CTA (`+91 90406 43642`), location and directions by phone, and entry points to the Smart Purifier portal.
 - **Responsive Design:** Clean desktop and mobile layouts powered by shared CSS custom properties in `style.css`.
 
 ### 2. Customer Smart Purifier IoT Portal (`smart-purifier.html`)

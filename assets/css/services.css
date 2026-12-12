@@ -638,8 +638,7 @@
   gap: 7px;
 }
 
-.pl-srv-chip-list button,
-.pl-srv-pin-chip {
+.pl-srv-chip-list button {
   display: inline-flex;
   max-width: 100%;
   min-height: 44px;
@@ -679,16 +678,11 @@
   max-width: 100%;
 }
 
-.pl-srv-pin-chip {
-  color: var(--pl-blue-700);
-  background: var(--pl-aqua-100);
-}
-
 .pl-srv-pin-result {
   padding: 10px 12px;
   border-radius: var(--radius-md);
-  color: #166534;
-  background: #F0FDF4;
+  color: var(--pl-slate-900);
+  background: var(--pl-aqua-100);
   font: 600 12px / 1.5 var(--font-body);
 }
 

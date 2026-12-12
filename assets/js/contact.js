@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const storage = window.PureLeeUI?.storage;
+  const { storage, checkPincode } = window.PureLeeUI;
   const { copyText } = window.PureLeeBusinessContact;
   const inquiryKey = 'pl_contact_inquiries';
   const pincodeKey = 'pl_pincode';
@@ -26,30 +26,6 @@
 
   function shiftToIst(date) {
     return new Date(date.getTime() + 330 * 60 * 1000);
-  }
-
-  function updateIstStatus(now = new Date()) {
-    const pill = document.querySelector('.pl-ist-status');
-    if (!pill) return;
-
-    let hour;
-    try {
-      const clock = new Intl.DateTimeFormat('en-IN', {
-        timeZone, hour: '2-digit', minute: '2-digit', hour12: false
-      });
-      hour = Number(clock.formatToParts(now).find(part => part.type === 'hour')?.value);
-    } catch {
-      hour = NaN;
-    }
-    if (!Number.isFinite(hour)) hour = shiftToIst(now).getUTCHours();
-
-    const state = hour >= 9 && hour < 20 ? 'open' : 'closed';
-    if (pill.dataset.state === state) return;
-    pill.dataset.state = state;
-    pill.querySelector('[data-contact-hours]').textContent = state === 'open'
-      ? 'Open Today • 9:00 AM – 8:00 PM IST'
-      : 'Closed Now • Opens at 9:00 AM IST';
-    createIcons();
   }
 
   function formatRecallDate(date) {
@@ -106,21 +82,6 @@
     });
   }
 
-  function checkCoverage(pin) {
-    const result = window.PureLeeQuickView?.checkPincode(pin);
-    if (result) return result;
-
-    if (!pincodePattern.test(pin)) {
-      return { valid: false, error: 'Enter a valid 6-digit Indian pincode.' };
-    }
-    storage?.set(pincodeKey, pin);
-    return {
-      valid: true,
-      region: 'Coverage to be confirmed',
-      installation: 'Call the helpline to check delivery and installation for this pincode.'
-    };
-  }
-
   function normalizeMobile(value) {
     const compact = value.replace(/\s/g, '').replace(/^\+91/, '');
     return compact.replace(/^0(?=\d{10}$)/, '');
@@ -155,7 +116,7 @@
       const pin = pincode.value.trim();
       if (pin !== checkedPin) {
         checkedPin = pin;
-        checkedCoverage = pin ? checkCoverage(pin) : undefined;
+        checkedCoverage = pin ? checkPincode(pin) : undefined;
       }
       coverage.hidden = !checkedCoverage;
       if (checkedCoverage) {
@@ -163,7 +124,7 @@
         coverage.dataset.state = result.valid ? 'valid' : 'invalid';
         coverage.querySelector('[data-contact-coverage-title]').textContent = result.valid ? result.region : result.error;
         coverage.querySelector('[data-contact-coverage-detail]').textContent = result.valid
-          ? [result.delivery, result.installation, result.freeTdsTest && 'Free home water TDS test'].filter(Boolean).join(' · ')
+          ? result.detail
           : '';
       }
       createIcons();
@@ -241,7 +202,7 @@
         mobile: normalizedMobile,
         email: normalizedEmail,
         pincode: pincode.value.trim(),
-        region: result.region === 'India' ? 'Pan-India' : result.region,
+        region: result.region,
         model: model.value.trim(),
         mode: '',
         message: normalizedMessage
@@ -264,13 +225,6 @@
       }
       const radio = event.target.closest('[role="radio"]');
       if (radio) activateRadio(radio);
-
-      const quickPin = event.target.closest('[data-contact-pin]');
-      if (quickPin) {
-        pincode.value = quickPin.dataset.contactPin;
-        setFieldError(pincode, '');
-        renderCoverage();
-      }
 
       if (event.target.closest('[data-contact-reset]')) resetInquiry();
     });
@@ -304,11 +258,6 @@
       renderCoverage();
     }
     renderRecent(readInquiries()[0]);
-    updateIstStatus();
-    window.setInterval(updateIstStatus, 15000);
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) updateIstStatus();
-    });
 
     form.hidden = false;
     main.querySelectorAll('button[data-pl-copy]').forEach(button => {
@@ -321,7 +270,7 @@
     createIcons();
   }
 
-  window.PureLeeContact = { updateIstStatus, copyText };
+  window.PureLeeContact = { copyText };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initialize);

@@ -197,29 +197,20 @@
     if (!result.valid) {
       return '<p class="pl-pdp-pin-result is-error" role="alert">' + escapeHtml(result.error) + '</p>';
     }
-    return '<div class="pl-pdp-pin-result is-' + escapeHtml(result.tone) +
-      '" role="status"><strong>' + escapeHtml(result.region) + ' · ' +
-      escapeHtml(result.delivery) + '</strong><span>' +
-      escapeHtml(result.installation) +
-      (result.freeTdsTest ? ' · Free Home Water TDS Test' : '') +
-      '</span>' + (result.localities
-        ? '<small>Ganjam service towns: ' + escapeHtml(result.localities.join(', ')) + '</small>'
-        : '') + '</div>';
+    return '<div class="pl-pdp-pin-result" role="status"><strong>' +
+      escapeHtml(result.region) + '</strong><span><a href="' + window.PureLeeBusinessContact.tel +
+      '">Call PureLee</a> to confirm delivery and service for this pincode.</span></div>';
   }
 
   function pincodeMarkup() {
     var pin = checkedPincode ? checkedPincode.pincode : readPincode();
     return '<section class="pl-pdp-delivery" aria-labelledby="pl-pdp-delivery-title">' +
       '<div class="pl-pdp-delivery-heading"><i data-lucide="map-pin" aria-hidden="true"></i>' +
-      '<h2 id="pl-pdp-delivery-title">Delivery &amp; free installation</h2></div>' +
-      '<p>Check delivery timing and local service for your pincode.</p>' +
+      '<h2 id="pl-pdp-delivery-title">Delivery &amp; installation</h2></div>' +
+      '<p>Enter a pincode and call to confirm delivery and installation.</p>' +
       '<div class="pl-pdp-pin-controls"><label class="pl-sr-only" for="pl-pdp-pincode">6-digit delivery pincode</label>' +
       '<input id="pl-pdp-pincode" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="6" pattern="[1-9][0-9]{5}" placeholder="Enter 6-digit pincode" value="' + escapeHtml(pin) + '"/>' +
       '<button type="button" data-pdp-check-pin>Check</button></div>' +
-      '<div role="group" class="pl-pdp-pin-chips" aria-label="Popular service pincodes">' +
-      '<button type="button" data-pdp-pin="760001">760001 Berhampur</button>' +
-      '<button type="button" data-pdp-pin="761001">761001 Chhatrapur</button>' +
-      '<button type="button" data-pdp-pin="751001">751001 Bhubaneswar</button></div>' +
       '<div data-pdp-pin-result>' + pinResultMarkup(checkedPincode) + '</div></section>';
   }
 
@@ -273,7 +264,7 @@
       pincodeMarkup() +
       '<div role="group" class="pl-pdp-assurances" aria-label="PureLee purchase assurances">' +
         '<div><i data-lucide="shield-check" aria-hidden="true"></i><span>1-Yr Warranty</span></div>' +
-        '<div><i data-lucide="wrench" aria-hidden="true"></i><span>Free Installation (Odisha)</span></div>' +
+        '<div><i data-lucide="wrench" aria-hidden="true"></i><span>Ask about installation</span></div>' +
         '<div><i data-lucide="droplets" aria-hidden="true"></i><span>Genuine 6-Stage Spares</span></div>' +
         '<div><i data-lucide="phone" aria-hidden="true"></i><span>Direct Local Helpline</span></div>' +
       '</div></section>';
@@ -296,7 +287,7 @@
           : '') + '</div>';
     }
     return '<div class="pl-pdp-installation"><h3>Local support, clearly explained</h3>' +
-      '<p>PureLee coordinates doorstep installation across Berhampur and Odisha service areas. Berhampur customers can request a free home water TDS test; coverage and timing are confirmed for your pincode before dispatch.</p>' +
+      '<p>Call PureLee to confirm installation, delivery timing and water testing for your pincode.</p>' +
       '<p>Includes the listed 1-year product warranty. Ask our local technicians about annual maintenance plans and compatible replacement filters.</p>' +
       '<a class="pl-btn pl-btn-outline" href="index.html#amc">Explore AMC Plans</a></div>';
   }
@@ -770,7 +761,6 @@
     var zoomButton = target.closest('[data-pdp-zoom]');
     var qtyButton = target.closest('[data-pdp-qty]');
     var pinCheck = target.closest('[data-pdp-check-pin]');
-    var pinChip = target.closest('[data-pdp-pin]');
     var addButton = target.closest('[data-pdp-add], [data-sticky-add]');
     var wishlistButton = target.closest('[data-pdp-wishlist]');
     var tabButton = target.closest('[data-pdp-tab]');
@@ -800,10 +790,6 @@
       if (output) {
         output.textContent = String(quantity);
       }
-    } else if (pinChip) {
-      var pinInput = document.getElementById('pl-pdp-pincode');
-      pinInput.value = pinChip.getAttribute('data-pdp-pin');
-      showPinResult(quickView.checkPincode(pinInput.value));
     } else if (pinCheck) {
       var input = document.getElementById('pl-pdp-pincode');
       showPinResult(quickView.checkPincode(input ? input.value : ''));

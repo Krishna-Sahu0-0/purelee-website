@@ -340,17 +340,7 @@
   function pincodeLabel() {
     var pin = ui && ui.storage ? ui.storage.get('pl_pincode', '') : '';
     pin = typeof pin === 'string' ? pin.trim() : '';
-    if (!pin) {
-      return '';
-    }
-    var area = /^76000[1-9]$|^760010$/.test(pin)
-      ? 'Berhampur'
-      : pin.indexOf('761') === 0
-        ? 'Ganjam'
-        : /^7[5-7][0-9]{4}$/.test(pin)
-          ? 'Odisha'
-          : 'India';
-    return 'Delivering to ' + pin + ' · ' + area;
+    return /^[1-9][0-9]{5}$/.test(pin) ? 'Pincode ' + pin + ' · Availability unconfirmed' : '';
   }
 
   function recommendAmcPlan() {
@@ -525,9 +515,9 @@
     drawer.querySelector('[data-pl-cart-savings]').innerHTML =
       '<strong>You’re saving ' + formatPrice(Math.max(0, totals.mrpTotal - totals.subtotal)) + ' on this order</strong>' +
       '<span>' + (totals.hasPurifier
-        ? 'Free Doorstep Installation in Odisha'
+        ? 'Call to confirm delivery and installation'
         : totals.hasSpares
-          ? 'Genuine PureLee 6-Stage Spares · Fast Dispatch'
+          ? 'Genuine PureLee 6-Stage Spares'
           : 'Savings and delivery details update with your items') + '</span>';
     var body = drawer.querySelector('[data-pl-cart-body]');
     if (!detailed.length) {

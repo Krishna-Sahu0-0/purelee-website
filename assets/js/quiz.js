@@ -94,7 +94,7 @@
       borewell: 'Borewell / Ground Water',
       municipal: 'Municipal / Corporation Tap',
       tanker: 'Tanker / Mixed Supply',
-      unknown: 'Not Sure — Check Free TDS'
+      unknown: 'Not Sure — Ask About a TDS Test'
     };
     const familyLabels = {
       '1-3': '1–3 Members',

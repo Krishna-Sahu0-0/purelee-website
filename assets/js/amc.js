@@ -653,25 +653,6 @@
     }
   }
 
-  function pincodeResult(value) {
-    var pin = String(value || '').trim();
-    if (!/^[1-9][0-9]{5}$/.test(pin)) {
-      return { valid: false, pincode: pin, error: 'Enter a valid 6-digit Indian pincode.' };
-    }
-    if (window.PureLeeQuickView && typeof window.PureLeeQuickView.checkPincode === 'function') {
-      return window.PureLeeQuickView.checkPincode(pin);
-    }
-    var persisted = Boolean(ui && ui.storage && ui.storage.set('pl_pincode', pin));
-    return {
-      valid: true,
-      pincode: pin,
-      region: 'India',
-      delivery: 'Coverage confirmation available by phone',
-      installation: 'Ask the team to confirm service availability',
-      persisted: persisted
-    };
-  }
-
   function showPincodeResult(result) {
     var node = document.querySelector('[data-amc-pin-result]');
     var field = document.getElementById('pl-amc-pincode');
@@ -688,21 +669,15 @@
       return;
     }
     node.classList.remove('is-error');
-    node.textContent = textOr(result.region, 'India') + ' · ' +
-      textOr(result.delivery, 'Coverage details to confirm') + ' · ' +
-      textOr(result.installation, 'Service availability to confirm');
+    node.textContent = result.region + '. ' + result.detail;
     node.hidden = false;
     if (field) {
       field.removeAttribute('aria-invalid');
     }
-    if ((!window.PureLeeQuickView || typeof window.PureLeeQuickView.checkPincode !== 'function') &&
-      ui && ui.storage && !result.persisted) {
-      notify('Coverage is checked, but the pincode could not be saved in this browser.');
-    }
   }
 
   function checkPincode(value) {
-    var result = pincodeResult(value);
+    var result = ui.checkPincode(value);
     showPincodeResult(result);
     if (result && result.valid) {
       clearError('pincode');
@@ -725,17 +700,13 @@
     var date = document.getElementById('pl-amc-date');
     var planSelect = document.querySelector('[data-amc-plan-select]');
     var billingSelect = document.querySelector('[data-amc-billing-select]');
-    var pinCheck = pincodeResult(pin ? pin.value : '');
+    var pinCheck = ui.checkPincode(pin ? pin.value : '');
     check('name', name && name.value.trim() ? '' : 'Enter your full name.', name);
     check('phone', phone && /^[6-9][0-9]{9}$/.test(phone.value.trim())
       ? '' : 'Enter a valid 10-digit Indian mobile number.', phone);
     check('pincode', pinCheck.valid ? '' : 'Enter a valid 6-digit Indian pincode.',
       pin);
-    if (pinCheck.valid) {
-      showPincodeResult(pinCheck);
-    } else {
-      showPincodeResult(pinCheck);
-    }
+    showPincodeResult(pinCheck);
     check('brand', selectedBrand ? '' : 'Choose the purifier brand and model.',
       document.querySelector('[data-amc-brands]'));
     var deviceValue = device ? device.value.trim() : '';
@@ -957,14 +928,6 @@
         button.setAttribute('aria-pressed', String(button === brandButton));
       });
       clearError('brand');
-      return;
-    }
-    if (target.closest('[data-amc-pin-chip]')) {
-      var pinField = document.getElementById('pl-amc-pincode');
-      if (pinField) {
-        pinField.value = '760001';
-        checkPincode(pinField.value);
-      }
       return;
     }
     if (target.closest('[data-amc-close]')) {

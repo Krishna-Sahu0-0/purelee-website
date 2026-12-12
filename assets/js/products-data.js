@@ -200,7 +200,7 @@
         tankCapacity: '9 Ltr',
         cabinetMaterial: 'Heavy ABS',
         warranty: '1 year',
-        installation: 'Free installation in the service area'
+        installation: 'Call to confirm installation availability'
       },
       highlights: [
         'Live 6-stage filter and TDS monitoring',
@@ -248,7 +248,7 @@
         tankCapacity: '9 Ltr',
         cabinetMaterial: 'Heavy ABS',
         warranty: '1 year',
-        installation: 'Free installation in the service area'
+        installation: 'Call to confirm installation availability'
       },
       highlights: [
         'Live 6-stage filter and TDS monitoring',
@@ -299,7 +299,7 @@
         tankCapacity: '9 Ltr',
         cabinetMaterial: 'Heavy ABS',
         warranty: '1 year',
-        installation: 'Free installation in the service area'
+        installation: 'Call to confirm installation availability'
       },
       highlights: [
         'Flagship Studio Model in Winner Blue',
@@ -347,7 +347,7 @@
         tankCapacity: '9 Ltr',
         cabinetMaterial: 'Heavy ABS',
         warranty: '1 year',
-        installation: 'Free installation in the service area'
+        installation: 'Call to confirm installation availability'
       },
       highlights: [
         'Live 6-stage filter and TDS monitoring',
@@ -398,7 +398,7 @@
         tankCapacity: '9 Ltr',
         cabinetMaterial: 'Titanium Champagne Grey finish',
         warranty: '1 year',
-        installation: 'Free installation in the service area'
+        installation: 'Call to confirm installation availability'
       },
       highlights: [
         '3-in-1 Copper, Zinc and Alkaline mineral care',
@@ -443,7 +443,7 @@
       specs: {
         technology: 'RO + UV + UF + TDS Control + AAA Bio Mineral Cartridge',
         warranty: '1 year',
-        installation: 'Free installation in the service area'
+        installation: 'Call to confirm installation availability'
       },
       highlights: [
         'RO + UV + UF purification with TDS control',
@@ -488,7 +488,7 @@
       specs: {
         technology: 'RO + UV + UF + TDS Control + Natural Minerals',
         warranty: '1 year',
-        installation: 'Free installation in the service area'
+        installation: 'Call to confirm installation availability'
       },
       highlights: [
         'RO + UV + UF purification with TDS control',
@@ -533,7 +533,7 @@
       specs: {
         technology: 'RO + UV + UF + TDS Control + AAA Mineral Cartridge',
         warranty: '1 year',
-        installation: 'Free installation in the service area'
+        installation: 'Call to confirm installation availability'
       },
       highlights: [
         'RO + UV + UF purification with TDS control',

@@ -227,7 +227,7 @@
           '<span class="pl-spec-chip"><i data-lucide="droplets" aria-hidden="true"></i>RO + UV + UF</span>' +
           '<span class="pl-spec-chip"><i data-lucide="database" aria-hidden="true"></i>' + escapeHtml(product.specs.tankCapacity || '9 Ltr') + ' Heavy ABS</span>' +
           '<span class="pl-spec-chip"><i data-lucide="layers" aria-hidden="true"></i>6-Stage Smart Life</span>' +
-          '<span class="pl-spec-chip"><i data-lucide="wrench" aria-hidden="true"></i>Free Installation</span>' +
+          '<span class="pl-spec-chip"><i data-lucide="wrench" aria-hidden="true"></i>Ask About Installation</span>' +
         '</div>' +
         '<div class="pl-series-actions">' +
           '<button class="pl-btn pl-btn-primary" type="button" data-add-to-cart="' + escapeHtml(product.id) + '"><i data-lucide="shopping-bag" aria-hidden="true"></i>Add to Cart</button>' +

@@ -350,27 +350,15 @@
   max-width: 100%;
 }
 
-.pl-checkout-pin-chip {
-  min-height: 48px;
-  max-width: 100%;
-  padding: 7px 10px;
-  border: 1px solid #BAE6FD;
-  border-radius: var(--radius-md);
-  color: var(--pl-blue-700);
-  background: var(--pl-aqua-100);
-  font: 700 var(--text-xs) / 1.2 var(--font-body);
-  cursor: pointer;
-}
-
 .pl-checkout-pin-result {
   display: flex;
   align-items: flex-start;
   gap: 8px;
   padding: 10px 11px;
-  border: 1px solid #BBF7D0;
+  border: 1px solid var(--pl-slate-200);
   border-radius: var(--radius-md);
-  color: #166534;
-  background: #F0FDF4;
+  color: var(--pl-slate-900);
+  background: var(--pl-aqua-100);
   font: 600 var(--text-xs) / 1.45 var(--font-body);
 }
 

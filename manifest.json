@@ -1,7 +1,7 @@
 {
   "name": "PureLee Smart Water Purifier",
   "short_name": "PureLee",
-  "description": "6-stage Smart IoT RO, 3-in-1 Copper Alkaline water purifiers, doorstep RO servicing, AMC plans, and live cloud filter monitoring in Berhampur & Odisha.",
+  "description": "6-stage Smart IoT RO, 3-in-1 Copper Alkaline water purifiers, AMC plans and live cloud filter monitoring from PureLee in Srikakulam, Andhra Pradesh.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -19,7 +19,7 @@
     'Multi-Brand Repair',
     '6-Stage Filter Replacement',
     'Uninstallation / Relocation',
-    'Free Home TDS Test',
+    'Home TDS Test',
     'Smart IoT Setup',
     'Commercial RO Maintenance'
   ];
@@ -218,7 +218,7 @@
       return 'Commercial RO Maintenance';
     }
     if (normalized.indexOf('tds') >= 0) {
-      return 'Free Home TDS Test';
+      return 'Home TDS Test';
     }
     if (normalized.indexOf('iot') >= 0 || normalized.indexOf('wi-fi') >= 0) {
       return 'Smart IoT Setup';
@@ -374,23 +374,6 @@
     renderTimes();
   }
 
-  function getPincodeResult(pin) {
-    var value = String(pin || '').trim();
-    if (!/^[1-9][0-9]{5}$/.test(value)) {
-      return { valid: false, pincode: value, error: 'Enter a valid 6-digit Indian pincode.' };
-    }
-    if (window.PureLeeQuickView && typeof window.PureLeeQuickView.checkPincode === 'function') {
-      return window.PureLeeQuickView.checkPincode(value);
-    }
-    return {
-      valid: true,
-      pincode: value,
-      region: 'India',
-      delivery: '4–7 Business Days Courier Dispatch',
-      installation: 'Guided Setup by Phone'
-    };
-  }
-
   function showPincodeResult(result) {
     var node = document.querySelector('[data-srv-pin-result]');
     var field = document.getElementById('pl-srv-pincode');
@@ -407,20 +390,15 @@
       return;
     }
     node.classList.remove('is-error');
-    node.textContent = textOr(result.region, 'India') + ' · ' +
-      textOr(result.delivery, 'Delivery details confirmed') + ' · ' +
-      textOr(result.installation, 'Service availability confirmed');
+    node.textContent = result.region + '. ' + result.detail;
     node.hidden = false;
     if (field) {
       field.removeAttribute('aria-invalid');
     }
-    if (ui && ui.storage && typeof ui.storage.set === 'function' && !ui.storage.set('pl_pincode', result.pincode)) {
-      notify('Coverage is checked, but the pincode could not be saved in this browser.');
-    }
   }
 
   function checkPincode(value) {
-    var result = getPincodeResult(value);
+    var result = ui.checkPincode(value);
     showPincodeResult(result);
     return result;
   }
@@ -478,7 +456,7 @@
     var serviceValue = service ? service.value : '';
     var phoneValue = phone ? phone.value.trim() : '';
     var pinValue = pin ? pin.value.trim() : '';
-    var pinResult = getPincodeResult(pinValue);
+    var pinResult = ui.checkPincode(pinValue);
     check('service', serviceTypes.indexOf(serviceValue) >= 0 ? '' : 'Choose a service type.',
       service, service);
     check('brand', selectedBrand ? '' : 'Choose the purifier brand or Other / Commercial.',
@@ -487,7 +465,7 @@
       name, name);
     check('phone', /^[6-9][0-9]{9}$/.test(phoneValue) ? '' : 'Enter a valid 10-digit Indian mobile number.',
       phone, phone);
-    check('pincode', pinResult.valid ? '' : 'Enter a valid 6-digit Indian pincode and check coverage.',
+    check('pincode', pinResult.valid ? '' : 'Enter a valid 6-digit Indian pincode.',
       pin, pin);
     if (pinResult.valid) {
       showPincodeResult(pinResult);
@@ -770,15 +748,6 @@
     var timeButton = target.closest('[data-srv-time]');
     if (timeButton && !timeButton.disabled) {
       selectTime(timeButton);
-      return;
-    }
-    if (target.closest('[data-srv-pin-chip]')) {
-      var pinField = document.getElementById('pl-srv-pincode');
-      if (pinField) {
-        pinField.value = '760001';
-        checkPincode(pinField.value);
-        clearError('pincode');
-      }
       return;
     }
     var addCart = target.closest('[data-srv-cart]');

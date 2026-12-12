@@ -10,13 +10,21 @@
   const UV_LIMIT_L = 7000;
 
   const cfg = window.PURELEE_SUPABASE_CONFIG || {};
-  const isConfigured =
-    typeof cfg.url === "string" &&
-    cfg.url.startsWith("https://") &&
-    !cfg.url.includes("YOUR_PROJECT_REF") &&
-    typeof cfg.anonKey === "string" &&
-    cfg.anonKey.length > 20 &&
-    !cfg.anonKey.includes("YOUR_SUPABASE_ANON_KEY");
+  function validConfig() {
+    if (typeof cfg.url !== "string" || typeof cfg.anonKey !== "string") return false;
+    try {
+      const url = new URL(cfg.url);
+      if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash ||
+          url.pathname !== "/" || !/^[a-z0-9-]+\.supabase\.co$/.test(url.hostname)) return false;
+      if (/^sb_publishable_[\w-]{20,}$/.test(cfg.anonKey)) return true;
+      const parts = cfg.anonKey.split(".");
+      if (parts.length !== 3 || !parts.every(part => /^[\w-]+$/.test(part))) return false;
+      const claims = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
+      return claims.role === "anon" && claims.ref === url.hostname.split(".")[0];
+    } catch {
+      return false;
+    }
+  }
 
   const els = {
     configWarning: document.getElementById("configWarning"),
@@ -1104,20 +1112,72 @@
     showEl(els.scanQrBtn, true);
   }
 
-  if (!isConfigured || !window.supabase) {
+  const bootStatus = els.configWarning.querySelector("span");
+  const reloadButton = els.configWarning.querySelector("button");
+  reloadButton.addEventListener("click", () => window.location.reload());
+
+  function bootFailure(message) {
+    bootStatus.textContent = message;
+    reloadButton.hidden = false;
     showEl(els.configWarning, true);
-    showEl(els.authSection, true);
-    els.authSubmitBtn.disabled = true;
-    return;
   }
 
-  supabaseClient = window.supabase.createClient(cfg.url, cfg.anonKey);
+  function loadSdk() {
+    if (typeof window.supabase?.createClient === "function") return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0";
+      script.crossOrigin = "anonymous";
+      script.integrity = "sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5";
+      const timer = setTimeout(() => {
+        script.remove();
+        reject();
+      }, 15000);
+      script.onload = () => {
+        clearTimeout(timer);
+        if (typeof window.supabase?.createClient === "function") resolve();
+        else reject();
+      };
+      script.onerror = () => {
+        clearTimeout(timer);
+        reject();
+      };
+      document.head.append(script);
+    });
+  }
 
-  supabaseClient.auth.getSession().then(({ data }) => {
-    applySession(data ? data.session : null);
-  });
+  async function boot() {
+    if (!validConfig()) {
+      bootFailure("Portal configuration is unavailable. Reload the portal or contact PureLee support.");
+      return;
+    }
+    try {
+      await loadSdk();
+    } catch {
+      bootFailure("The sign-in software could not load. Check your connection and reload the portal.");
+      return;
+    }
 
-  supabaseClient.auth.onAuthStateChange((_event, session) => {
-    applySession(session);
-  });
+    bootStatus.textContent = "Checking your session…";
+    const timer = setTimeout(() => {
+      bootFailure("The session check is taking longer than usual. You can wait or reload the portal.");
+    }, 12000);
+    try {
+      const client = window.supabase.createClient(cfg.url, cfg.anonKey);
+      const { data, error } = await client.auth.getSession();
+      if (error || !data || data.session === undefined) throw error;
+      supabaseClient = client;
+      client.auth.onAuthStateChange((event, session) => {
+        if (event !== "INITIAL_SESSION") applySession(session);
+      });
+      applySession(data.session);
+      showEl(els.configWarning, false);
+    } catch {
+      bootFailure("We couldn’t check your session. Check your connection and reload the portal.");
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  boot();
 })();

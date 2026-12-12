@@ -166,8 +166,9 @@
 <div class="sp-main">
   <div class="sp-container">
 
-    <div id="configWarning" class="sp-notice sp-hidden">
-      <strong>Setup Required:</strong> Update <code>assets/js/supabase-config.js</code> with your Supabase Project URL and public <code>anon</code> key to connect this portal.
+    <div id="configWarning" class="sp-notice" role="status" aria-live="polite">
+      <span>Loading secure sign-in…</span>
+      <button type="button" hidden>Reload portal</button>
     </div>
 
     <!-- AUTH VIEW -->
@@ -528,9 +529,8 @@
   <script src="assets/js/cart.js?v=20261212-locality" defer></script>
   <script src="assets/js/wishlist-toast.js" defer></script>
   <script src="assets/js/footer.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
   <script src="assets/js/supabase-config.js" defer></script>
-  <script src="assets/js/purifier-app.js" defer></script>
+  <script src="assets/js/purifier-app.js?v=portal-boot-1" defer></script>
 </body>
 </html>

@@ -252,6 +252,7 @@
             <div class="sp-device-meta">
               <span>Device ID: <strong id="devIdLabel">--</strong></span>
               <span>Firmware: <strong id="devFwLabel">--</strong></span>
+              <span data-realtime role="status"></span>
               <span>Last seen: <strong id="devLastSeen">--</strong></span>
             </div>
           </div>
@@ -485,7 +486,7 @@
         <button type="button" id="scanQrBtn" class="sp-btn sp-btn-outline sp-hidden"><i data-lucide="scan-line" aria-hidden="true"></i>Scan QR</button>
       </div>
 
-      <div id="claimMsg" class="sp-msg sp-hidden" role="status"></div>
+      <div id="claimMsg" class="sp-msg sp-hidden" role="status" tabindex="-1"></div>
     </form>
   </div>
 </div>
@@ -538,6 +539,6 @@
   <script src="assets/js/footer.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
   <script src="assets/js/supabase-config.js" defer></script>
-  <script src="assets/js/purifier-app.js?v=portal-reads-3" defer></script>
+  <script src="assets/js/purifier-app.js?v=portal-stream-3" defer></script>
 </body>
 </html>

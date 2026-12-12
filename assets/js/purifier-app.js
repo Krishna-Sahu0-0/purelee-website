@@ -40,6 +40,7 @@
     authMsg: document.getElementById("authMsg"),
     dashboardSection: document.getElementById("dashboardSection"),
     userEmailLabel: document.getElementById("userEmailLabel"),
+    realtime: document.querySelector("[data-realtime]"),
     deviceStatus: document.querySelector("[data-device-status]"),
     refresh: document.querySelector("[data-refresh]"),
     deviceSelectWrap: document.getElementById("deviceSelectWrap"),
@@ -114,7 +115,11 @@
   let readingStatus = "";
   let dailyUsageRows = [];
   let historyRows = [];
-  let realtimeChannel = null;
+  let activeView = null;
+  let generation = 0;
+  let sessionGeneration = 0;
+  let pendingClaim = null;
+  let scanGeneration = 0;
   let offlineTicker = null;
   let usageChartInstance = null;
   let tdsChartInstance = null;
@@ -220,9 +225,11 @@
 
     const tz = dev.timezone || "Asia/Kolkata";
     const online = isDeviceOnline(latestTelemetry);
-    if (readingStatus || !online) {
+    if (readingStatus || !activeView?.live || !online) {
       els.devLastSeen.textContent = formatDisplayTimestamp(latestTelemetry.last_seen_at, tz);
-      els.connBadge.className = "sp-badge sp-badge-neutral";
+      els.connBadge.className = activeView?.live && !readingStatus && !online
+        ? "sp-badge sp-badge-offline"
+        : "sp-badge sp-badge-neutral";
       els.connBadge.textContent = "Last known";
       els.heroOnlineBadge.replaceChildren();
       return;
@@ -438,8 +445,10 @@
       clearReadings(readingStatus);
       return;
     }
-    if (readingStatus || !isDeviceOnline(latestTelemetry)) {
-      clearReadings(readingStatus || "No recent heartbeat. Showing last known readings.");
+    if (readingStatus || !activeView?.live || !isDeviceOnline(latestTelemetry)) {
+      clearReadings(readingStatus || (activeView?.live
+        ? "No recent heartbeat. Showing last known readings."
+        : "Showing last known readings until live updates resume."));
       els.tdsValue.textContent = (latestTelemetry.tds_ppm ?? "—") + " ppm";
       els.kpiTotal.textContent = (latestTelemetry.total_litres ?? "—") + " L";
       return;
@@ -773,56 +782,82 @@
     }
   }
 
+  // Invalidate callbacks before leaving. Even the same device can be selected again.
   function teardownRealtime() {
-    if (realtimeChannel && supabaseClient) {
-      supabaseClient.removeChannel(realtimeChannel);
-      realtimeChannel = null;
+    generation++;
+    const channel = activeView?.channel;
+    activeView = null;
+    els.realtime.textContent = "";
+    if (channel) {
+      supabaseClient.removeChannel(channel)?.catch?.(() => {
+        // The detached channel can no longer update the view.
+      });
     }
   }
 
-  function subscribeRealtime(deviceId) {
-    teardownRealtime();
-    if (!supabaseClient || !deviceId) return;
+  function applyUsage(row) {
+    const idx = dailyUsageRows.findIndex(r => r.usage_date === row.usage_date);
+    if (idx >= 0) dailyUsageRows[idx] = row;
+    else dailyUsageRows.push(row);
+  }
 
-    realtimeChannel = supabaseClient
-      .channel("purifier-" + deviceId)
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "telemetry_latest",
-          filter: "device_id=eq." + deviceId,
-        },
-        (payload) => {
-          if (payload.new) {
-            readingStatus = "";
-            latestTelemetry = payload.new;
-            renderTelemetry();
-          }
+  function subscribeRealtime(view) {
+    const { deviceId } = view;
+    const filter = "device_id=eq." + deviceId;
+
+    function onStatus(status) {
+      if (activeView !== view) return;
+      view.live = false;
+      view.subscribed = status === "SUBSCRIBED";
+      if (view.subscribed) {
+        // Close the gap between a snapshot and the first join or a reconnect.
+        els.realtime.textContent = "Refreshing live readings…";
+        refreshSnapshot(view);
+      } else {
+        els.realtime.textContent = "Live updates disconnected. Try Refresh.";
+      }
+      renderTelemetry();
+    }
+
+    function onChange(table, { new: row }) {
+      if (activeView !== view || !view.subscribed) return;
+      if (!row || !Object.keys(row).length) {
+        refreshSnapshot(view);
+        return;
+      }
+      if (row.device_id !== deviceId) return;
+      if (table === "daily_usage") {
+        if (!row.usage_date) return;
+        if (view.snapshot) view.snapshot.usage.set(row.usage_date, row);
+        else if (!view.failures.has("daily usage")) {
+          applyUsage(row);
+          renderConsumptionSummary();
+          renderCharts();
         }
-      )
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "daily_usage",
-          filter: "device_id=eq." + deviceId,
-        },
-        (payload) => {
-          if (payload.new && payload.new.usage_date) {
-            const idx = dailyUsageRows.findIndex(
-              (r) => r.usage_date === payload.new.usage_date
-            );
-            if (idx >= 0) dailyUsageRows[idx] = payload.new;
-            else dailyUsageRows.push(payload.new);
-            renderConsumptionSummary();
-            renderCharts();
-          }
+      } else if (Number.isFinite(Date.parse(row.last_seen_at))) {
+        const prior = view.snapshot?.latest || latestTelemetry;
+        if (prior && Date.parse(row.last_seen_at) < Date.parse(prior.last_seen_at)) return;
+        if (view.snapshot) view.snapshot.latest = row;
+        else {
+          latestTelemetry = row;
+          if (view.failures.delete("readings")) showFailures(view);
+          readingStatus = "";
+          renderTelemetry();
         }
-      )
-      .subscribe();
+      }
+    }
+
+    els.realtime.textContent = "Connecting live updates…";
+    try {
+      view.channel = supabaseClient.channel("purifier-" + deviceId + "-" + generation);
+      for (const table of ["telemetry_latest", "daily_usage"]) {
+        view.channel.on("postgres_changes", { event: "*", schema: "public", table, filter },
+          payload => onChange(table, payload));
+      }
+      view.channel.subscribe(onStatus)?.catch?.(() => onStatus("CHANNEL_ERROR"));
+    } catch {
+      onStatus("CHANNEL_ERROR");
+    }
   }
 
   function clearReadings(message) {
@@ -887,17 +922,26 @@
   }
 
   async function loadDeviceData(deviceId) {
-    if (!supabaseClient || !currentUser || !devices.some(d => d.device_id === deviceId)) return;
-    const owner = currentUser.id;
+    if (!supabaseClient || !currentUser || els.signOutBtn.disabled || !devices.some(d => d.device_id === deviceId)) return;
     const previous = deviceId === activeDeviceId ? latestTelemetry : null;
     resetDevice();
     activeDeviceId = deviceId;
+    const view = { deviceId, subscribed: false, live: false, failures: new Set() };
+    activeView = view;
     latestTelemetry = previous;
     readingStatus = "Loading readings…";
     deviceStatus("Loading purifier data…");
     eventStatus("Loading service history…");
     renderTelemetry();
 
+    subscribeRealtime(view);
+    if (!view.snapshot) await refreshSnapshot(view);
+  }
+
+  async function refreshSnapshot(view) {
+    const { deviceId } = view;
+    const snapshot = { usage: new Map() };
+    view.snapshot = snapshot;
     const dev = getActiveDevice();
     const tz = (dev && dev.timezone) || "Asia/Kolkata";
     const start30Str = formatISTDate(new Date(Date.now() - 29 * 86400000), tz);
@@ -927,19 +971,36 @@
         .order("created_at", { ascending: false })
         .limit(10),
     ].map(readQuery));
-    if (currentUser?.id !== owner || activeDeviceId !== deviceId) return;
+    if (activeView !== view || view.snapshot !== snapshot) return;
+    view.snapshot = null;
+    view.live = view.subscribed;
+    if (view.live) els.realtime.textContent = "Live updates connected";
 
-    const latestFailed = latest.error || latest.data === undefined ||
+    let latestFailed = latest.error || latest.data === undefined ||
       (latest.data !== null && latest.data.device_id !== deviceId);
     const usageFailed = usage.error || !Array.isArray(usage.data);
     const historyFailed = history.error || !Array.isArray(history.data);
     const eventsFailed = events.error || !Array.isArray(events.data);
 
-    if (!latestFailed) latestTelemetry = latest.data;
-    else if ([401, 403].includes(latest.status) || latest.error?.code === "42501") latestTelemetry = null;
+    if (!latestFailed) {
+      let next = latest.data;
+      if (snapshot.latest && (!next ||
+          Date.parse(snapshot.latest.last_seen_at) >= Date.parse(next.last_seen_at))) {
+        next = snapshot.latest;
+      }
+      if (next && latestTelemetry &&
+          Date.parse(next.last_seen_at) < Date.parse(latestTelemetry.last_seen_at)) {
+        latestFailed = true;
+      } else {
+        latestTelemetry = next;
+      }
+    } else if ([401, 403].includes(latest.status) || latest.error?.code === "42501") {
+      latestTelemetry = null;
+    }
     readingStatus = latestFailed ? "Readings unavailable. Try refreshing." :
       latestTelemetry ? "" : "No readings received yet.";
     dailyUsageRows = usageFailed ? [] : usage.data;
+    if (!usageFailed) snapshot.usage.forEach(applyUsage);
     historyRows = historyFailed ? [] : history.data;
     renderTelemetry();
     renderConsumptionSummary();
@@ -949,20 +1010,24 @@
     if (eventsFailed) eventStatus("Service history unavailable.");
     else renderEvents(events.data);
 
-    const failures = [];
-    if (latestFailed) failures.push("readings");
-    if (usageFailed) failures.push("daily usage");
-    if (historyFailed) failures.push("trend");
-    if (eventsFailed) failures.push("service history");
+    view.failures.clear();
+    if (latestFailed) view.failures.add("readings");
+    if (usageFailed) view.failures.add("daily usage");
+    if (historyFailed) view.failures.add("trend");
+    if (eventsFailed) view.failures.add("service history");
+    showFailures(view);
+  }
+
+  function showFailures(view) {
+    const failures = Array.from(view.failures);
     if (failures.length) deviceStatus("Unavailable: " + failures.join(", ") + ". Try refreshing.", true);
     else deviceStatus("Purifier data checked.");
-    subscribeRealtime(deviceId);
   }
 
   async function loadCustomerDevices(preferredId = activeDeviceId) {
-    if (!supabaseClient || !currentUser) return;
-    const owner = currentUser.id;
+    if (!supabaseClient || !currentUser || els.signOutBtn.disabled) return;
     teardownRealtime();
+    const request = generation;
     els.heroOnlineBadge.replaceChildren();
     deviceStatus("Loading your purifiers…");
     els.refresh.disabled = true;
@@ -974,7 +1039,7 @@
       .from("customer_devices")
       .select("device_id, product_model, device_name, timezone, fw_version, claimed_at")
       .order("claimed_at", { ascending: false }));
-    if (currentUser?.id !== owner) return;
+    if (request !== generation) return;
     els.refresh.disabled = false;
     els.deviceSelect.replaceChildren();
     if (error || !Array.isArray(data)) {
@@ -1015,7 +1080,17 @@
 
   function applySession(session) {
     const nextUser = session?.user;
-    if (currentUser && currentUser.id !== nextUser?.id) {
+    if (currentUser && currentUser.id === nextUser?.id) {
+      currentUser = nextUser;
+      els.userEmailLabel.textContent = currentUser.email || "Customer";
+      return;
+    }
+    sessionGeneration++;
+    els.signOutBtn.disabled = false;
+    if (currentUser) {
+      pendingClaim?.abort();
+      pendingClaim = null;
+      setClaimBusy(false);
       resetDevice();
       devices = [];
       els.deviceSelect.replaceChildren();
@@ -1049,11 +1124,35 @@
       }, 15000);
     }
 
-    loadCustomerDevices();
+    if (!document.hidden) loadCustomerDevices();
   }
+
+  function pauseUpdates() {
+    if (!currentUser) return;
+    teardownRealtime();
+    stopQrScanner();
+    els.refresh.disabled = false;
+    els.realtime.textContent = "Live updates paused. Try Refresh.";
+    deviceStatus("Updates paused. Refresh when connected.");
+    renderTelemetry();
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) pauseUpdates();
+    else loadCustomerDevices();
+  });
+  window.addEventListener("offline", pauseUpdates);
+  window.addEventListener("online", () => {
+    if (!document.hidden) loadCustomerDevices();
+  });
+  window.addEventListener("pagehide", pauseUpdates);
+  window.addEventListener("pageshow", event => {
+    if (event.persisted && !document.hidden) loadCustomerDevices();
+  });
 
   // Modal & QR Scanner
   function stopQrScanner() {
+    scanGeneration++;
     if (qrTimer) {
       clearInterval(qrTimer);
       qrTimer = null;
@@ -1067,21 +1166,30 @@
   }
 
   async function startQrScanner() {
-    if (!("BarcodeDetector" in window)) return;
+    if (pendingClaim || !("BarcodeDetector" in window)) return;
+    stopQrScanner();
+    clearMessage(els.claimMsg);
+    const scan = scanGeneration;
     try {
       const detector = new window.BarcodeDetector({ formats: ["qr_code"] });
-      qrStream = await navigator.mediaDevices.getUserMedia({
+      const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: "environment" },
       });
-      els.qrVideo.srcObject = qrStream;
+      if (scan !== scanGeneration) {
+        stream.getTracks().forEach(track => track.stop());
+        return;
+      }
+      qrStream = stream;
+      els.qrVideo.srcObject = stream;
       await els.qrVideo.play();
+      if (scan !== scanGeneration) return;
       showEl(els.qrScannerBox, true);
 
       qrTimer = setInterval(async () => {
         if (!qrStream) return;
         try {
           const codes = await detector.detect(els.qrVideo);
-          if (codes && codes.length > 0) {
+          if (scan === scanGeneration && codes && codes.length > 0) {
             const raw = codes[0].rawValue || "";
             if (raw.includes("device=") || raw.includes("code=")) {
               const u = new URL(raw.startsWith("http") ? raw : "https://purelee.in/?" + raw);
@@ -1101,13 +1209,28 @@
         }
       }, 450);
     } catch {
-      showMessage(els.claimMsg, "Camera access unavailable. Enter Device ID and Claim Code manually.", true);
+      if (scan !== scanGeneration) return;
       stopQrScanner();
+      claimError("Camera access unavailable. Enter Device ID and Claim Code manually.");
     }
   }
 
+  function claimError(message) {
+    if (els.claimModal.classList.contains("sp-hidden")) return;
+    showMessage(els.claimMsg, message, true);
+    els.claimMsg.focus();
+    els.claimMsg.scrollIntoView({ block: "nearest" });
+  }
+
+  function setClaimBusy(busy) {
+    els.claimForm.setAttribute("aria-busy", String(busy));
+    els.claimSubmitBtn.disabled = els.scanQrBtn.disabled = busy;
+    els.claimDeviceId.readOnly = els.claimCode.readOnly = els.claimNickname.readOnly = busy;
+    els.claimSubmitBtn.textContent = busy ? "Connecting…" : "Connect Purifier";
+  }
+
   function openClaimModal() {
-    clearMessage(els.claimMsg);
+    if (!pendingClaim) clearMessage(els.claimMsg);
     showEl(els.claimModal, true);
   }
 
@@ -1190,6 +1313,7 @@
   els.authForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!supabaseClient || els.authSubmitBtn.disabled) return;
+    const attempt = sessionGeneration;
     const signup = authMode === "signup";
     const email = els.authEmail.value.trim();
     const password = els.authPassword.value;
@@ -1209,7 +1333,7 @@
       if (data?.session?.user) {
         els.authPassword.value = "";
         els.authMsg.textContent = "";
-        if (!currentUser) applySession(data.session);
+        if (!currentUser && attempt === sessionGeneration) applySession(data.session);
       } else if (signup && data?.user) {
         showMessage(els.authMsg, "Check your inbox for a confirmation link, then sign in.", false);
       } else {
@@ -1228,8 +1352,24 @@
   });
 
   els.signOutBtn.addEventListener("click", async () => {
-    if (!supabaseClient) return;
-    await supabaseClient.auth.signOut();
+    if (!supabaseClient || !currentUser || els.signOutBtn.disabled) return;
+    const attempt = sessionGeneration;
+    els.signOutBtn.disabled = true;
+    pendingClaim?.abort();
+    pendingClaim = null;
+    setClaimBusy(false);
+    pauseUpdates();
+    deviceStatus("Signing out…");
+    try {
+      const result = await supabaseClient.auth.signOut();
+      if (result?.error) throw result.error;
+      if (attempt === sessionGeneration) applySession(null);
+    } catch {
+      if (attempt === sessionGeneration) {
+        els.signOutBtn.disabled = false;
+        deviceStatus("Could not sign out. Check your connection and try signing out again.", true);
+      }
+    }
   });
 
   els.refresh.addEventListener("click", () => loadCustomerDevices());
@@ -1249,22 +1389,35 @@
 
   els.claimForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (!supabaseClient) return;
-    clearMessage(els.claimMsg);
-    els.claimSubmitBtn.disabled = true;
+    if (!supabaseClient || !currentUser || els.signOutBtn.disabled ||
+        pendingClaim || els.claimModal.classList.contains("sp-hidden")) return;
+    stopQrScanner();
+    const controller = new AbortController();
+    pendingClaim = controller;
+    const request = generation;
+    setClaimBusy(true);
+    els.claimMsg.className = "sp-msg";
+    els.claimMsg.textContent = "Checking your purifier…";
+    const timeout = setTimeout(() => {
+      if (pendingClaim !== controller) return;
+      controller.abort();
+      pendingClaim = null;
+      setClaimBusy(false);
+      claimError("Pairing timed out. Refresh your purifier list before trying again.");
+    }, 20000);
 
     try {
-      const {
-        data: { session },
-      } = await supabaseClient.auth.getSession();
-
-      if (!session) {
-        showMessage(els.claimMsg, "Please sign in again before pairing a purifier.", true);
+      const { data, error } = await supabaseClient.auth.getSession();
+      if (pendingClaim !== controller || els.claimModal.classList.contains("sp-hidden")) return;
+      const session = data?.session;
+      if (error || !session?.access_token || session.user?.id !== currentUser.id) {
+        claimError("Please sign in again before pairing a purifier.");
         return;
       }
 
       const resp = await fetch(cfg.url.replace(/\/$/, "") + "/functions/v1/claim-device", {
         method: "POST",
+        signal: controller.signal,
         headers: {
           "Content-Type": "application/json",
           Authorization: "Bearer " + session.access_token,
@@ -1277,20 +1430,36 @@
         }),
       });
 
-      const result = await resp.json().catch(() => ({}));
-      if (!resp.ok) {
-        showMessage(els.claimMsg, result.error || "Could not pair purifier.", true);
+      const result = await resp.json().catch(() => null);
+      if (pendingClaim !== controller) return;
+      if (!resp.ok || !result || result.error || result.success === false) {
+        const messages = {
+          401: "Please sign in again before pairing a purifier.",
+          403: "Pairing denied. Check your claim code and account access or contact PureLee support.",
+          409: "This purifier may already be paired. Refresh your list or contact PureLee support.",
+          429: "Too many attempts. Wait a few minutes before trying again.",
+        };
+        claimError(messages[resp.status] || (resp.status >= 500 || !result
+          ? "Could not confirm pairing. Refresh your purifier list before trying again."
+          : "Could not pair purifier. Check the Device ID and Claim Code and try again."));
         return;
       }
 
       const claimedId = result.device_id || els.claimDeviceId.value.trim().toUpperCase();
+      const selectClaimed = request === generation && !els.claimModal.classList.contains("sp-hidden");
       closeClaimModal();
       els.claimForm.reset();
-      await loadCustomerDevices(claimedId);
+      if (!document.hidden) loadCustomerDevices(selectClaimed ? claimedId : activeDeviceId);
     } catch {
-      showMessage(els.claimMsg, "Network error while connecting purifier.", true);
+      if (pendingClaim === controller) {
+        claimError("Connection failed. Refresh your purifier list before trying again.");
+      }
     } finally {
-      els.claimSubmitBtn.disabled = false;
+      clearTimeout(timeout);
+      if (pendingClaim === controller) {
+        pendingClaim = null;
+        setClaimBusy(false);
+      }
     }
   });
 

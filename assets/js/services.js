@@ -201,6 +201,11 @@
     if (!select || serviceTypes.indexOf(service) < 0) {
       return false;
     }
+    if (select.form.hidden) {
+      document.querySelector('[data-srv-ticket] h3').focus();
+      notify('Review or clear your current draft before starting another.');
+      return false;
+    }
     select.value = service;
     clearError('service');
     select.focus({ preventScroll: true });
@@ -372,7 +377,7 @@
   }
 
   function checkPincode(value) {
-    var result = ui.checkPincode(value);
+    var result = ui.evaluatePincode(value);
     showPincodeResult(result);
     return result;
   }
@@ -431,7 +436,7 @@
     var phoneValue = phone ? phone.value.trim() : '';
     var pinValue = pin ? pin.value.trim() : '';
     checkSchedule();
-    var pinResult = ui.checkPincode(pinValue);
+    var pinResult = ui.evaluatePincode(pinValue);
     check('service', serviceTypes.indexOf(serviceValue) >= 0 ? '' : 'Choose a service type.',
       service, service);
     check('brand', selectedBrand ? '' : 'Choose the purifier brand or Other / Commercial.',
@@ -516,40 +521,6 @@
     };
   }
 
-  function copyFallback(value) {
-    var field = document.createElement('textarea');
-    field.value = value;
-    field.setAttribute('readonly', '');
-    field.style.position = 'fixed';
-    field.style.opacity = '0';
-    document.body.appendChild(field);
-    field.select();
-    var copied = false;
-    try {
-      copied = document.execCommand('copy');
-    } catch (error) {
-      copied = false;
-    }
-    field.remove();
-    if (copied) {
-      notify('Service ticket ID copied.');
-    } else {
-      notify('Could not copy the ticket ID. Select and copy it manually.');
-    }
-  }
-
-  function copyTicket(ticketId) {
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      navigator.clipboard.writeText(ticketId).then(function () {
-        notify('Service ticket ID copied.');
-      }).catch(function () {
-        copyFallback(ticketId);
-      });
-      return;
-    }
-    copyFallback(ticketId);
-  }
-
   function renderTicket(ticket) {
     var form = document.querySelector('[data-srv-form]');
     var panel = document.querySelector('[data-srv-ticket]');
@@ -559,21 +530,26 @@
     form.hidden = true;
     panel.hidden = false;
     panel.innerHTML =
-      '<div class="pl-srv-ticket-head"><span class="pl-srv-ticket-check"><i data-lucide="check" aria-hidden="true"></i></span>' +
-        '<div><p class="pl-srv-kicker">Draft saved</p><h3 id="pl-srv-ticket-title" tabindex="-1">Your service visit request is ready</h3>' +
-        '<p>Keep this ticket ID and call PureLee to confirm the visit window and any applicable charges.</p></div></div>' +
-      '<div class="pl-srv-ticket-id"><span>Service Ticket ID</span><strong>' + escapeHtml(ticket.ticketId) +
-        '</strong><button type="button" data-srv-copy="' + escapeHtml(ticket.ticketId) + '">Copy Ticket ID</button></div>' +
+      '<div class="pl-srv-ticket-head"><span class="pl-srv-ticket-check"><i data-lucide="file-text" aria-hidden="true"></i></span>' +
+        '<div><p class="pl-srv-kicker">Unsent draft</p><h3 id="pl-srv-ticket-title" tabindex="-1">Review your service request</h3>' +
+        '<p>No request has been sent or visit booked. Call PureLee to confirm the time and charges.</p></div></div>' +
+      '<div class="pl-srv-ticket-id"><span>Local reference</span><strong>' + escapeHtml(ticket.ticketId) +
+        '</strong><button type="button" data-srv-copy="' + escapeHtml(ticket.ticketId) + '">Copy reference</button></div>' +
       '<div class="pl-srv-ticket-summary"><span><strong>Service:</strong> ' + escapeHtml(ticket.serviceType) +
         ' · ' + escapeHtml(ticket.brand) + '</span><span><strong>Symptoms:</strong> ' +
-        escapeHtml(ticket.symptoms) + '</span><span><strong>Visit:</strong> ' +
+        escapeHtml(ticket.symptoms) + '</span><span><strong>Contact:</strong> ' +
+        escapeHtml(ticket.customer.name) + ' · ' + escapeHtml(ticket.customer.phone) +
+        '</span><span><strong>Preferred visit:</strong> ' +
         escapeHtml(ticket.slot.dateLabel) + ' · ' + escapeHtml(ticket.slot.timeLabel) +
         '</span><span><strong>Address:</strong> ' + escapeHtml(ticket.customer.address) +
         ', ' + escapeHtml(ticket.customer.pincode) + '</span></div>' +
       '<div class="pl-srv-ticket-actions"><a class="pl-btn pl-btn-call" href="' +
         window.PureLeeBusinessContact.tel + '">' +
-        '<i data-lucide="phone" aria-hidden="true"></i>Call to Confirm</a>' +
-        '<button class="pl-btn pl-btn-outline" type="button" data-srv-another>Book Another Request</button></div>';
+        '<i data-lucide="phone" aria-hidden="true"></i>Call ' + window.PureLeeBusinessContact.display + '</a>' +
+        '<button class="pl-btn pl-btn-outline" type="button" data-srv-another>Clear preview</button></div>';
+    window.PureLeeSupportDraft.offer(panel, ticket.ticketId,
+      [ticket.serviceType, ticket.brand, ticket.symptoms, ticket.slot.dateLabel, ticket.slot.timeLabel].join(' · '),
+      'service, brand, symptoms and preferred time');
     createIcons();
     panel.querySelector('h3').focus({ preventScroll: true });
     panel.scrollIntoView({ block: 'start' });
@@ -592,30 +568,21 @@
     }
     container.hidden = false;
     container.innerHTML =
-      '<div class="pl-srv-recent"><span><strong>Your Recent Service Request</strong><br>' +
+      '<div class="pl-srv-recent"><span><strong>Earlier service draft on this browser</strong><br>' +
         escapeHtml(ticket.ticketId) + ' · ' + escapeHtml(textOr(ticket.serviceType, 'Service booking')) +
       '</span><span class="pl-srv-recent-actions"><button type="button" data-srv-copy="' +
-        escapeHtml(ticket.ticketId) + '">Copy Ticket ID</button>' +
-        '<a href="' + window.PureLeeBusinessContact.tel + '">Call to Confirm</a>' +
+        escapeHtml(ticket.ticketId) + '">Copy reference</button>' +
+        '<a href="' + window.PureLeeBusinessContact.tel + '">Call ' + window.PureLeeBusinessContact.display + '</a>' +
       '</span></div>';
   }
 
   function submitBooking() {
+    if (document.querySelector('[data-srv-form]').hidden) return false;
     if (!validateForm()) {
-      notify('Check the highlighted details before confirming your service request.');
+      notify('Check the highlighted details before previewing your request.');
       return false;
     }
-    var ticket = currentBooking();
-    var history = getTicketHistory().filter(function (existing) {
-      return existing.ticketId !== ticket.ticketId;
-    });
-    history.unshift(ticket);
-    if (!ui || !ui.storage || !ui.storage.set('pl_service_bookings', history.slice(0, 5))) {
-      notify('Your service request could not be saved in this browser. Please call ' + window.PureLeeBusinessContact.display + ' to book.');
-      return false;
-    }
-    showRecentTicket();
-    renderTicket(ticket);
+    renderTicket(currentBooking());
     return true;
   }
 
@@ -650,7 +617,8 @@
     }
     var booking = document.getElementById('book-service');
     if (booking) {
-      booking.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelector('[data-srv-service]').focus({ preventScroll: true });
+      booking.scrollIntoView({ block: 'start' });
     }
     return true;
   }
@@ -675,12 +643,12 @@
     var commercial = target.closest('[data-srv-commercial-prefill]');
     if (commercial) {
       event.preventDefault();
+      if (!selectService('Commercial RO Maintenance')) return;
       selectedBrand = 'Other / Commercial';
       document.querySelectorAll('[data-srv-brand]').forEach(function (button) {
         button.setAttribute('aria-pressed', String(button.getAttribute('data-srv-brand') === selectedBrand));
       });
       clearError('brand');
-      selectService('Commercial RO Maintenance');
       return;
     }
     var brand = target.closest('[data-srv-brand]');
@@ -751,7 +719,7 @@
     }
     var copyButton = target.closest('[data-srv-copy]');
     if (copyButton) {
-      copyTicket(copyButton.getAttribute('data-srv-copy'));
+      window.PureLeeSupportDraft.copy(copyButton, copyButton.getAttribute('data-srv-copy'));
       return;
     }
     if (target.closest('[data-srv-another]')) {

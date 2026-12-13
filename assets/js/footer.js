@@ -78,48 +78,75 @@
     return !nameInvalid && !phoneInvalid;
   }
 
-  function callbackMessage(name, phone) {
-    return 'Hi PureLee, I would like a free callback to help choose a purifier for my water TDS. ' +
-      'My name is ' + name + ' and my 10-digit mobile number is ' + phone + '. Please call me back.';
-  }
-
-  async function handleCallbackSubmit(event) {
-    event.preventDefault();
-    var form = event.currentTarget;
-    if (!validateCallback(form)) {
-      var firstInvalid = form.querySelector('[aria-invalid="true"]');
-      if (firstInvalid) {
-        firstInvalid.focus();
-      }
-      return;
-    }
-
-    var name = form.querySelector('[name="callbackName"]').value.trim();
-    var phone = form.querySelector('[name="callbackPhone"]').value.trim();
-    var status = form.querySelector('[data-pl-callback-status]');
-    var copied = await window.PureLeeBusinessContact.copyText(callbackMessage(name, phone));
-    status.textContent = copied
-      ? 'Callback draft copied. Call PureLee to follow up.'
-      : 'Copying is unavailable. Call PureLee for help.';
-  }
-
   function setupCallbackForm() {
     var form = document.querySelector('[data-pl-callback-form]');
-    if (!form) {
-      return;
-    }
+    if (!form) return;
     var attempted = false;
+    var status = form.querySelector('[data-pl-callback-status]');
+    var preview = document.createElement('div');
+    preview.className = 'pl-callback-preview';
+    preview.hidden = true;
+    preview.innerHTML =
+      '<p tabindex="-1"></p>' +
+      '<button class="pl-btn pl-btn-outline" type="button" data-copy-callback>Copy name and number</button>' +
+      '<button class="pl-btn pl-btn-outline" type="button" data-clear-callback>Clear draft</button>';
+    form.append(preview);
+    var message = preview.querySelector('p');
+    var copy = preview.querySelector('[data-copy-callback]');
+    var revision = 0;
+
+    function invalidate() {
+      revision++;
+      preview.hidden = true;
+      message.textContent = status.textContent = '';
+      copy.removeAttribute('aria-disabled');
+    }
+
     form.noValidate = true;
     form.addEventListener('submit', function (event) {
+      event.preventDefault();
       attempted = true;
-      handleCallbackSubmit(event);
+      if (!validateCallback(form)) {
+        form.querySelector('[aria-invalid="true"]')?.focus();
+        return;
+      }
+      if (!preview.hidden) return;
+      message.textContent = 'Please call me about choosing a purifier. My name is ' +
+        form.elements.callbackName.value.trim() + ' and my number is ' +
+        form.elements.callbackPhone.value.trim() + '.';
+      preview.hidden = false;
+      status.textContent = 'Unsent draft. Call PureLee on ' + window.PureLeeBusinessContact.display +
+        ' to ask for a callback. Copying only puts the text on your clipboard.';
+      message.focus();
+    });
+
+    copy.addEventListener('click', async function () {
+      if (preview.hidden || copy.hasAttribute('aria-disabled')) return;
+      var current = revision;
+      copy.setAttribute('aria-disabled', 'true');
+      var copied = await window.PureLeeBusinessContact.copyText(message.textContent);
+      if (current !== revision) return;
+      status.textContent = (copied ? 'Copied to clipboard. ' : 'Copy unavailable. ') +
+        'Nothing was sent. Call ' + window.PureLeeBusinessContact.display + ' to request a callback.';
+      setTimeout(() => {
+        if (current === revision) copy.removeAttribute('aria-disabled');
+      }, 700);
+    });
+    function clear() {
+      invalidate();
+      attempted = false;
+      form.reset();
+      setCallbackError(form, '', false, false);
+    }
+    preview.querySelector('[data-clear-callback]').addEventListener('click', function () {
+      clear();
+      form.elements.callbackName.focus();
     });
     form.addEventListener('input', function () {
-      form.querySelector('[data-pl-callback-status]').textContent = '';
-      if (attempted) {
-        validateCallback(form);
-      }
+      invalidate();
+      if (attempted) validateCallback(form);
     });
+    window.addEventListener('pagehide', clear);
     form.hidden = false;
   }
 

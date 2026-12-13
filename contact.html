@@ -40,7 +40,8 @@
   <link rel="stylesheet" href="assets/css/wishlist-toast.css"/>
   <link rel="stylesheet" href="assets/css/quick-view.css?v=20261212-locality"/>
   <link rel="stylesheet" href="assets/css/contact.css?v=20261212-locality"/>
-  <link rel="stylesheet" href="assets/css/footer.css"/>
+  <link rel="stylesheet" href="assets/css/support-drafts.css?v=support-6b"/>
+  <link rel="stylesheet" href="assets/css/footer.css?v=support-6b"/>
   <script src="https://unpkg.com/lucide@latest" defer></script>
   <script src="assets/js/business-contact.js" defer></script>
   <script src="assets/js/ui-core.js?v=coverage-4b" defer></script>
@@ -49,8 +50,10 @@
   <script src="assets/js/quick-view.js?v=coverage-4b" defer></script>
   <script src="assets/js/cart.js?v=coverage-4b" defer></script>
   <script src="assets/js/wishlist-toast.js" defer></script>
-  <script src="assets/js/contact.js?v=coverage-4b" defer></script>
-  <script src="assets/js/footer.js" defer></script>
+  <script src="assets/js/scheduling.js?v=india-6a" defer></script>
+  <script src="assets/js/support-drafts.js?v=support-6b" defer></script>
+  <script src="assets/js/contact.js?v=support-6b" defer></script>
+  <script src="assets/js/footer.js?v=support-6b" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -228,19 +231,20 @@
       <div class="pl-contact-workspace">
         <section class="pl-card pl-contact-form-card" id="contact-inquiry" tabindex="-1" aria-labelledby="pl-contact-inquiry-title">
           <h2 id="pl-contact-inquiry-title">Prepare an Inquiry</h2>
-          <p class="pl-contact-section-copy">Save an inquiry reference on this device, then call PureLee to discuss it.</p>
+          <p class="pl-contact-section-copy">Preview your inquiry here, then call PureLee. The site does not send your message.</p>
 
+          <section class="pl-support-history" data-support-history="contact" hidden aria-label="Saved draft"></section>
           <aside class="pl-recent-inquiry" aria-labelledby="pl-contact-recent-title" hidden>
-            <h3 id="pl-contact-recent-title"><i data-lucide="history" aria-hidden="true"></i>Recent inquiry</h3>
+            <h3 id="pl-contact-recent-title"><i data-lucide="history" aria-hidden="true"></i>Earlier draft on this browser</h3>
             <p><strong data-contact-recent-id></strong> <span data-contact-recent-topic></span></p>
             <time data-contact-recent-date></time>
             <div class="pl-contact-actions pl-contact-inline-actions">
-              <button class="pl-btn pl-btn-outline" type="button" data-pl-copy="" data-contact-copy-label="Reference ID">Copy ID</button>
+              <button class="pl-btn pl-btn-outline" type="button" data-pl-copy="" data-contact-copy-label="Local reference">Copy reference</button>
               <a class="pl-btn pl-btn-primary" href="tel:+919040643642">Call About This Inquiry</a>
             </div>
           </aside>
 
-          <form class="pl-contact-form" data-contact-form novalidate hidden>
+          <form class="pl-contact-form" data-contact-form method="dialog" novalidate hidden>
             <div class="pl-contact-field">
               <p class="pl-contact-label" aria-hidden="true">Inquiry Topic</p>
               <div class="pl-contact-chips" role="radiogroup" aria-label="Inquiry Topic" data-contact-group="topic">
@@ -255,7 +259,7 @@
             <div class="pl-contact-field-grid">
               <div class="pl-contact-field">
                 <label for="pl-contact-name">Full Name</label>
-                <input id="pl-contact-name" name="name" autocomplete="name" required aria-describedby="pl-contact-name-error"/>
+                <input id="pl-contact-name" data-support-start name="name" autocomplete="name" required aria-describedby="pl-contact-name-error"/>
                 <p class="pl-field-error" id="pl-contact-name-error" role="alert"></p>
               </div>
               <div class="pl-contact-field">
@@ -288,20 +292,21 @@
               <textarea id="pl-contact-message" name="message" rows="4" required minlength="8" placeholder="Tell us about your water source, purifier or the help you need." aria-describedby="pl-contact-message-error"></textarea>
               <p class="pl-field-error" id="pl-contact-message-error" role="alert"></p>
             </div>
-            <button class="pl-btn pl-btn-primary pl-contact-submit" type="submit"><i data-lucide="send" aria-hidden="true"></i>Save Inquiry Draft</button>
+            <button class="pl-btn pl-btn-primary pl-contact-submit" type="submit"><i data-lucide="file-text" aria-hidden="true"></i>Preview inquiry draft</button>
           </form>
 
           <section class="pl-inquiry-confirm" aria-labelledby="pl-contact-confirm-title" hidden>
-            <span class="pl-contact-icon pl-contact-icon-eco"><i data-lucide="check" aria-hidden="true"></i></span>
-            <h3 id="pl-contact-confirm-title" tabindex="-1">Your inquiry draft is ready</h3>
+            <span class="pl-contact-icon pl-contact-icon-eco"><i data-lucide="file-text" aria-hidden="true"></i></span>
+            <h3 id="pl-contact-confirm-title" tabindex="-1">Inquiry draft · unsent</h3>
+            <p>PureLee has not received your message. Call to discuss your inquiry.</p>
             <div class="pl-contact-reference">
-              <div><span>Reference ID</span><strong data-contact-confirm-id></strong></div>
-              <button class="pl-btn pl-btn-outline" type="button" data-pl-copy="" data-contact-copy-label="Reference ID"><i data-lucide="copy" aria-hidden="true"></i>Copy Reference ID</button>
+              <div><span>Local reference</span><strong data-contact-confirm-id></strong></div>
+              <button class="pl-btn pl-btn-outline" type="button" data-pl-copy="" data-contact-copy-label="Local reference"><i data-lucide="copy" aria-hidden="true"></i>Copy reference</button>
             </div>
             <dl class="pl-contact-summary" data-contact-summary></dl>
             <div class="pl-contact-actions pl-contact-receipt-actions">
               <a class="pl-btn pl-btn-outline" href="tel:+919040643642"><i data-lucide="phone" aria-hidden="true"></i>Call +91 90406 43642</a>
-              <button class="pl-btn pl-btn-ghost" type="button" data-contact-reset>Prepare Another Inquiry</button>
+              <button class="pl-btn pl-btn-ghost" type="button" data-contact-reset>Clear preview</button>
             </div>
           </section>
 
@@ -337,11 +342,11 @@
   <footer id="contact" class="pl-footer">
     <div class="pl-footer-container">
       <section class="pl-footer-callback" aria-labelledby="pl-footer-callback-title">
-        <div class="pl-footer-callback-copy"><span>Personal purifier guidance</span><h2 id="pl-footer-callback-title">Not sure which purifier suits your water TDS?</h2><p>Call PureLee for help choosing a purifier.</p><a class="pl-btn pl-btn-aqua pl-footer-callback-call" href="tel:+919040643642">Call +91 90406 43642</a></div>
+        <div class="pl-footer-callback-copy"><span>Personal purifier guidance</span><h2 id="pl-footer-callback-title">Not sure which purifier suits your water TDS?</h2><p>Call PureLee for help. A callback draft stays on this page and does not request a call.</p><a class="pl-btn pl-btn-aqua pl-footer-callback-call" href="tel:+919040643642">Call +91 90406 43642</a></div>
         <form class="pl-footer-callback-form" data-pl-callback-form hidden>
-          <label for="pl-callback-name">Name<input id="pl-callback-name" type="text" name="callbackName" autocomplete="name" placeholder="Your name" required aria-describedby="pl-callback-error"/></label>
-          <label for="pl-callback-phone">10-digit mobile number<input id="pl-callback-phone" type="tel" name="callbackPhone" inputmode="numeric" autocomplete="tel-national" placeholder="9876543210" pattern="[6-9][0-9]{9}" maxlength="10" required aria-describedby="pl-callback-error"/></label>
-          <button class="pl-btn pl-btn-aqua" type="submit"><i data-lucide="copy" aria-hidden="true"></i>Copy Callback Draft</button>
+          <label for="pl-callback-name">Name<input id="pl-callback-name" type="text" name="callbackName" maxlength="100" autocomplete="off" placeholder="Your name" required aria-describedby="pl-callback-error"/></label>
+          <label for="pl-callback-phone">10-digit mobile number<input id="pl-callback-phone" type="tel" name="callbackPhone" inputmode="numeric" autocomplete="off" placeholder="9876543210" pattern="[6-9][0-9]{9}" maxlength="10" required aria-describedby="pl-callback-error"/></label>
+          <button class="pl-btn pl-btn-aqua" type="submit"><i data-lucide="file-text" aria-hidden="true"></i>Preview callback draft</button>
           <p id="pl-callback-error" class="pl-footer-callback-error" data-pl-callback-error role="alert" aria-live="assertive" hidden></p>
           <p data-pl-callback-status role="status"></p>
         </form>
@@ -357,7 +362,7 @@
           <li><a href="shop.html?category=smart-ro#products">500-Series Smart RO</a></li><li><a href="shop.html?category=copper-alkaline#products">Aqua 4070 Copper</a></li><li><a href="shop.html?category=classic-ro#products">Classic RO</a></li><li><a href="shop.html?category=spares#products">6-Stage Replacement Filters</a></li><li><a href="index.html#commercial">UV &amp; Commercial RO Plants</a></li><li><a href="compare.html">Compare Purifiers</a></li>
         </ul></nav>
         <nav class="pl-footer-column" aria-label="Support links"><h2 id="pl-footer-support-title">Services &amp; Support</h2><ul class="pl-footer-links">
-          <li><a href="quiz.html">Find My Purifier</a></li><li><a href="services.html#service-types">Installation &amp; Repair</a></li><li><a href="index.html#smart-iot">Smart IoT Overview</a></li><li><a href="amc.html#plans">AMC Plans</a></li><li><a href="services.html#book-service">Book a Technician</a></li>
+          <li><a href="quiz.html">Find My Purifier</a></li><li><a href="services.html#service-types">Installation &amp; Repair</a></li><li><a href="index.html#smart-iot">Smart IoT Overview</a></li><li><a href="amc.html#plans">AMC Plans</a></li><li><a href="services.html#book-service">Request a Technician</a></li>
         </ul></nav>
         <section class="pl-footer-column" aria-labelledby="pl-footer-store-title"><h2 id="pl-footer-store-title">PureLee Helpline</h2><ul class="pl-footer-store-lines">
           <li><i data-lucide="map-pin" aria-hidden="true"></i><span>Srikakulam, Andhra Pradesh</span></li><li><i data-lucide="phone" aria-hidden="true"></i><span>Helpline: <a href="tel:+919040643642">+91 90406 43642</a></span></li>          <li><a class="pl-footer-link-button" href="tel:+919040643642"><i data-lucide="map-pin" aria-hidden="true"></i>Call for directions</a></li>

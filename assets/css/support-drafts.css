@@ -1,0 +1,41 @@
+.pl-support-history,
+[data-summary-actions] {
+  margin-block: 14px;
+  padding: 14px;
+  border: 1px solid var(--pl-slate-200);
+  border-radius: var(--radius-md);
+  background: var(--pl-surface-soft);
+  color: var(--pl-navy-900);
+  font: 500 var(--text-sm) / 1.5 var(--font-body);
+  overflow-wrap: anywhere;
+}
+
+.pl-support-history summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.pl-support-history details p {
+  white-space: pre-wrap;
+  margin-block: 10px;
+}
+
+.pl-support-history button,
+[data-summary-actions] button {
+  margin-top: 8px;
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+}
+
+.pl-srv-ticket, .pl-amc-receipt, .pl-contact-summary {
+  overflow-wrap: anywhere;
+}
+
+.pl-contact-summary dd {
+  min-width: 0;
+}
+
+[data-summary-actions] [hidden] {
+  display: none;
+}

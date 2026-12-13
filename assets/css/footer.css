@@ -157,6 +157,28 @@
   font: 600 var(--text-xs) / 1.45 var(--font-body);
 }
 
+.pl-callback-preview:not([hidden]) {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: white;
+}
+
+.pl-callback-preview p {
+  width: 100%;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--text-sm);
+}
+
+.pl-callback-preview .pl-btn {
+  flex: 1 1 10rem;
+  background: white;
+  color: var(--pl-navy-900);
+  white-space: normal;
+}
+
 .pl-footer-callback-form label {
   display: grid;
   min-width: 0;

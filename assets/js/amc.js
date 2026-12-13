@@ -171,7 +171,7 @@
         '<button class="pl-btn pl-btn-primary" type="button" data-amc-add="' + escapeHtml(plan.id) +
           '" aria-label="Add Plan to Cart: ' + escapeHtml(plan.name) + '">Add Plan to Cart</button>' +
         '<button class="pl-btn pl-btn-outline" type="button" data-amc-enroll="' + escapeHtml(plan.id) +
-          '">Instant Enroll</button>' +
+          '">Check eligibility</button>' +
         '<a class="pl-amc-call-link" href="' + window.PureLeeBusinessContact.tel +
           '"><i data-lucide="phone" aria-hidden="true"></i>Call About This Plan</a>' +
       '</div></article>';
@@ -401,7 +401,7 @@
           ? '<button class="pl-btn pl-btn-primary" type="button" data-amc-estimate-add="' +
             escapeHtml(plan.id) + '">Add Recommended Plan to Cart</button>' +
             '<button class="pl-btn pl-btn-outline" type="button" data-amc-enroll="' +
-            escapeHtml(plan.id) + '">Enroll in Recommended Plan</button>'
+            escapeHtml(plan.id) + '">Ask about this plan</button>'
           : '<a class="pl-btn pl-btn-outline" href="' + window.PureLeeBusinessContact.tel + '">Call to check current plan availability</a>') +
       '</div>';
     savedEstimate = {
@@ -481,11 +481,11 @@
     }
     root.hidden = false;
     root.innerHTML =
-      '<div class="pl-amc-recent-card"><span><strong>Your Recent AMC Request</strong><br>' +
+      '<div class="pl-amc-recent-card"><span><strong>Earlier AMC draft on this browser</strong><br>' +
         escapeHtml(latest.enrollmentId) + ' · ' + escapeHtml(textOr(latest.planName, 'AMC Plan')) +
         ' · ' + escapeHtml(latest.billing === '2y' ? '2 Years' : '1 Year') + '</span>' +
         '<span class="pl-amc-recent-actions"><button type="button" data-amc-copy="' +
-          escapeHtml(latest.enrollmentId) + '">Copy AMC ID</button>' +
+          escapeHtml(latest.enrollmentId) + '">Copy reference</button>' +
           '<a href="' + window.PureLeeBusinessContact.tel + '">Call to Confirm</a>' +
         '</span></div>';
   }
@@ -582,6 +582,9 @@
     }
     modal.hidden = true;
     modalOpen = false;
+    document.querySelector('[data-amc-form]').reset();
+    document.querySelector('[data-amc-receipt]').replaceChildren();
+    resetFormErrors();
     var openerPlan = enrollmentOpener?.getAttribute('data-amc-enroll');
     var replacement = restoreFocus !== false && openerPlan && !enrollmentOpener.isConnected
       ? Array.from(document.querySelectorAll('[data-amc-enroll]')).find(function (button) {
@@ -677,7 +680,7 @@
   }
 
   function checkPincode(value) {
-    var result = ui.checkPincode(value);
+    var result = ui.evaluatePincode(value);
     showPincodeResult(result);
     if (result && result.valid) {
       clearError('pincode');
@@ -700,7 +703,7 @@
     var date = document.getElementById('pl-amc-date');
     var planSelect = document.querySelector('[data-amc-plan-select]');
     var billingSelect = document.querySelector('[data-amc-billing-select]');
-    var pinCheck = ui.checkPincode(pin ? pin.value : '');
+    var pinCheck = ui.evaluatePincode(pin ? pin.value : '');
     check('name', name && name.value.trim() ? '' : 'Enter your full name.', name);
     check('phone', phone && /^[6-9][0-9]{9}$/.test(phone.value.trim())
       ? '' : 'Enter a valid 10-digit Indian mobile number.', phone);
@@ -760,36 +763,6 @@
     return entry;
   }
 
-  function copyFallback(value) {
-    var field = document.createElement('textarea');
-    field.value = value;
-    field.setAttribute('readonly', '');
-    field.style.position = 'fixed';
-    field.style.opacity = '0';
-    document.body.appendChild(field);
-    field.select();
-    var copied = false;
-    try {
-      copied = document.execCommand('copy');
-    } catch (error) {
-      copied = false;
-    }
-    field.remove();
-    notify(copied ? 'AMC ID copied.' : 'Could not copy the AMC ID. Select and copy it manually.');
-  }
-
-  function copyEnrollmentId(value) {
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      navigator.clipboard.writeText(value).then(function () {
-        notify('AMC ID copied.');
-      }).catch(function () {
-        copyFallback(value);
-      });
-      return;
-    }
-    copyFallback(value);
-  }
-
   function renderReceipt(entry) {
     var form = document.querySelector('[data-amc-form]');
     var receipt = document.querySelector('[data-amc-receipt]');
@@ -799,42 +772,50 @@
     form.hidden = true;
     receipt.hidden = false;
     receipt.innerHTML =
-      '<h3 id="pl-amc-receipt-title" tabindex="-1">Your AMC request is ready</h3>' +
-      '<p>Keep this ID and call PureLee to confirm the start date, purifier eligibility and written coverage.</p>' +
-      '<div class="pl-amc-receipt-id"><span>AMC Enrollment ID</span><strong>' +
+      '<h3 id="pl-amc-receipt-title" tabindex="-1">AMC enquiry · unsent</h3>' +
+      '<p>No request was sent. This draft cannot activate a plan. Call PureLee to check model eligibility, terms and charges.</p>' +
+      '<div class="pl-amc-receipt-id"><span>Local reference</span><strong>' +
         escapeHtml(entry.enrollmentId) + '</strong><button type="button" data-amc-copy="' +
-        escapeHtml(entry.enrollmentId) + '">Copy AMC ID</button></div>' +
+        escapeHtml(entry.enrollmentId) + '">Copy reference</button></div>' +
       '<p>' + escapeHtml(entry.planName) + ' · ' +
         escapeHtml(entry.billing === '2y' ? '2 Years' : '1 Year') + ' · ' +
         escapeHtml(entry.priceLabel) + '</p>' +
+      '<p>' + escapeHtml(entry.customer.brand) +
+        (entry.customer.deviceId ? ' · ' + escapeHtml(entry.customer.deviceId) : '') + '</p>' +
+      '<p>' + escapeHtml(entry.customer.name) + ' · ' + escapeHtml(entry.customer.phone) +
+        ' · PIN ' + escapeHtml(entry.customer.pincode) + '</p>' +
+      '<p>Preferred inspection date (IST) ' + escapeHtml(entry.customer.startDate) + '</p>' +
+      '<p>' + escapeHtml(eligibilityNote(entry)) + '</p>' +
       '<div class="pl-amc-receipt-actions">' +
-        '<a class="pl-btn pl-btn-aqua" href="' + window.PureLeeBusinessContact.tel +
-          '"><i data-lucide="phone" aria-hidden="true"></i>Call to Confirm</a>' +
-        '<button class="pl-btn pl-btn-primary" type="button" data-amc-checkout="' +
-          escapeHtml(entry.planId) + '" data-amc-checkout-billing="' +
-          escapeHtml(entry.billing) + '"><i data-lucide="shopping-bag" aria-hidden="true"></i>Add to Cart &amp; Checkout</button>' +
-        '<button class="pl-btn pl-btn-outline" type="button" data-amc-close>Done</button>' +
+        '<a class="pl-btn pl-btn-call" href="' + window.PureLeeBusinessContact.tel +
+          '"><i data-lucide="phone" aria-hidden="true"></i>Call ' + window.PureLeeBusinessContact.display + '</a>' +
+        '<button class="pl-btn pl-btn-outline" type="button" data-amc-close>Clear preview and close</button>' +
       '</div>';
+    window.PureLeeSupportDraft.offer(receipt, entry.enrollmentId,
+      [entry.planName, entry.billing, entry.customer.brand, entry.customer.startDate + ' IST',
+        eligibilityNote(entry)].join(' · '), 'plan, duration, brand and preferred date');
     receipt.querySelector('h3').focus();
     createIcons();
   }
 
+  function eligibilityNote(entry) {
+    if (entry.customer.brand === 'Other Brand RO') {
+      return 'Eligibility for other brands is unconfirmed. Have the exact model ready when calling.';
+    }
+    if (getPlan(entry.planId)?.isSmartIoT) {
+      return 'This plan requires a compatible Smart IoT purifier. Confirm your model by phone.';
+    }
+    return 'PureLee needs to verify compatibility with your purifier.';
+  }
+
   function submitEnrollment(event) {
     event.preventDefault();
+    if (!modalOpen || event.currentTarget.hidden) return false;
     if (!validateEnrollment()) {
-      notify('Check the highlighted enrollment details before continuing.');
+      notify('Check the highlighted details before continuing.');
       return false;
     }
-    var record = enrollmentRecord();
-    var history = readEnrollments().filter(function (item) {
-      return item.enrollmentId !== record.enrollmentId;
-    });
-    if (!ui || !ui.storage || !ui.storage.set('pl_amc_enrollments', [record].concat(history).slice(0, 5))) {
-      notify('This AMC request could not be saved in browser storage. Please call ' + window.PureLeeBusinessContact.display + ' to continue.');
-      return false;
-    }
-    renderRecent();
-    renderReceipt(record);
+    renderReceipt(enrollmentRecord());
     return true;
   }
 
@@ -856,14 +837,6 @@
     } else {
       notify('AMC plan added. Open the cart to review it.');
     }
-    return true;
-  }
-
-  function checkoutWithPlan(planId, billing) {
-    if (!addPlanToCart(planId, billing)) {
-      return false;
-    }
-    window.location.href = 'checkout.html';
     return true;
   }
 
@@ -940,16 +913,8 @@
     }
     var copyButton = target.closest('[data-amc-copy]');
     if (copyButton) {
-      copyEnrollmentId(copyButton.getAttribute('data-amc-copy'));
+      window.PureLeeSupportDraft.copy(copyButton, copyButton.getAttribute('data-amc-copy'));
       return;
-    }
-    var checkoutButton = target.closest('[data-amc-checkout]');
-    if (checkoutButton) {
-      event.preventDefault();
-      checkoutWithPlan(
-        checkoutButton.getAttribute('data-amc-checkout'),
-        checkoutButton.getAttribute('data-amc-checkout-billing')
-      );
     }
   }
 

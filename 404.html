@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="/assets/css/wishlist-toast.css"/>
   <link rel="stylesheet" href="/assets/css/quick-view.css?v=20261212-locality"/>
   <link rel="stylesheet" href="/assets/css/compare.css"/>
-  <link rel="stylesheet" href="/assets/css/footer.css"/>
+  <link rel="stylesheet" href="/assets/css/footer.css?v=support-6b"/>
   <script src="https://unpkg.com/lucide@latest" defer></script>
   <script src="/assets/js/business-contact.js" defer></script>
   <script src="/assets/js/ui-core.js?v=coverage-4b" defer></script>
@@ -29,7 +29,7 @@
   <script src="/assets/js/cart.js?v=coverage-4b" defer></script>
   <script src="/assets/js/wishlist-toast.js" defer></script>
   <script src="/assets/js/compare.js" defer></script>
-  <script src="/assets/js/footer.js" defer></script>
+  <script src="/assets/js/footer.js?v=support-6b" defer></script>
   <style>
     .pl-not-found { padding: clamp(24px, 7vw, 88px) 16px; background: #f4f9fd; }
     .pl-not-found-card {
@@ -127,7 +127,7 @@
         <a class="pl-btn pl-btn-primary" href="/index.html">Back to Home</a>
         <a class="pl-btn pl-btn-outline" href="/shop.html">Browse Purifiers</a>
         <a class="pl-btn pl-btn-outline" href="/smart-purifier.html">Open Smart IoT Portal</a>
-        <a class="pl-btn pl-btn-outline" href="/services.html#book-service">Book RO Service</a>
+        <a class="pl-btn pl-btn-outline" href="/services.html#book-service">Request RO Service</a>
       </div>
       <nav class="pl-not-found-shortcuts" aria-label="Page recovery shortcuts">
         <a href="/quiz.html">Find My Purifier Quiz</a>
@@ -141,11 +141,11 @@
   <footer id="contact" class="pl-footer">
     <div class="pl-footer-container">
       <section class="pl-footer-callback" aria-labelledby="pl-footer-callback-title">
-        <div class="pl-footer-callback-copy"><span>Personal purifier guidance</span><h2 id="pl-footer-callback-title">Not sure which purifier suits your water TDS?</h2><p>Call PureLee for help choosing a purifier.</p><a class="pl-btn pl-btn-aqua pl-footer-callback-call" href="tel:+919040643642">Call +91 90406 43642</a></div>
+        <div class="pl-footer-callback-copy"><span>Personal purifier guidance</span><h2 id="pl-footer-callback-title">Not sure which purifier suits your water TDS?</h2><p>Call PureLee for help. A callback draft stays on this page and does not request a call.</p><a class="pl-btn pl-btn-aqua pl-footer-callback-call" href="tel:+919040643642">Call +91 90406 43642</a></div>
         <form class="pl-footer-callback-form" data-pl-callback-form hidden>
-          <label for="pl-callback-name">Name<input id="pl-callback-name" type="text" name="callbackName" autocomplete="name" placeholder="Your name" required aria-describedby="pl-callback-error"/></label>
-          <label for="pl-callback-phone">10-digit mobile number<input id="pl-callback-phone" type="tel" name="callbackPhone" inputmode="numeric" autocomplete="tel-national" placeholder="9876543210" pattern="[6-9][0-9]{9}" maxlength="10" required aria-describedby="pl-callback-error"/></label>
-          <button class="pl-btn pl-btn-aqua" type="submit"><i data-lucide="copy" aria-hidden="true"></i>Copy Callback Draft</button>
+          <label for="pl-callback-name">Name<input id="pl-callback-name" type="text" name="callbackName" maxlength="100" autocomplete="off" placeholder="Your name" required aria-describedby="pl-callback-error"/></label>
+          <label for="pl-callback-phone">10-digit mobile number<input id="pl-callback-phone" type="tel" name="callbackPhone" inputmode="numeric" autocomplete="off" placeholder="9876543210" pattern="[6-9][0-9]{9}" maxlength="10" required aria-describedby="pl-callback-error"/></label>
+          <button class="pl-btn pl-btn-aqua" type="submit"><i data-lucide="file-text" aria-hidden="true"></i>Preview callback draft</button>
           <p id="pl-callback-error" class="pl-footer-callback-error" data-pl-callback-error role="alert" aria-live="assertive" hidden></p>
           <p data-pl-callback-status role="status"></p>
         </form>
@@ -161,7 +161,7 @@
           <li><a href="/shop.html?category=smart-ro#products">500-Series Smart RO</a></li><li><a href="/shop.html?category=copper-alkaline#products">Aqua 4070 Copper</a></li><li><a href="/shop.html?category=classic-ro#products">Classic RO</a></li><li><a href="/shop.html?category=spares#products">6-Stage Replacement Filters</a></li><li><a href="/index.html#commercial">UV &amp; Commercial RO Plants</a></li><li><a href="/compare.html">Compare Purifiers</a></li>
         </ul></nav>
         <nav class="pl-footer-column" aria-label="Support links"><h2 id="pl-footer-support-title">Services &amp; Support</h2><ul class="pl-footer-links">
-          <li><a href="/quiz.html">Find My Purifier</a></li><li><a href="/services.html#service-types">Installation &amp; Repair</a></li><li><a href="/index.html#smart-iot">Smart IoT Overview</a></li><li><a href="/amc.html#plans">AMC Plans</a></li><li><a href="/services.html#book-service">Book a Technician</a></li>
+          <li><a href="/quiz.html">Find My Purifier</a></li><li><a href="/services.html#service-types">Installation &amp; Repair</a></li><li><a href="/index.html#smart-iot">Smart IoT Overview</a></li><li><a href="/amc.html#plans">AMC Plans</a></li><li><a href="/services.html#book-service">Request a Technician</a></li>
         </ul></nav>
         <section class="pl-footer-column" aria-labelledby="pl-footer-store-title"><h2 id="pl-footer-store-title">PureLee Helpline</h2><ul class="pl-footer-store-lines">
           <li><i data-lucide="map-pin" aria-hidden="true"></i><span>Srikakulam, Andhra Pradesh</span></li><li><i data-lucide="phone" aria-hidden="true"></i><span>Helpline: <a href="tel:+919040643642">+91 90406 43642</a></span></li>          <li><a class="pl-footer-link-button" href="tel:+919040643642"><i data-lucide="map-pin" aria-hidden="true"></i>Call for directions</a></li>

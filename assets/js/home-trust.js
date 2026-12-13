@@ -167,6 +167,8 @@
     return true;
   }
 
+  var serviceRevision = 0;
+
   function closeServiceModal(restoreFocus) {
     var modal = document.querySelector('[data-pl-service-modal]');
     if (!modal || !modalIsOpen) {
@@ -174,6 +176,9 @@
     }
     modal.hidden = true;
     modalIsOpen = false;
+    serviceRevision++;
+    modal.querySelector('form').reset();
+    modal.querySelector('[type="submit"]').removeAttribute('aria-disabled');
     window.PureLeeUI.modal.close(modal, restoreFocus);
     return true;
   }
@@ -189,7 +194,7 @@
       'Service: ' + service,
       'Purifier brand/model: ' + (purifier || 'Not specified'),
       'Area/Pincode: ' + area,
-      'Preferred time: ' + (preferredTime || 'Flexible')
+      'Preferred time (IST): ' + (preferredTime || 'Flexible')
     ].join('\n');
   }
 
@@ -197,10 +202,17 @@
     event.preventDefault();
     var form = event.currentTarget;
     var status = form.querySelector('[data-pl-service-status]');
+    var button = form.querySelector('[type="submit"]');
+    if (!modalIsOpen || button.hasAttribute('aria-disabled')) return;
+    var revision = serviceRevision;
+    button.setAttribute('aria-disabled', 'true');
     var copied = await window.PureLeeBusinessContact.copyText(serviceDraft(form));
-    status.textContent = copied
-      ? 'Service draft copied. Call PureLee to arrange the visit.'
-      : 'Copying is unavailable. Call PureLee to arrange service.';
+    if (revision !== serviceRevision) return;
+    status.textContent = (copied ? 'Draft copied. ' : 'Copy unavailable. ') +
+      'No request sent or visit booked. Call PureLee to arrange service.';
+    setTimeout(() => {
+      if (revision === serviceRevision) button.removeAttribute('aria-disabled');
+    }, 700);
   }
 
   function initialize() {
@@ -245,6 +257,8 @@
     if (form) {
       form.addEventListener('submit', handleServiceSubmit);
       form.addEventListener('input', function () {
+        serviceRevision++;
+        form.querySelector('[type="submit"]').removeAttribute('aria-disabled');
         form.querySelector('[data-pl-service-status]').textContent = '';
       });
       form.querySelector('button[type="submit"]').disabled = false;

@@ -38,7 +38,7 @@
   <link rel="stylesheet" href="assets/css/navigation.css"/>
   <link rel="stylesheet" href="assets/css/cart.css"/>
   <link rel="stylesheet" href="assets/css/wishlist-toast.css"/>
-  <link rel="stylesheet" href="assets/css/footer.css"/>
+  <link rel="stylesheet" href="assets/css/footer.css?v=support-6b"/>
   <link rel="stylesheet" href="assets/css/compare.css"/>
   <script src="https://unpkg.com/lucide@latest" defer></script>
   <script src="assets/js/business-contact.js" defer></script>
@@ -48,7 +48,7 @@
   <script src="assets/js/cart.js?v=coverage-4b" defer></script>
   <script src="assets/js/wishlist-toast.js" defer></script>
   <script src="assets/js/compare.js" defer></script>
-  <script src="assets/js/footer.js" defer></script>
+  <script src="assets/js/footer.js?v=support-6b" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -203,11 +203,11 @@
   <footer id="contact" class="pl-footer">
     <div class="pl-footer-container">
       <section class="pl-footer-callback" aria-labelledby="pl-footer-callback-title">
-        <div class="pl-footer-callback-copy"><span>Personal purifier guidance</span><h2 id="pl-footer-callback-title">Not sure which purifier suits your water TDS?</h2><p>Call PureLee for help choosing a purifier.</p><a class="pl-btn pl-btn-aqua pl-footer-callback-call" href="tel:+919040643642">Call +91 90406 43642</a></div>
+        <div class="pl-footer-callback-copy"><span>Personal purifier guidance</span><h2 id="pl-footer-callback-title">Not sure which purifier suits your water TDS?</h2><p>Call PureLee for help. A callback draft stays on this page and does not request a call.</p><a class="pl-btn pl-btn-aqua pl-footer-callback-call" href="tel:+919040643642">Call +91 90406 43642</a></div>
         <form class="pl-footer-callback-form" data-pl-callback-form hidden>
-          <label for="pl-callback-name">Name<input id="pl-callback-name" type="text" name="callbackName" autocomplete="name" placeholder="Your name" required aria-describedby="pl-callback-error"/></label>
-          <label for="pl-callback-phone">10-digit mobile number<input id="pl-callback-phone" type="tel" name="callbackPhone" inputmode="numeric" autocomplete="tel-national" placeholder="9876543210" pattern="[6-9][0-9]{9}" maxlength="10" required aria-describedby="pl-callback-error"/></label>
-          <button class="pl-btn pl-btn-aqua" type="submit"><i data-lucide="copy" aria-hidden="true"></i>Copy Callback Draft</button>
+          <label for="pl-callback-name">Name<input id="pl-callback-name" type="text" name="callbackName" maxlength="100" autocomplete="off" placeholder="Your name" required aria-describedby="pl-callback-error"/></label>
+          <label for="pl-callback-phone">10-digit mobile number<input id="pl-callback-phone" type="tel" name="callbackPhone" inputmode="numeric" autocomplete="off" placeholder="9876543210" pattern="[6-9][0-9]{9}" maxlength="10" required aria-describedby="pl-callback-error"/></label>
+          <button class="pl-btn pl-btn-aqua" type="submit"><i data-lucide="file-text" aria-hidden="true"></i>Preview callback draft</button>
           <p id="pl-callback-error" class="pl-footer-callback-error" data-pl-callback-error role="alert" aria-live="assertive" hidden></p>
           <p data-pl-callback-status role="status"></p>
         </form>

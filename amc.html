@@ -40,7 +40,8 @@
   <link rel="stylesheet" href="assets/css/wishlist-toast.css"/>
   <link rel="stylesheet" href="assets/css/quick-view.css?v=20261212-locality"/>
   <link rel="stylesheet" href="assets/css/amc.css?v=20261212-locality"/>
-  <link rel="stylesheet" href="assets/css/footer.css"/>
+  <link rel="stylesheet" href="assets/css/support-drafts.css?v=support-6b"/>
+  <link rel="stylesheet" href="assets/css/footer.css?v=support-6b"/>
   <script src="https://unpkg.com/lucide@latest" defer></script>
   <script src="assets/js/business-contact.js" defer></script>
   <script src="assets/js/ui-core.js?v=coverage-4b" defer></script>
@@ -50,8 +51,9 @@
   <script src="assets/js/cart.js?v=coverage-4b" defer></script>
   <script src="assets/js/wishlist-toast.js" defer></script>
   <script src="assets/js/scheduling.js?v=india-6a" defer></script>
-  <script src="assets/js/amc.js?v=india-6a" defer></script>
-  <script src="assets/js/footer.js" defer></script>
+  <script src="assets/js/support-drafts.js?v=support-6b" defer></script>
+  <script src="assets/js/amc.js?v=support-6b" defer></script>
+  <script src="assets/js/footer.js?v=support-6b" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -234,10 +236,11 @@
           <h2 id="pl-amc-plans-title">Choose a maintenance plan</h2>
           <p>Prices and inclusions are read from the same plan catalog used on the homepage. Ask PureLee to confirm covered parts, visit fees and model eligibility.</p>
           <div class="pl-amc-billing" data-amc-billing role="tablist" aria-label="Choose AMC billing duration">
-            <button type="button" role="tab" id="pl-amc-billing-1y" data-amc-billing-choice="1y" aria-selected="true" aria-controls="pl-amc-plan-grid">1-Year</button>
+            <button type="button" role="tab" data-support-start id="pl-amc-billing-1y" data-amc-billing-choice="1y" aria-selected="true" aria-controls="pl-amc-plan-grid">1-Year</button>
             <button type="button" role="tab" id="pl-amc-billing-2y" data-amc-billing-choice="2y" aria-selected="false" aria-controls="pl-amc-plan-grid" tabindex="-1">2-Year <span class="pl-amc-save-more">Save More</span></button>
           </div>
         </header>
+        <section class="pl-support-history" data-support-history="amc" hidden aria-label="Saved draft"></section>
         <div class="pl-amc-recent" data-amc-recent hidden aria-live="polite"></div>
         <div class="pl-amc-plan-grid" id="pl-amc-plan-grid" data-amc-plans role="tabpanel" aria-labelledby="pl-amc-billing-1y" aria-live="polite"></div>
         <p class="pl-amc-disclaimer">AMC coverage and visit charges are governed by the confirmed plan terms. Filter replacements, breakdown visits and electrical parts are not stated in the current catalog.</p>
@@ -319,12 +322,12 @@
     <button class="pl-amc-modal-backdrop" type="button" data-amc-close aria-label="Close AMC enrollment"></button>
     <section class="pl-amc-dialog" role="dialog" aria-modal="true" aria-labelledby="pl-amc-dialog-title" aria-describedby="pl-amc-dialog-description" tabindex="-1" data-amc-dialog>
       <div class="pl-amc-dialog-head">
-        <h2 id="pl-amc-dialog-title">Request AMC Enrollment</h2>
+        <h2 id="pl-amc-dialog-title">Prepare an AMC enquiry</h2>
         <button class="pl-amc-modal-close" type="button" data-amc-close aria-label="Close enrollment dialog"><i data-lucide="x" aria-hidden="true"></i></button>
       </div>
       <div class="pl-amc-dialog-body">
-        <div class="pl-amc-dialog-intro"><p class="pl-amc-kicker">Service availability by phone</p><p id="pl-amc-dialog-description">Share your purifier details. The team will confirm eligibility, coverage and charges before activation.</p></div>
-        <form class="pl-amc-form" data-amc-form novalidate>
+        <div class="pl-amc-dialog-intro"><p class="pl-amc-kicker">Service availability by phone</p><p id="pl-amc-dialog-description">Review your details before calling PureLee. Eligibility and charges need confirmation. This form cannot activate a plan.</p></div>
+        <form class="pl-amc-form" data-amc-form method="dialog" novalidate>
           <div class="pl-amc-form-grid">
             <div class="pl-amc-field"><label for="pl-amc-plan">Plan tier</label><select id="pl-amc-plan" data-amc-plan-select></select></div>
             <div class="pl-amc-field"><label for="pl-amc-billing">Billing duration</label><select id="pl-amc-billing" data-amc-billing-select><option value="1y">1 Year</option><option value="2y">2 Years</option></select></div>
@@ -355,7 +358,7 @@
             <div class="pl-amc-field"><label for="pl-amc-device">Smart Device ID <span class="pl-amc-optional">(optional)</span></label><input id="pl-amc-device" type="text" maxlength="40" placeholder="PL-RO-12345" aria-describedby="pl-amc-error-device"/><p class="pl-amc-error" id="pl-amc-error-device" data-amc-error="device" role="alert" hidden></p></div>
             <div class="pl-amc-field"><label for="pl-amc-date">Preferred inspection date (IST) <span aria-hidden="true">*</span></label><input id="pl-amc-date" type="date" required aria-describedby="pl-amc-error-date pl-amc-date-help"/><small id="pl-amc-date-help">Call to confirm the inspection and plan start date. A preference does not book a visit.</small><p class="pl-amc-error" id="pl-amc-error-date" data-amc-error="date" role="alert" hidden></p></div>
           </div>
-          <button class="pl-btn pl-btn-primary pl-amc-submit" type="submit"><i data-lucide="shield-check" aria-hidden="true"></i>Save Enrollment Draft</button>
+          <button class="pl-btn pl-btn-primary pl-amc-submit" type="submit"><i data-lucide="shield-check" aria-hidden="true"></i>Preview AMC draft</button>
         </form>
         <section class="pl-amc-receipt" data-amc-receipt hidden aria-live="polite" aria-labelledby="pl-amc-receipt-title"></section>
       </div>
@@ -365,11 +368,11 @@
   <footer id="contact" class="pl-footer">
     <div class="pl-footer-container">
       <section class="pl-footer-callback" aria-labelledby="pl-footer-callback-title">
-        <div class="pl-footer-callback-copy"><span>Personal purifier guidance</span><h2 id="pl-footer-callback-title">Not sure which purifier suits your water TDS?</h2><p>Call PureLee for help choosing a purifier.</p><a class="pl-btn pl-btn-aqua pl-footer-callback-call" href="tel:+919040643642">Call +91 90406 43642</a></div>
+        <div class="pl-footer-callback-copy"><span>Personal purifier guidance</span><h2 id="pl-footer-callback-title">Not sure which purifier suits your water TDS?</h2><p>Call PureLee for help. A callback draft stays on this page and does not request a call.</p><a class="pl-btn pl-btn-aqua pl-footer-callback-call" href="tel:+919040643642">Call +91 90406 43642</a></div>
         <form class="pl-footer-callback-form" data-pl-callback-form hidden>
-          <label for="pl-callback-name">Name<input id="pl-callback-name" type="text" name="callbackName" autocomplete="name" placeholder="Your name" required aria-describedby="pl-callback-error"/></label>
-          <label for="pl-callback-phone">10-digit mobile number<input id="pl-callback-phone" type="tel" name="callbackPhone" inputmode="numeric" autocomplete="tel-national" placeholder="9876543210" pattern="[6-9][0-9]{9}" maxlength="10" required aria-describedby="pl-callback-error"/></label>
-          <button class="pl-btn pl-btn-aqua" type="submit"><i data-lucide="copy" aria-hidden="true"></i>Copy Callback Draft</button>
+          <label for="pl-callback-name">Name<input id="pl-callback-name" type="text" name="callbackName" maxlength="100" autocomplete="off" placeholder="Your name" required aria-describedby="pl-callback-error"/></label>
+          <label for="pl-callback-phone">10-digit mobile number<input id="pl-callback-phone" type="tel" name="callbackPhone" inputmode="numeric" autocomplete="off" placeholder="9876543210" pattern="[6-9][0-9]{9}" maxlength="10" required aria-describedby="pl-callback-error"/></label>
+          <button class="pl-btn pl-btn-aqua" type="submit"><i data-lucide="file-text" aria-hidden="true"></i>Preview callback draft</button>
           <p id="pl-callback-error" class="pl-footer-callback-error" data-pl-callback-error role="alert" aria-live="assertive" hidden></p>
           <p data-pl-callback-status role="status"></p>
         </form>
@@ -385,7 +388,7 @@
           <li><a href="shop.html?category=smart-ro#products">500-Series Smart RO</a></li><li><a href="shop.html?category=copper-alkaline#products">Aqua 4070 Copper</a></li><li><a href="shop.html?category=classic-ro#products">Classic RO</a></li><li><a href="shop.html?category=spares#products">6-Stage Replacement Filters</a></li><li><a href="index.html#commercial">UV &amp; Commercial RO Plants</a></li><li><a href="compare.html">Compare Purifiers</a></li>
         </ul></nav>
         <nav class="pl-footer-column" aria-label="Support links"><h2 id="pl-footer-support-title">Services &amp; Support</h2><ul class="pl-footer-links">
-          <li><a href="quiz.html">Find My Purifier</a></li><li><a href="services.html#service-types">Installation &amp; Repair</a></li><li><a href="index.html#smart-iot">Smart IoT Overview</a></li><li><a href="amc.html#plans">AMC Plans</a></li><li><a href="services.html#book-service">Book a Technician</a></li>
+          <li><a href="quiz.html">Find My Purifier</a></li><li><a href="services.html#service-types">Installation &amp; Repair</a></li><li><a href="index.html#smart-iot">Smart IoT Overview</a></li><li><a href="amc.html#plans">AMC Plans</a></li><li><a href="services.html#book-service">Request a Technician</a></li>
         </ul></nav>
         <section class="pl-footer-column" aria-labelledby="pl-footer-store-title"><h2 id="pl-footer-store-title">PureLee Helpline</h2><ul class="pl-footer-store-lines">
           <li><i data-lucide="map-pin" aria-hidden="true"></i><span>Srikakulam, Andhra Pradesh</span></li><li><i data-lucide="phone" aria-hidden="true"></i><span>Helpline: <a href="tel:+919040643642">+91 90406 43642</a></span></li>          <li><a class="pl-footer-link-button" href="tel:+919040643642"><i data-lucide="map-pin" aria-hidden="true"></i>Call for directions</a></li>

@@ -31,7 +31,7 @@
     { id: 'pl-checkout-name', validate: function (value) { return value.trim() ? '' : 'Enter your full name.'; } },
     { id: 'pl-checkout-phone', validate: function (value) { return /^[6-9][0-9]{9}$/.test(value.trim()) ? '' : 'Enter a valid 10-digit Indian mobile number.'; } },
     { id: 'pl-checkout-email', validate: function (value) { return !value.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()) ? '' : 'Enter a valid email address or leave this optional field blank.'; } },
-    { id: 'pl-checkout-pincode', validate: function (value) { return checkPincode(value).error || ''; } },
+    { id: 'pl-checkout-pincode', validate: function (value) { return checkoutCoverageError(checkPincode(value)); } },
     { id: 'pl-checkout-address', validate: function (value) { return value.trim() ? '' : 'Enter your house, flat and street address.'; } },
     { id: 'pl-checkout-city', validate: function (value) { return value.trim() ? '' : 'Enter your city or town.'; } },
     { id: 'pl-checkout-state', validate: function (value) { return value.trim() ? '' : 'Enter your state.'; } }
@@ -153,17 +153,14 @@
       selectedTime: selectedTime,
       selectedSource: selectedSource,
       fields: {},
-      paymentMethod: 'installation'
+      preferencePin: valueOf('pl-checkout-pincode'),
+      paymentMethod: paymentMethodKey()
     };
     fieldRules.forEach(function (rule) {
       draft.fields[rule.id] = valueOf(rule.id);
     });
     var notes = document.getElementById('pl-checkout-notes');
     draft.fields['pl-checkout-notes'] = notes ? notes.value : '';
-    var payment = document.querySelector('[name="pl-checkout-payment"]:checked');
-    if (payment) {
-      draft.paymentMethod = payment.value;
-    }
     return draft;
   }
 
@@ -193,6 +190,10 @@
     if (waterSources.some(function (source) { return source.id === draft.selectedSource; })) {
       selectedSource = draft.selectedSource;
     }
+    // Older drafts included automatic dates and payment choices. Keep the address,
+    // but only restore explicit preferences for the same, re-evaluated PIN.
+    var result = ui.evaluatePincode(valueOf('pl-checkout-pincode'));
+    if (draft.preferencePin !== result.pincode || checkoutCoverageError(result)) return;
     if (dateOption(draft.selectedDate)) {
       selectedDate = draft.selectedDate;
     }
@@ -206,7 +207,19 @@
         payment.checked = true;
       }
     }
-    selectedTime = typeof draft.selectedTime === 'string' ? draft.selectedTime : '';
+    if (selectedDate && availableTimeWindows(selectedDate).some(slot => slot.id === draft.selectedTime)) {
+      selectedTime = draft.selectedTime;
+    } else if (currentStep === 3) {
+      currentStep = 2;
+    }
+  }
+
+  function checkoutCoverageError(result) {
+    var totals = cart.getTotals();
+    var required = [];
+    if (totals.hasPurifier || totals.hasSpares) required.push('delivery');
+    if (totals.hasAmc) required.push('amc');
+    return ui.coverageError(result, required);
   }
 
   function setPincodeResult(result) {
@@ -220,7 +233,7 @@
       return;
     }
     resultNode.hidden = false;
-    resultNode.classList.toggle('is-error', !result.valid);
+    resultNode.classList.toggle('is-error', Boolean(checkoutCoverageError(result)));
     resultNode.innerHTML = result.valid
       ? '<i data-lucide="map-pin" aria-hidden="true"></i><span><strong>' +
         escapeHtml(result.region) +
@@ -392,15 +405,17 @@
   }
 
   function timeListMarkup() {
+    if (!selectedDate) return '<p>Choose a preferred date first.</p>';
     var available = availableTimeWindows(selectedDate);
     if (!available.some(function (slot) { return slot.id === selectedTime; })) {
-      selectedTime = available.length ? available[0].id : '';
+      selectedTime = '';
     }
+    if (!available.length) return '<p>No time windows remain today. Choose another date.</p>';
     return timeWindows.map(function (slot) {
       var enabled = available.some(function (candidate) { return candidate.id === slot.id; });
       return '<button class="pl-checkout-time-card" type="button" role="radio" data-checkout-time="' +
         escapeHtml(slot.id) + '" aria-checked="' + String(slot.id === selectedTime) +
-        '" tabindex="' + (slot.id === selectedTime ? '0' : '-1') + '"' +
+        '" tabindex="' + (slot.id === (selectedTime || available[0].id) ? '0' : '-1') + '"' +
         (enabled ? '' : ' disabled') + '>' +
         '<i data-lucide="' + escapeHtml(slot.icon) + '" aria-hidden="true"></i>' +
         '<span><strong>' + escapeHtml(slot.label) + '</strong><small>' +
@@ -418,6 +433,8 @@
       });
     }
     if (timeGroup) {
+      timeGroup.removeAttribute('aria-invalid');
+      document.querySelector('[data-checkout-slot-error]').hidden = true;
       var restoreTimeFocus = timeGroup.contains(document.activeElement) && document.activeElement !== timeGroup;
       timeGroup.innerHTML = timeListMarkup();
       if (restoreTimeFocus) timeGroup.querySelector('[aria-checked="true"]')?.focus();
@@ -448,11 +465,6 @@
     });
   }
 
-  function paymentLabel() {
-    var payment = document.querySelector('[name="pl-checkout-payment"]:checked');
-    return payment ? paymentMethods[payment.value] || paymentMethods.installation : paymentMethods.installation;
-  }
-
   function slotSummary() {
     var option = dateOption(selectedDate);
     var time = timeWindows.filter(function (slot) {
@@ -481,7 +493,9 @@
     var addressNode = document.querySelector('[data-checkout-review-address]');
     var slotNode = document.querySelector('[data-checkout-review-slot]');
     if (addressNode) {
+      var coverage = ui.evaluatePincode(valueOf('pl-checkout-pincode'));
       addressNode.textContent = fullAddress() || 'Complete your delivery address in Step 1.';
+      if (coverage.valid) addressNode.textContent += ' · ' + coverage.region + '. ' + coverage.detail;
     }
     if (slotNode) {
       var slot = slotSummary();
@@ -595,14 +609,10 @@
     var slotHeading = document.querySelector('[data-checkout-slot-heading]');
     var slotCopy = document.querySelector('[data-checkout-slot-copy]');
     if (slotHeading) {
-      slotHeading.textContent = totals.hasPurifier
-        ? 'Preferred Delivery & Installation Window'
-        : 'Preferred Delivery or Visit Window';
+      slotHeading.textContent = 'Preferred Date and Time';
     }
     if (slotCopy) {
-      slotCopy.textContent = totals.hasPurifier
-        ? 'Choose a preferred date and time. Call PureLee to confirm availability.'
-        : 'Choose a preferred delivery or visit window. Call PureLee to confirm availability.';
+      slotCopy.textContent = 'This is a preference only. Call PureLee to confirm availability and charges.';
     }
     renderRecentOrder();
     if (hasItems) {
@@ -657,7 +667,7 @@
 
   function paymentMethodKey() {
     var selected = document.querySelector('[name="pl-checkout-payment"]:checked');
-    return selected ? selected.value : 'installation';
+    return selected ? selected.value : '';
   }
 
   function sourceLabel(sourceId) {
@@ -723,7 +733,7 @@
         notes: slot.notes
       },
       paymentMethod: selectedPayment,
-      paymentLabel: paymentMethods[selectedPayment] || paymentMethods.installation,
+      paymentLabel: paymentMethods[selectedPayment] || 'Confirm by phone',
       items: details,
       totals: {
         itemCount: totals.itemCount,
@@ -817,7 +827,7 @@
           '<br>Mobile: +91 ' + escapeHtml(customer.phone) +
           (customer.email ? '<br>Email: ' + escapeHtml(customer.email) : '') +
         '</p></section>' +
-        '<section class="pl-order-confirm-card"><h3>Delivery &amp; installation slot</h3><p>' +
+        '<section class="pl-order-confirm-card"><h3>Preferred date and time</h3><p>' +
           escapeHtml(slot.dateLabel) + '<br>' + escapeHtml(slot.timeLabel) +
           '<br>Water source: ' + escapeHtml(slot.source) +
           (slot.notes ? '<br>Technician note: ' + escapeHtml(slot.notes) : '') +
@@ -906,16 +916,21 @@
     if (!(target instanceof Element)) {
       return;
     }
+    if (target.matches('input, textarea')) setFieldError(target.id, '');
     if (target.id === 'pl-checkout-pincode') {
       var pin = target.value.trim();
-      if (pin.length === 6) {
-        checkPincode(pin);
+      if (selectedDate || selectedTime) {
+        selectedDate = selectedTime = '';
+        updateSlotMarkup();
+      }
+      document.querySelectorAll('[name="pl-checkout-payment"]').forEach(input => { input.checked = false; });
+      if (pin.length >= 6) {
+        if (checkoutCoverageError(checkPincode(pin))) target.setAttribute('aria-invalid', 'true');
       } else {
         setPincodeResult(null);
       }
     }
     if (target.matches('input, textarea')) {
-      setFieldError(target.id, '');
       renderReview();
       saveDraft();
     }
@@ -951,6 +966,7 @@
     }
     var dateButton = target.closest('[data-checkout-date]');
     if (dateButton) {
+      if (selectedDate !== dateButton.getAttribute('data-checkout-date')) selectedTime = '';
       selectedDate = dateButton.getAttribute('data-checkout-date');
       updateSlotMarkup();
       saveDraft();
@@ -1023,13 +1039,12 @@
       return;
     }
     dateOptions = buildDateOptions();
-    selectedDate = dateOptions[0].key;
     restoreDraft();
     updateSourceButtons();
-    var savedPin = ui.storage.get('pl_pincode', '');
+    var saved = ui.savedCoverage();
     var pinField = document.getElementById('pl-checkout-pincode');
-    if (pinField && !pinField.value && typeof savedPin === 'string') {
-      pinField.value = savedPin;
+    if (pinField && !pinField.value && saved) {
+      pinField.value = saved.pincode;
     }
     if (pinField && pinField.value) {
       setPincodeResult(ui.evaluatePincode(pinField.value));

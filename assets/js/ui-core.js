@@ -112,6 +112,22 @@
     return { valid: true, pincode, state, services, region, detail: details.join(' ') };
   }
 
+  function savedCoverage() {
+    const result = evaluatePincode(storage.get('pl_pincode', ''));
+    return result.valid ? result : null;
+  }
+
+  // A phone-confirmed draft is possible while a decision is pending.
+  // A specific refusal only blocks requests that need that service.
+  function coverageError(result, required) {
+    if (!result.valid) return result.error;
+    const blocked = required.filter(key => result.services[key] === 'unavailable');
+    return blocked.length
+      ? 'Unavailable for this pincode: ' + blocked.map(key => serviceNames[key]).join(', ') +
+        '. Call PureLee to discuss alternatives.'
+      : '';
+  }
+
   function checkPincode(pin) {
     const result = evaluatePincode(pin);
     if (result.valid && !storage.set('pl_pincode', result.pincode)) {
@@ -266,6 +282,8 @@
     debounce: debounce,
     storage: storage,
     evaluatePincode,
+    savedCoverage,
+    coverageError,
     checkPincode,
     modal,
     measureLayer

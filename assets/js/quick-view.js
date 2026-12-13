@@ -127,8 +127,9 @@
         escapeHtml(result.error) + '</p>';
     }
     return '<div class="pl-qv-delivery-result" role="status"><strong>' +
-      escapeHtml(result.region) + '</strong><span><a href="' + window.PureLeeBusinessContact.tel +
-      '">Call PureLee</a> to confirm delivery and service for this pincode.</span></div>';
+      escapeHtml(result.region) + '</strong><span>' + escapeHtml(result.detail) +
+      ' <a href="' + window.PureLeeBusinessContact.tel + '">' +
+      escapeHtml(window.PureLeeBusinessContact.display) + '</a></span></div>';
   }
 
   function ensureModal() {
@@ -159,8 +160,8 @@
     var mrp = Number(product.mrp);
     var price = Number(product.price);
     var discount = catalog.getDiscountPercent(product);
-    var pinValue = checkedPincode ? checkedPincode.pincode :
-      ui && ui.storage ? ui.storage.get('pl_pincode', '') : '';
+    checkedPincode = checkedPincode || ui.savedCoverage();
+    var pinValue = checkedPincode ? checkedPincode.pincode : '';
     var gallery = images.length > 1
       ? '<div role="group" class="pl-qv-thumbnails" aria-label="Product images">' +
         images.map(function (src, index) {
@@ -223,10 +224,10 @@
             : '') +
           '<section class="pl-qv-delivery" aria-label="Delivery and installation availability">' +
             '<label for="pl-qv-pincode">Enter pincode for delivery &amp; installation</label>' +
-            '<div class="pl-qv-pin-controls"><input id="pl-qv-pincode" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="6" pattern="[1-9][0-9]{5}" value="' + escapeHtml(pinValue) + '" placeholder="6-digit pincode"' +
+            '<div class="pl-qv-pin-controls"><input id="pl-qv-pincode" aria-describedby="pl-qv-coverage" type="text" inputmode="numeric" autocomplete="postal-code" pattern="[1-9][0-9]{5}" value="' + escapeHtml(pinValue) + '" placeholder="6-digit pincode"' +
               (checkedPincode && !checkedPincode.valid ? ' aria-invalid="true"' : '') + '/>' +
               '<button type="button" data-qv-check-pin>Check</button></div>' +
-            '<div data-qv-delivery-result>' + deliveryResultMarkup(checkedPincode) + '</div>' +
+            '<div id="pl-qv-coverage" data-qv-delivery-result>' + deliveryResultMarkup(checkedPincode) + '</div>' +
           '</section>' +
         '</div>' +
       '</div>';
@@ -260,6 +261,7 @@
     var input = content.querySelector('#pl-qv-pincode');
     if (input) {
       input.setAttribute('aria-invalid', String(!result.valid));
+      if (!result.valid) input.focus();
     }
   }
 

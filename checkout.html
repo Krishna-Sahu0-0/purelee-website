@@ -43,13 +43,13 @@
   <link rel="stylesheet" href="assets/css/footer.css"/>
   <script src="https://unpkg.com/lucide@latest" defer></script>
   <script src="assets/js/business-contact.js" defer></script>
-  <script src="assets/js/ui-core.js?v=coverage-4a" defer></script>
+  <script src="assets/js/ui-core.js?v=coverage-4b" defer></script>
   <script src="assets/js/products-data.js?v=20261212-locality" defer></script>
   <script src="assets/js/navigation.js" defer></script>
-  <script src="assets/js/quick-view.js?v=20261212-locality" defer></script>
-  <script src="assets/js/cart.js?v=20261212-locality" defer></script>
+  <script src="assets/js/quick-view.js?v=coverage-4b" defer></script>
+  <script src="assets/js/cart.js?v=coverage-4b" defer></script>
   <script src="assets/js/wishlist-toast.js" defer></script>
-  <script src="assets/js/checkout.js?v=coverage-4a" defer></script>
+  <script src="assets/js/checkout.js?v=coverage-4b" defer></script>
   <script src="assets/js/footer.js" defer></script>
   <script type="application/ld+json">
   {
@@ -171,11 +171,11 @@
         </nav>
         <div class="pl-checkout-hero-copy">
           <h1 id="pl-checkout-title" data-checkout-hero-title>Secure Checkout</h1>
-          <p class="pl-checkout-intro">Share delivery details, choose a service window and confirm your preferred local payment option.</p>
+          <p class="pl-checkout-intro">Share your address and preferred time. Call PureLee to confirm availability, charges and payment options.</p>
         </div>
         <ol class="pl-checkout-stepper" aria-label="Checkout progress" hidden>
           <li class="is-active" data-checkout-step-indicator="1" aria-current="step"><span class="pl-checkout-step-marker">1</span><span class="pl-checkout-step-label">Address</span></li>
-          <li data-checkout-step-indicator="2"><span class="pl-checkout-step-marker">2</span><span class="pl-checkout-step-label">Installation Slot</span></li>
+          <li data-checkout-step-indicator="2"><span class="pl-checkout-step-marker">2</span><span class="pl-checkout-step-label">Preferred Time</span></li>
           <li data-checkout-step-indicator="3"><span class="pl-checkout-step-marker">3</span><span class="pl-checkout-step-label">Payment &amp; Confirm</span></li>
         </ol>
       </div>
@@ -206,7 +206,7 @@
           <section class="pl-checkout-step" data-checkout-step-panel="1" aria-labelledby="pl-checkout-step1-title">
             <header class="pl-checkout-step-heading">
               <span class="pl-checkout-step-icon"><i data-lucide="map-pin" aria-hidden="true"></i></span>
-              <div><h2 id="pl-checkout-step1-title" tabindex="-1">Contact &amp; Delivery Address</h2><p>We use these details to coordinate your delivery and local service.</p></div>
+              <div><h2 id="pl-checkout-step1-title" tabindex="-1">Contact &amp; Delivery Address</h2><p>We use these details to check delivery and service availability.</p></div>
             </header>
             <div class="pl-checkout-fields">
               <div class="pl-checkout-field">
@@ -229,11 +229,11 @@
               <div class="pl-checkout-field">
                 <label for="pl-checkout-pincode">6-digit delivery pincode <span aria-hidden="true">*</span></label>
                 <div class="pl-checkout-pin-row">
-                  <input id="pl-checkout-pincode" name="pincode" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="6" pattern="[1-9][0-9]{5}" required aria-describedby="pl-checkout-error-pincode pl-checkout-pin-help" placeholder="6-digit pincode"/>
+                  <input id="pl-checkout-pincode" name="pincode" type="text" inputmode="numeric" autocomplete="postal-code" pattern="[1-9][0-9]{5}" required aria-describedby="pl-checkout-error-pincode pl-checkout-pin-help pl-checkout-pin-result" placeholder="6-digit pincode"/>
                 </div>
                 <span class="pl-checkout-field-help" id="pl-checkout-pin-help"><a href="tel:+919040643642">Call PureLee</a> to confirm delivery and installation for your pincode.</span>
                 <p class="pl-checkout-field-error" data-checkout-error="pl-checkout-pincode" id="pl-checkout-error-pincode" role="alert" hidden></p>
-                <div class="pl-checkout-pin-result" data-checkout-pin-result role="status" aria-live="polite" hidden></div>
+                <div id="pl-checkout-pin-result" class="pl-checkout-pin-result" data-checkout-pin-result role="status" aria-live="polite" hidden></div>
               </div>
               <div class="pl-checkout-field-grid is-address">
                 <div class="pl-checkout-field">
@@ -261,14 +261,14 @@
             </div>
             <div class="pl-checkout-actions">
               <a class="pl-btn pl-checkout-back" href="shop.html"><i data-lucide="arrow-left" aria-hidden="true"></i>Return to Shop</a>
-              <button class="pl-btn pl-btn-primary" type="button" data-checkout-next>Continue to Installation Slot<i data-lucide="arrow-right" aria-hidden="true"></i></button>
+              <button class="pl-btn pl-btn-primary" type="button" data-checkout-next>Continue to Preferred Time<i data-lucide="arrow-right" aria-hidden="true"></i></button>
             </div>
           </section>
 
           <section class="pl-checkout-step" data-checkout-step-panel="2" aria-labelledby="pl-checkout-step2-title" hidden>
             <header class="pl-checkout-step-heading">
               <span class="pl-checkout-step-icon"><i data-lucide="calendar-clock" aria-hidden="true"></i></span>
-              <div><h2 id="pl-checkout-step2-title" data-checkout-slot-heading tabindex="-1">Preferred Delivery &amp; Installation Window</h2><p data-checkout-slot-copy>Choose a preferred date and time. Call PureLee to confirm availability.</p></div>
+              <div><h2 id="pl-checkout-step2-title" data-checkout-slot-heading tabindex="-1">Preferred Date and Time</h2><p data-checkout-slot-copy>Choose a preferred date and time. Call PureLee to confirm availability.</p></div>
             </header>
             <div class="pl-checkout-fields">
               <div class="pl-checkout-field">
@@ -313,15 +313,15 @@
               </div>
               <div class="pl-checkout-review-pill">
                 <i data-lucide="calendar-clock" aria-hidden="true"></i>
-                <div class="pl-checkout-review-copy"><strong>Installation / delivery slot</strong><span data-checkout-review-slot></span></div>
+                <div class="pl-checkout-review-copy"><strong>Preferred date and time</strong><span data-checkout-review-slot></span></div>
                 <button type="button" data-checkout-edit="2">Edit</button>
               </div>
             </div>
             <fieldset class="pl-checkout-fields pl-checkout-payment-fieldset">
-              <legend class="pl-checkout-field-label">Payment preference</legend>
+              <legend class="pl-checkout-field-label">Payment preference (optional)</legend>
               <div class="pl-checkout-payment-options">
                 <label class="pl-checkout-payment-card">
-                  <input type="radio" name="pl-checkout-payment" value="installation" checked/>
+                  <input type="radio" name="pl-checkout-payment" value="installation"/>
                   <span><strong>Prefer to pay on installation or delivery</strong><small>Confirm available payment options by phone</small></span>
                 </label>
                 <label class="pl-checkout-payment-card">

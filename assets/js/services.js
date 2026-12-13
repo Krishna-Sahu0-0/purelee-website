@@ -328,15 +328,19 @@
     if (!list) {
       return;
     }
+    if (!selectedDate) {
+      list.innerHTML = '<p class="pl-srv-field-help">Choose a preferred date first.</p>';
+      return;
+    }
     var options = availableTimes(selectedDate);
     if (!options.some(function (item) { return item.id === selectedTime; })) {
-      selectedTime = options.length ? options[0].id : '';
+      selectedTime = '';
     }
-    list.innerHTML = options.map(function (item) {
+    list.innerHTML = options.map(function (item, index) {
       var selected = selectedTime === item.id;
       return '<button class="pl-srv-time-card" type="button" role="radio" data-srv-time="' +
         escapeHtml(item.id) + '" aria-checked="' + String(selected) + '" tabindex="' +
-        (selected ? '0' : '-1') + '">' +
+        (selected || (!selectedTime && index === 0) ? '0' : '-1') + '">' +
         '<strong>' + escapeHtml(item.label) + '</strong><span>' + escapeHtml(item.hours) +
         '</span></button>';
     }).join('');
@@ -366,10 +370,8 @@
 
   function initializeDates() {
     dateOptions = buildDateOptions();
-    selectedDate = dateOptions.filter(function (option) {
-      return availableTimes(option.key).length > 0;
-    })[0].key;
-    selectedTime = availableTimes(selectedDate)[0].id;
+    selectedDate = '';
+    selectedTime = '';
     renderDates();
     renderTimes();
   }
@@ -384,7 +386,7 @@
       node.textContent = result && result.error ? result.error : 'Enter a valid 6-digit Indian pincode.';
       node.classList.add('is-error');
       node.hidden = false;
-      if (field && field.value.trim().length === 6) {
+      if (field && field.value.trim().length >= 6) {
         field.setAttribute('aria-invalid', 'true');
       }
       return;
@@ -465,11 +467,9 @@
       name, name);
     check('phone', /^[6-9][0-9]{9}$/.test(phoneValue) ? '' : 'Enter a valid 10-digit Indian mobile number.',
       phone, phone);
-    check('pincode', pinResult.valid ? '' : 'Enter a valid 6-digit Indian pincode.',
-      pin, pin);
-    if (pinResult.valid) {
-      showPincodeResult(pinResult);
-    }
+    if (pinResult.valid) showPincodeResult(pinResult);
+    var required = serviceValue === 'Installation' ? 'installation' : 'service';
+    check('pincode', ui.coverageError(pinResult, [required]), pin, pin);
     check('address', address && address.value.trim() ? '' : 'Enter your street address or area.',
       address, address);
     check('date', dateOptions.some(function (option) { return option.key === selectedDate; }) ? '' : 'Choose a visit date.',
@@ -738,6 +738,7 @@
     }
     var dateButton = target.closest('[data-srv-date]');
     if (dateButton && !dateButton.disabled) {
+      if (selectedDate !== dateButton.getAttribute('data-srv-date')) selectedTime = '';
       selectedDate = dateButton.getAttribute('data-srv-date');
       updateDateButtons();
       renderTimes();
@@ -797,7 +798,7 @@
     }
     if (target.id === 'pl-srv-pincode') {
       clearError('pincode');
-      if (target.value.trim().length === 6) {
+      if (target.value.trim().length >= 6) {
         checkPincode(target.value);
       } else {
         target.removeAttribute('aria-invalid');
@@ -823,6 +824,7 @@
   function handleChange(event) {
     if (event.target && event.target.matches('[data-srv-service]')) {
       clearError('service');
+      clearError('pincode');
     }
   }
 
@@ -838,10 +840,10 @@
     renderSpares();
     initializeDates();
     var pinField = document.getElementById('pl-srv-pincode');
-    var savedPin = ui && ui.storage ? ui.storage.get('pl_pincode', '') : '';
-    if (pinField && typeof savedPin === 'string' && /^[1-9][0-9]{5}$/.test(savedPin)) {
-      pinField.value = savedPin;
-      checkPincode(savedPin);
+    var saved = ui.savedCoverage();
+    if (pinField && saved) {
+      pinField.value = saved.pincode;
+      showPincodeResult(saved);
     }
     var queryService = new URLSearchParams(window.location.search).get('service');
     var resolvedService = resolveService(queryService);

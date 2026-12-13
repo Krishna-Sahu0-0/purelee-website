@@ -62,10 +62,6 @@
     }
   }
 
-  function readPincode() {
-    return ui && ui.storage ? ui.storage.get('pl_pincode', '') : '';
-  }
-
   function getImages(item) {
     var source = item.images || {};
     var result = [];
@@ -198,20 +194,22 @@
       return '<p class="pl-pdp-pin-result is-error" role="alert">' + escapeHtml(result.error) + '</p>';
     }
     return '<div class="pl-pdp-pin-result" role="status"><strong>' +
-      escapeHtml(result.region) + '</strong><span><a href="' + window.PureLeeBusinessContact.tel +
-      '">Call PureLee</a> to confirm delivery and service for this pincode.</span></div>';
+      escapeHtml(result.region) + '</strong><span>' + escapeHtml(result.detail) +
+      ' <a href="' + window.PureLeeBusinessContact.tel + '">' +
+      escapeHtml(window.PureLeeBusinessContact.display) + '</a></span></div>';
   }
 
   function pincodeMarkup() {
-    var pin = checkedPincode ? checkedPincode.pincode : readPincode();
+    checkedPincode = checkedPincode || ui.savedCoverage();
+    var pin = checkedPincode ? checkedPincode.pincode : '';
     return '<section class="pl-pdp-delivery" aria-labelledby="pl-pdp-delivery-title">' +
       '<div class="pl-pdp-delivery-heading"><i data-lucide="map-pin" aria-hidden="true"></i>' +
       '<h2 id="pl-pdp-delivery-title">Delivery &amp; installation</h2></div>' +
       '<p>Enter a pincode and call to confirm delivery and installation.</p>' +
       '<div class="pl-pdp-pin-controls"><label class="pl-sr-only" for="pl-pdp-pincode">6-digit delivery pincode</label>' +
-      '<input id="pl-pdp-pincode" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="6" pattern="[1-9][0-9]{5}" placeholder="Enter 6-digit pincode" value="' + escapeHtml(pin) + '"/>' +
+      '<input id="pl-pdp-pincode" aria-describedby="pl-pdp-coverage" type="text" inputmode="numeric" autocomplete="postal-code" pattern="[1-9][0-9]{5}" placeholder="Enter 6-digit pincode" value="' + escapeHtml(pin) + '"/>' +
       '<button type="button" data-pdp-check-pin>Check</button></div>' +
-      '<div data-pdp-pin-result>' + pinResultMarkup(checkedPincode) + '</div></section>';
+      '<div id="pl-pdp-coverage" data-pdp-pin-result>' + pinResultMarkup(checkedPincode) + '</div></section>';
   }
 
   function renderSummary() {
@@ -266,7 +264,7 @@
         '<div><i data-lucide="shield-check" aria-hidden="true"></i><span>1-Yr Warranty</span></div>' +
         '<div><i data-lucide="wrench" aria-hidden="true"></i><span>Ask about installation</span></div>' +
         '<div><i data-lucide="droplets" aria-hidden="true"></i><span>Genuine 6-Stage Spares</span></div>' +
-        '<div><i data-lucide="phone" aria-hidden="true"></i><span>Direct Local Helpline</span></div>' +
+        '<div><i data-lucide="phone" aria-hidden="true"></i><span>PureLee Helpline</span></div>' +
       '</div></section>';
   }
 
@@ -286,9 +284,9 @@
           ? '<aside class="pl-pdp-iot-card"><i data-lucide="activity" aria-hidden="true"></i><div><h3>Smart IoT cloud monitoring</h3><p>View live TDS and individual filter health for the six-stage system, with rated filter life from 3,500 L to 7,000 L depending on stage.</p><a href="smart-purifier.html">Explore the Smart Purifier Portal <span aria-hidden="true">→</span></a></div></aside>'
           : '') + '</div>';
     }
-    return '<div class="pl-pdp-installation"><h3>Local support, clearly explained</h3>' +
+    return '<div class="pl-pdp-installation"><h3>Delivery and installation enquiries</h3>' +
       '<p>Call PureLee to confirm installation, delivery timing and water testing for your pincode.</p>' +
-      '<p>Includes the listed 1-year product warranty. Ask our local technicians about annual maintenance plans and compatible replacement filters.</p>' +
+      '<p>Includes the listed 1-year product warranty. Ask PureLee about annual maintenance plans and compatible replacement filters.</p>' +
       '<a class="pl-btn pl-btn-outline" href="index.html#amc">Explore AMC Plans</a></div>';
   }
 
@@ -544,6 +542,7 @@
     var input = document.getElementById('pl-pdp-pincode');
     if (input) {
       input.setAttribute('aria-invalid', String(!result.valid));
+      if (!result.valid) input.focus();
     }
   }
 

@@ -338,9 +338,8 @@
   }
 
   function pincodeLabel() {
-    var pin = ui && ui.storage ? ui.storage.get('pl_pincode', '') : '';
-    pin = typeof pin === 'string' ? pin.trim() : '';
-    return /^[1-9][0-9]{5}$/.test(pin) ? 'Pincode ' + pin + ' · Availability unconfirmed' : '';
+    var coverage = ui.savedCoverage();
+    return coverage ? 'Pincode ' + coverage.pincode + ' · ' + coverage.region + '. ' + coverage.detail : '';
   }
 
   function recommendAmcPlan() {
@@ -479,11 +478,10 @@
   function renderDetails(totals) {
     var pin = pincodeLabel();
     var savings = Math.max(0, totals.mrpTotal - totals.subtotal);
-    var installation = totals.hasPurifier ? 'FREE' : totals.itemCount ? 'Standard' : 'Included';
     return '<div role="group" class="pl-cart-summary" aria-label="Price breakdown">' +
         '<div class="pl-cart-summary-row"><span>Items Subtotal</span><strong>' + formatPrice(totals.subtotal) + '</strong></div>' +
         '<div class="pl-cart-summary-row is-saving"><span>Total Savings</span><strong>−' + formatPrice(savings) + '</strong></div>' +
-        '<div class="pl-cart-summary-row"><span>Installation</span><strong>' + installation + '</strong></div></div>' +
+        '<div class="pl-cart-summary-row"><span>Delivery &amp; service charges</span><strong>Confirm by phone</strong></div></div>' +
       (pin ? '<p class="pl-cart-pincode">' + escapeHtml(pin) + '</p>' : '');
   }
 
@@ -498,7 +496,7 @@
       ? '<a class="pl-btn pl-cart-call" href="' + window.PureLeeBusinessContact.tel +
         '"><i data-lucide="phone" aria-hidden="true"></i>Call About Your Cart</a>'
       : '';
-    return '<div class="pl-cart-summary-row is-total"><span>Order Total</span><strong>' + formatPrice(totals.subtotal) + '</strong></div>' +
+    return '<div class="pl-cart-summary-row is-total"><span>Item Total</span><strong>' + formatPrice(totals.subtotal) + '</strong></div>' +
       '<div class="pl-cart-actions">' + checkoutAction + callAction + continueButton + '</div>';
   }
 

@@ -552,6 +552,11 @@
       button.setAttribute('aria-pressed', 'false');
     });
     resetFormErrors();
+    var saved = ui.savedCoverage();
+    if (saved) {
+      document.getElementById('pl-amc-pincode').value = saved.pincode;
+      showPincodeResult(saved);
+    }
     var receipt = document.querySelector('[data-amc-receipt]');
     if (form) {
       form.hidden = false;
@@ -663,7 +668,7 @@
       node.textContent = result && result.error ? result.error : 'Enter a valid 6-digit Indian pincode.';
       node.hidden = false;
       node.classList.add('is-error');
-      if (field && field.value.trim().length === 6) {
+      if (field && field.value.trim().length >= 6) {
         field.setAttribute('aria-invalid', 'true');
       }
       return;
@@ -704,9 +709,8 @@
     check('name', name && name.value.trim() ? '' : 'Enter your full name.', name);
     check('phone', phone && /^[6-9][0-9]{9}$/.test(phone.value.trim())
       ? '' : 'Enter a valid 10-digit Indian mobile number.', phone);
-    check('pincode', pinCheck.valid ? '' : 'Enter a valid 6-digit Indian pincode.',
-      pin);
-    showPincodeResult(pinCheck);
+    if (pinCheck.valid) showPincodeResult(pinCheck);
+    check('pincode', ui.coverageError(pinCheck, ['amc']), pin);
     check('brand', selectedBrand ? '' : 'Choose the purifier brand and model.',
       document.querySelector('[data-amc-brands]'));
     var deviceValue = device ? device.value.trim() : '';
@@ -953,7 +957,7 @@
     var target = event.target;
     if (target.id === 'pl-amc-pincode') {
       clearError('pincode');
-      if (target.value.trim().length === 6) {
+      if (target.value.trim().length >= 6) {
         checkPincode(target.value);
       } else {
         target.removeAttribute('aria-invalid');

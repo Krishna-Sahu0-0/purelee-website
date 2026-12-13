@@ -61,3 +61,14 @@ test('restoration is read-only and an explicit check saves only the PIN', () => 
   evaluatePincode('760001');
   assert.deepEqual([...saved], [['pl_pincode', '"123456"']]);
 });
+
+test('explicit denials apply only to the services requested in a draft', () => {
+  const { evaluatePincode, coverageError } = loadUI();
+  const fixture = { '123456': { delivery: true, service: false, amc: false } };
+  const result = evaluatePincode('123456', fixture);
+  assert.equal(coverageError(result, ['delivery']), '');
+  assert.equal(coverageError(result, ['installation']), '');
+  assert.match(coverageError(result, ['delivery', 'amc']), /AMC/);
+  assert.match(coverageError(result, ['service']), /technician visits/);
+  assert.match(coverageError(evaluatePincode('12345'), ['service']), /6-digit/);
+});

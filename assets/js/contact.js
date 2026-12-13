@@ -1,12 +1,10 @@
 (() => {
   'use strict';
 
-  const { storage, checkPincode } = window.PureLeeUI;
+  const { storage, savedCoverage, checkPincode } = window.PureLeeUI;
   const { copyText } = window.PureLeeBusinessContact;
   const inquiryKey = 'pl_contact_inquiries';
-  const pincodeKey = 'pl_pincode';
   const timeZone = 'Asia/Kolkata';
-  const pincodePattern = /^[1-9]\d{5}$/;
   const referencePattern = /^PL-INQ-\d{8}-[A-HJ-NP-Z2-9]{4}$/;
   const referenceAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const arrowSteps = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 };
@@ -67,7 +65,7 @@
       ['Name', inquiry.name],
       ['Mobile', inquiry.mobile],
       ['Email', inquiry.email],
-      ['Pincode & Zone', inquiry.pincode + ' · ' + inquiry.region],
+      ['Pincode & availability', inquiry.pincode + ' · ' + inquiry.region],
       ['Model / Device ID', inquiry.model],
       ['Preferred Mode', inquiry.mode],
       ['Message', inquiry.message]
@@ -112,16 +110,16 @@
     let checkedPin = '';
     let checkedCoverage;
 
-    function renderCoverage() {
+    function renderCoverage(restored) {
       const pin = pincode.value.trim();
       if (pin !== checkedPin) {
         checkedPin = pin;
-        checkedCoverage = pin ? checkPincode(pin) : undefined;
+        checkedCoverage = pin ? restored || checkPincode(pin) : undefined;
       }
       coverage.hidden = !checkedCoverage;
       if (checkedCoverage) {
         const result = checkedCoverage;
-        coverage.dataset.state = result.valid ? 'valid' : 'invalid';
+        coverage.dataset.state = result.state;
         coverage.querySelector('[data-contact-coverage-title]').textContent = result.valid ? result.region : result.error;
         coverage.querySelector('[data-contact-coverage-detail]').textContent = result.valid
           ? result.detail
@@ -252,10 +250,10 @@
     const initialTopic = Array.from(topicGroup.querySelectorAll('[role="radio"]')).find(radio => radio.value === topic);
     if (initialTopic) activateRadio(initialTopic);
 
-    const savedPin = storage?.get(pincodeKey, '');
-    if (typeof savedPin === 'string' && pincodePattern.test(savedPin)) {
-      pincode.value = savedPin;
-      renderCoverage();
+    const previous = savedCoverage();
+    if (previous) {
+      pincode.value = previous.pincode;
+      renderCoverage(previous);
     }
     renderRecent(readInquiries()[0]);
 

@@ -43,13 +43,13 @@
   <link rel="stylesheet" href="assets/css/footer.css"/>
   <script src="https://unpkg.com/lucide@latest" defer></script>
   <script src="assets/js/business-contact.js" defer></script>
-  <script src="assets/js/ui-core.js?v=coverage-4a" defer></script>
+  <script src="assets/js/ui-core.js?v=coverage-4b" defer></script>
   <script src="assets/js/products-data.js?v=20261212-locality" defer></script>
   <script src="assets/js/navigation.js" defer></script>
-  <script src="assets/js/quick-view.js?v=20261212-locality" defer></script>
-  <script src="assets/js/cart.js?v=20261212-locality" defer></script>
+  <script src="assets/js/quick-view.js?v=coverage-4b" defer></script>
+  <script src="assets/js/cart.js?v=coverage-4b" defer></script>
   <script src="assets/js/wishlist-toast.js" defer></script>
-  <script src="assets/js/contact.js?v=20261212-locality" defer></script>
+  <script src="assets/js/contact.js?v=coverage-4b" defer></script>
   <script src="assets/js/footer.js" defer></script>
   <script type="application/ld+json">
   {
@@ -276,9 +276,9 @@
             </div>
             <div class="pl-contact-field">
               <label for="pl-contact-pincode">6-Digit Pincode</label>
-              <input id="pl-contact-pincode" name="pincode" inputmode="numeric" autocomplete="postal-code" maxlength="6" required aria-describedby="pl-contact-pincode-error"/>
+              <input id="pl-contact-pincode" name="pincode" inputmode="numeric" autocomplete="postal-code" required aria-describedby="pl-contact-pincode-error pl-contact-coverage"/>
               <p class="pl-field-error" id="pl-contact-pincode-error" role="alert"></p>
-              <div class="pl-contact-coverage" aria-live="polite" aria-atomic="true" hidden>
+              <div id="pl-contact-coverage" class="pl-contact-coverage" aria-live="polite" aria-atomic="true" hidden>
                 <strong data-contact-coverage-title></strong>
                 <p data-contact-coverage-detail></p>
               </div>

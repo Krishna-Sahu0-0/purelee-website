@@ -289,19 +289,14 @@ body {
 
 body {
   --pl-overlay-gap: 10px;
-  --pl-tray-bottom: 20px;
+  --pl-tray-bottom: max(20px, env(safe-area-inset-bottom));
   --pl-tray-clearance: 0px;
-  --pl-toast-reserve: min(190px, var(--pl-latest-toast-height, 0px));
   --pl-overlay-bottom: calc(var(--pl-tray-bottom) + var(--pl-tray-clearance));
   --pl-toast-room: calc(100dvh - var(--pl-header-height, 0px) - var(--pl-overlay-bottom) - var(--pl-overlay-gap));
 }
 
 body.has-compare-tray {
   --pl-tray-clearance: calc(var(--pl-compare-tray-height, 0px) + var(--pl-overlay-gap));
-}
-
-body[data-pl-modal-open] {
-  --pl-toast-reserve: 0px;
 }
 
 html:has(> body[data-pl-modal-open]) {

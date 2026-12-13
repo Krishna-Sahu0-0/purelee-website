@@ -565,7 +565,7 @@
   }
 }
 
-@media (max-height: 350px), (max-width: 300px) {
+@media (max-height: 490px), (max-width: 300px) {
   .pl-cart-scroll {
     flex: 1 0 auto;
     overflow: visible;

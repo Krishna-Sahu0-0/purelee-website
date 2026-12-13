@@ -198,7 +198,8 @@
     if (product) {
       var image = product.images && product.images.primary;
       return '<div class="pl-compare-slot is-filled">' +
-        '<a href="' + escapeHtml(productUrl(product)) + '" class="pl-compare-slot-product">' +
+        '<a href="' + escapeHtml(productUrl(product)) + '" class="pl-compare-slot-product" aria-label="' +
+          escapeHtml(product.name) + '">' +
           (image ? '<img src="' + escapeHtml(image) + '" alt="" loading="lazy" decoding="async"/>' : '<span class="pl-compare-slot-placeholder" aria-hidden="true"></span>') +
           '<span>' + escapeHtml(product.shortName || product.name) + '</span>' +
         '</a>' +
@@ -253,6 +254,12 @@
       window.lucide.createIcons();
     }
     ui.measureLayer(tray, '--pl-compare-tray-height');
+    tray.addEventListener('focusin', function (event) {
+      var slot = event.target.closest('.pl-compare-slot');
+      if (slot && mobileTray.matches) {
+        slot.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' });
+      }
+    });
   }
 
   function renderTray() {
@@ -290,7 +297,7 @@
     if (focused && tray.hidden) ui.modal.restoreFocus(lastCompareTrigger);
     else if (focused && !focused.isConnected) {
       var next = tray.querySelector('[data-compare-remove]') || compareButton;
-      next?.focus({ preventScroll: true });
+      next?.focus();
     }
   }
 

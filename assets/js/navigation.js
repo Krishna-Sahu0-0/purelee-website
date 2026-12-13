@@ -49,6 +49,21 @@
     });
   }
 
+  // Native focus scrolling can run before the sticky buy bar or a notification appears.
+  function revealPageFocus(layerChanged) {
+    var control = document.activeElement;
+    if (!control?.matches(':focus-visible') || !control.closest('main, .pl-footer') ||
+        document.body.hasAttribute('data-pl-modal-open') || control.closest('.pl-sticky-buy, .pl-floating-tools')) return;
+    var bounds = control.getBoundingClientRect();
+    if (layerChanged && (bounds.bottom < 0 || bounds.top > window.innerHeight)) return;
+    var padding = getComputedStyle(document.documentElement);
+    var top = parseFloat(padding.scrollPaddingTop);
+    var bottom = window.innerHeight - parseFloat(padding.scrollPaddingBottom);
+    if (bounds.height <= bottom - top && (bounds.top < top || bounds.bottom > bottom)) {
+      control.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+    }
+  }
+
   function setCountBadge(selector, count, label) {
     document.querySelectorAll(selector).forEach(function (badge) {
       badge.textContent = count > 99 ? '99+' : String(count);
@@ -234,9 +249,17 @@
   function initializeNavigation() {
     if (header) {
       measureHeader();
+      document.addEventListener('focusin', function () {
+        window.requestAnimationFrame(function () { revealPageFocus(false); });
+      });
       if (window.ResizeObserver) {
         var headerObserver = new ResizeObserver(measureHeader);
         headerObserver.observe(header, { box: 'border-box' });
+        // The overlay manager writes measured heights to the root, including late-created layers.
+        var layerObserver = new MutationObserver(function () {
+          window.requestAnimationFrame(function () { revealPageFocus(true); });
+        });
+        layerObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
         if (shopControls) {
           headerObserver.observe(shopControls, { box: 'border-box' });
         }

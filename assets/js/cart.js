@@ -546,6 +546,7 @@
     backdrop.classList.add('is-open');
     render();
     drawer.scrollTop = 0;
+    drawer.scrollTop = 0;
     drawer.querySelector('.pl-cart-scroll').scrollTop = 0;
     window.PureLeeUI.modal.open(drawer, {
       backdrop, opener: triggerEl, initialFocus: '[data-pl-cart-close]', dismiss: close

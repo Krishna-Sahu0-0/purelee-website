@@ -12,15 +12,6 @@
   let toastStack;
   let drawer;
   let backdrop;
-  let stopMeasuringToast;
-
-  function measureLatestToast() {
-    stopMeasuringToast?.();
-    const latest = toastEntries.at(-1)?.card;
-    if (latest) stopMeasuringToast = ui.measureLayer(latest, '--pl-latest-toast-height');
-    else document.documentElement.style.removeProperty('--pl-latest-toast-height');
-  }
-
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
   const icon = name => `<i data-lucide="${name}" aria-hidden="true"></i>`;
@@ -42,11 +33,10 @@
       entry.card.classList.add('is-leaving');
       setTimeout(() => entry.card.remove(), 160);
     }
-    measureLatestToast();
   }
 
   function scheduleToast(entry) {
-    if (entry.timer !== null || entry.hovered || entry.card.contains(document.activeElement) || !toastEntries.includes(entry)) return;
+    if (entry.timer !== null || entry.hovered || toastStack.contains(document.activeElement) || !toastEntries.includes(entry)) return;
     entry.started = performance.now();
     entry.timer = setTimeout(() => dismissToast(entry), Math.max(0, entry.remaining));
   }
@@ -71,7 +61,19 @@
       toastStack.id = 'pl-toast-stack';
       toastStack.className = 'pl-toast-stack';
       toastStack.setAttribute('aria-label', 'Notifications');
+      toastStack.setAttribute('role', 'region');
+      toastStack.tabIndex = 0;
+      toastStack.addEventListener('focusin', () => toastEntries.forEach(pauseToast));
+      toastStack.addEventListener('focusout', () => queueMicrotask(() => toastEntries.forEach(scheduleToast)));
       ui.modal.setNotifications(toastStack);
+      ui.measureLayer(toastStack, '--pl-toast-stack-height');
+      if (window.ResizeObserver) {
+        // A drawer handoff or a change in available width can reflow the latest message.
+        const observer = new ResizeObserver(() => {
+          if (!toastStack.matches(':focus-within, :hover')) toastStack.scrollTop = toastStack.scrollHeight;
+        });
+        observer.observe(toastStack);
+      }
     }
 
     const key = options.id ?? message;
@@ -111,13 +113,10 @@
     card.querySelector('[data-toast-dismiss]').addEventListener('click', () => dismissToast(entry));
     card.addEventListener('pointerenter', () => { entry.hovered = true; pauseToast(entry); });
     card.addEventListener('pointerleave', () => { entry.hovered = false; scheduleToast(entry); });
-    card.addEventListener('focusin', () => pauseToast(entry));
-    card.addEventListener('focusout', () => queueMicrotask(() => scheduleToast(entry)));
     toastEntries.push(entry);
     toastStack.append(card);
     card.querySelector('[role="status"]').textContent = message;
     hydrate();
-    measureLatestToast();
     if (!toastStack.contains(document.activeElement)) toastStack.scrollTop = toastStack.scrollHeight;
     scheduleToast(entry);
   }

@@ -223,13 +223,15 @@
 .pl-toast-stack {
   position: fixed;
   z-index: 1050;
-  right: 16px;
+  right: max(16px, env(safe-area-inset-right));
   bottom: var(--pl-overlay-bottom);
   display: grid;
   align-content: start;
   gap: 10px;
   width: min(calc(100vw - 24px), 400px);
-  max-block-size: max(64px, var(--pl-toast-room));
+  /* Keep the stack scrollable without consuming the space for page controls. */
+  max-block-size: max(68px, min(20dvh, 156px, var(--pl-toast-room) - 114px));
+  scroll-padding: 4px;
   overflow: auto;
   overscroll-behavior: contain;
   padding: 4px;
@@ -239,14 +241,13 @@
 .pl-toast-stack:empty { display: none; }
 
 .pl-toast-stack.is-in-modal {
-  position: sticky;
-  z-index: 1;
-  inset: auto 0 0;
+  position: relative;
+  inset: auto;
   flex: none;
   width: auto;
-  max-block-size: 32dvh;
+  max-block-size: clamp(68px, 20dvh, 144px);
   margin: 0;
-  padding: 6px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) 8px;
+  padding: 6px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
 }
 .pl-toast {
   --pl-toast-accent: var(--pl-aqua-500);
@@ -270,7 +271,15 @@
 .pl-toast-warning { --pl-toast-accent: var(--pl-copper-100); }
 .pl-toast > svg { width: 18px; height: 18px; color: var(--pl-toast-accent); }
 .pl-toast-message { overflow-wrap: anywhere; }
-.pl-toast-actions { display: flex; gap: 2px; align-items: center; }
+.pl-toast-stack:focus-visible { outline: 2px solid var(--pl-blue-700); }
+.pl-toast-actions {
+  position: sticky;
+  bottom: 0;
+  align-self: end;
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
 .pl-toast button { padding: 0 6px; color: var(--pl-surface); background: transparent; }
 .pl-toast [data-toast-action] { color: var(--pl-navy-950); background: var(--pl-aqua-100); }
 .pl-toast [data-toast-dismiss] { font-size: 23px; }
@@ -293,17 +302,21 @@ body:has(.pl-toast-stack) .pl-nav-toast { display: none; }
     margin-inline: auto;
   }
   body:has(.pl-back-top.is-visible) .pl-toast-stack:not(.is-in-modal) {
-    right: 66px;
-    left: 12px;
+    right: calc(66px + env(safe-area-inset-right));
+    left: max(8px, env(safe-area-inset-left));
     width: auto;
     max-width: 400px;
   }
 }
 
 @media (max-width: 480px) {
-  .pl-toast:has([data-toast-action]) { grid-template-columns: 18px minmax(0, 1fr); }
+  .pl-toast:has([data-toast-action]) { grid-template-columns: 18px minmax(0, 1fr); gap: 4px; }
   .pl-toast:has([data-toast-action]) .pl-toast-message { grid-column: 1 / -1; grid-row: 1; }
-  .pl-toast:has([data-toast-action]) .pl-toast-actions { grid-column: 2; justify-self: end; }
+  .pl-toast:has([data-toast-action]) .pl-toast-actions {
+    position: static;
+    grid-column: 2;
+    justify-self: end;
+  }
 }
 
 @media (min-width: 1024px) {

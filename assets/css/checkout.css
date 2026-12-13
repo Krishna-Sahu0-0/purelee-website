@@ -869,7 +869,7 @@
   width: min(calc(100% - var(--pl-checkout-gutter) * 2), 820px);
   margin: 8px auto;
   padding: 20px 16px;
-  border: 1px solid #D1FAE5;
+  border: 1px solid var(--pl-slate-200);
   border-radius: var(--radius-2xl);
   background: white;
   box-shadow: var(--shadow-md);
@@ -883,14 +883,8 @@
   text-align: center;
 }
 
-.pl-order-confirm-icon {
-  border-color: #BBF7D0;
-  color: #15803D;
-  background: #DCFCE7;
-}
-
 .pl-order-confirm-header > p:first-of-type {
-  color: #15803D;
+  color: var(--pl-blue-700);
   font: 800 10px / 1.2 var(--font-body);
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -918,9 +912,9 @@
   gap: 8px;
   margin: 17px 0;
   padding: 12px;
-  border: 1px dashed #86EFAC;
+  border: 1px dashed #BAE6FD;
   border-radius: var(--radius-lg);
-  background: #F0FDF4;
+  background: #F0F9FF;
 }
 
 .pl-order-id-box span {
@@ -929,20 +923,27 @@
 }
 
 .pl-order-id-box strong {
-  color: #14532D;
+  color: var(--pl-navy-900);
   font: 800 var(--text-lg) / 1.2 var(--font-display);
   letter-spacing: 0.04em;
 }
 
-.pl-order-id-box button {
-  min-height: 44px;
-  padding: 0 10px;
-  border: 1px solid #BBF7D0;
-  border-radius: var(--radius-pill);
-  color: #166534;
-  background: white;
-  font: 700 var(--text-xs) / 1.2 var(--font-body);
-  cursor: pointer;
+.pl-request-copy {
+  margin-top: 12px;
+  font: 500 var(--text-sm) / 1.5 var(--font-body);
+  color: var(--pl-slate-600);
+}
+
+.pl-request-copy [role="status"]:not(:empty) {
+  margin-block: 8px;
+  font-weight: 700;
+  color: var(--pl-navy-900);
+}
+
+.pl-request-copy textarea {
+  width: 100%;
+  padding: 10px;
+  font: inherit;
 }
 
 .pl-order-confirm-grid {
@@ -1067,7 +1068,8 @@
     padding: 28px;
   }
 
-  .pl-order-confirm-grid {
+  .pl-order-confirm-grid,
+  .pl-order-confirm-actions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -1131,7 +1133,7 @@
   }
 
   body.pl-checkout-page .pl-order-confirm-actions,
-  body.pl-checkout-page .pl-order-id-box button {
+  body.pl-checkout-page .pl-request-copy {
     display: none !important;
   }
 }

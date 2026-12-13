@@ -8,13 +8,13 @@
   var selectedTime = '';
   var selectedSource = '';
   var dateOptions = [];
-  var confirmedOrder = null;
+  var reviewedRequest = null;
   var draftStorageNotified = false;
   var toastTimeout = 0;
   var paymentMethods = {
-    installation: 'Prefer to pay on installation or delivery',
-    upi: 'UPI preference',
-    assisted: 'Phone-assisted confirmation'
+    installation: 'Cash, if available',
+    upi: 'UPI, if available',
+    assisted: 'Discuss by phone'
   };
   var timeWindows = [
     { id: 'morning', label: 'Morning', hours: '9:00 AM – 12:00 PM', endHour: 12, icon: 'sunrise' },
@@ -389,7 +389,7 @@
     });
     var heroTitle = document.querySelector('[data-checkout-hero-title]');
     if (heroTitle) {
-      heroTitle.textContent = 'Secure Checkout';
+      heroTitle.textContent = 'Prepare an order request';
     }
   }
 
@@ -554,7 +554,7 @@
     }
   }
 
-  function orders() {
+  function legacyDrafts() {
     var stored = ui && ui.storage ? ui.storage.get('pl_orders', []) : [];
     return Array.isArray(stored) ? stored.filter(function (entry) {
       return entry && typeof entry.orderId === 'string';
@@ -566,7 +566,7 @@
     if (!container) {
       return;
     }
-    var recent = orders()[0];
+    var recent = legacyDrafts()[0];
     if (!recent) {
       container.hidden = true;
       container.innerHTML = '';
@@ -574,14 +574,14 @@
     }
     container.hidden = false;
     container.innerHTML =
-      '<h3>Your Recent Order Draft</h3>' +
-      '<p>Order ID: <strong>' + escapeHtml(recent.orderId) + '</strong><br>' +
-      'Order total: <strong>' + formatPrice(recent.totals && recent.totals.grandTotal || 0) + '</strong></p>' +
+      '<h3>Earlier draft on this browser</h3>' +
+      '<p>Local reference <strong>' + escapeHtml(recent.orderId) + '</strong><br>' +
+      'This browser has no information about order or payment status.</p>' +
       '<div class="pl-checkout-recent-actions">' +
         '<button class="pl-btn pl-btn-outline" type="button" data-checkout-copy-id="' +
-          escapeHtml(recent.orderId) + '"><i data-lucide="copy" aria-hidden="true"></i>Copy Order ID</button>' +
+          escapeHtml(recent.orderId) + '"><i data-lucide="copy" aria-hidden="true"></i>Copy reference</button>' +
         '<a class="pl-btn pl-btn-call" href="' + window.PureLeeBusinessContact.tel +
-          '"><i data-lucide="phone" aria-hidden="true"></i>Call to Confirm</a>' +
+          '"><i data-lucide="phone" aria-hidden="true"></i>Call to confirm</a>' +
       '</div>';
     if (window.lucide && typeof window.lucide.createIcons === 'function') {
       window.lucide.createIcons();
@@ -589,7 +589,7 @@
   }
 
   function renderCheckoutView() {
-    if (confirmedOrder || !cart) {
+    if (reviewedRequest || !cart) {
       return;
     }
     var layout = document.querySelector('[data-checkout-layout]');
@@ -721,7 +721,7 @@
     var customer = addressSnapshot();
     var selectedPayment = paymentMethodKey();
     var snapshot = {
-      orderId: generateOrderId(orders()),
+      orderId: generateOrderId(legacyDrafts()),
       createdAt: new Date().toISOString(),
       customer: customer,
       slot: {
@@ -749,36 +749,43 @@
     return freezeSnapshot(snapshot);
   }
 
-  function confirmOrder() {
-    if (!cart || cart.getTotals().itemCount === 0) {
-      notify('Your cart is empty. Add items before confirming your order.');
+  function reviewRequest() {
+    if (reviewedRequest) return false;
+    if (!cart || !cart.getTotals().itemCount) {
+      notify('Add items to your cart before reviewing a request.');
       renderCheckoutView();
       return false;
     }
-    if (!validateContactStep()) {
-      return false;
-    }
-    if (!validateSlotStep()) {
-      return false;
-    }
-    var snapshot = orderSnapshot();
-    var previousOrders = orders();
-    previousOrders.unshift(snapshot);
-    if (!ui || !ui.storage || !ui.storage.set('pl_orders', previousOrders.slice(0, 10))) {
-      notify('Your order could not be saved in this browser. Please keep this page open and contact PureLee to confirm.');
-      return false;
-    }
-    try {
-      window.sessionStorage.removeItem('pl_checkout_draft');
-    } catch (error) {
-      notify('Your order is saved, but this browser could not clear the checkout draft.');
-    }
-    confirmedOrder = snapshot;
-    if (!cart.clear()) {
-      notify('Your order is saved, but the cart could not be cleared. Please contact PureLee before placing another order.');
-    }
-    renderConfirmation(snapshot);
+    if (!validateContactStep() || !validateSlotStep()) return false;
+
+    reviewedRequest = orderSnapshot();
+    renderRequest(reviewedRequest);
     return true;
+  }
+
+  function closeReview() {
+    reviewedRequest = null;
+    var preview = document.querySelector('[data-order-confirm]');
+    preview.hidden = true;
+    preview.replaceChildren();
+    renderCheckoutView();
+  }
+
+  function requestText(request) {
+    var lines = [
+      'PureLee order enquiry · local draft ' + request.orderId,
+      'Please confirm stock, delivery and any extra charges for PIN ' + request.customer.pincode + '.'
+    ];
+    request.items.forEach(function (item) {
+      lines.push(item.qty + ' × ' + item.name + ' (' + item.sku + ') · ' + formatPrice(item.lineTotal));
+    });
+    lines.push(
+      'Item total ' + formatPrice(request.totals.subtotal),
+      'Preferred time ' + request.slot.dateLabel + ' · ' + request.slot.timeLabel,
+      'Payment preference only · ' + request.paymentLabel,
+      'Awaiting confirmation. No payment made through this page.'
+    );
+    return lines.join('\n');
   }
 
   function receiptItemMarkup(item) {
@@ -789,7 +796,7 @@
       formatPrice(item.lineTotal) + '</strong></div>';
   }
 
-  function renderConfirmation(order) {
+  function renderRequest(order) {
     var layout = document.querySelector('[data-checkout-layout]');
     var empty = document.querySelector('[data-checkout-empty]');
     var receipt = document.querySelector('[data-order-confirm]');
@@ -803,7 +810,7 @@
       return;
     }
     receipt.hidden = false;
-    document.querySelector('[data-checkout-hero-title]').textContent = 'Order Draft Saved';
+    document.querySelector('[data-checkout-hero-title]').textContent = 'Review your request';
     var stepper = document.querySelector('.pl-checkout-stepper');
     if (stepper) {
       stepper.hidden = true;
@@ -813,14 +820,13 @@
     var totals = order.totals;
     receipt.innerHTML =
       '<header class="pl-order-confirm-header">' +
-        '<span class="pl-order-confirm-icon"><i data-lucide="check" aria-hidden="true"></i></span>' +
-        '<p>Thank you for choosing PureLee</p>' +
-        '<h2 id="pl-order-confirm-title" tabindex="-1">Order draft saved</h2>' +
-        '<p class="pl-order-confirm-intro">Keep this reference and call PureLee to confirm stock, delivery and the requested service window.</p>' +
+        '<span class="pl-order-confirm-icon"><i data-lucide="file-text" aria-hidden="true"></i></span>' +
+        '<p>Local draft</p>' +
+        '<h2 id="pl-order-confirm-title" tabindex="-1">Order request · unsent</h2>' +
+        '<p class="pl-order-confirm-intro">PureLee has not received this request. No order, stock or time slot is confirmed. No payment has been taken.</p>' +
       '</header>' +
-      '<div class="pl-order-id-box"><span>Order ID</span><strong data-confirm-order-id>' +
-        escapeHtml(order.orderId) + '</strong><button type="button" data-checkout-copy-id="' +
-        escapeHtml(order.orderId) + '"><i data-lucide="copy" aria-hidden="true"></i>Copy Order ID</button></div>' +
+      '<div class="pl-order-id-box"><span>Local reference</span><strong data-confirm-order-id>' +
+        escapeHtml(order.orderId) + '</strong></div>' +
       '<div class="pl-order-confirm-grid">' +
         '<section class="pl-order-confirm-card"><h3>Delivery address</h3><p><strong>' +
           escapeHtml(customer.fullName) + '</strong><br>' + escapeHtml(customer.formatted) +
@@ -831,9 +837,9 @@
           escapeHtml(slot.dateLabel) + '<br>' + escapeHtml(slot.timeLabel) +
           '<br>Water source: ' + escapeHtml(slot.source) +
           (slot.notes ? '<br>Technician note: ' + escapeHtml(slot.notes) : '') +
-        '</p><p><strong>Payment:</strong> ' + escapeHtml(order.paymentLabel) + '</p></section>' +
+        '</p><p><strong>Payment preference:</strong> ' + escapeHtml(order.paymentLabel) + '</p></section>' +
       '</div>' +
-      '<section class="pl-order-confirm-card pl-order-items-card"><h3>Order items</h3>' +
+      '<section class="pl-order-confirm-card pl-order-items-card"><h3>Requested items</h3>' +
         '<div class="pl-order-confirm-items">' + order.items.map(receiptItemMarkup).join('') + '</div>' +
         '<div class="pl-order-confirm-totals">' +
           '<div class="pl-checkout-summary-total-row"><span>Items Subtotal</span><strong>' + formatPrice(totals.subtotal) + '</strong></div>' +
@@ -841,11 +847,19 @@
           '<div class="pl-checkout-summary-total-row is-grand"><span>Item Total</span><strong>' + formatPrice(totals.grandTotal) + '</strong></div>' +
         '</div>' +
       '</section>' +
+      '<p class="pl-order-confirm-intro">Call PureLee at <strong>' + window.PureLeeBusinessContact.display +
+        '</strong> to confirm availability, charges and payment options.</p>' +
       '<div class="pl-order-confirm-actions">' +
+        '<button class="pl-btn pl-btn-primary" type="button" data-copy-request><i data-lucide="copy" aria-hidden="true"></i>Copy order request</button>' +
         '<a class="pl-btn pl-btn-call" href="' + window.PureLeeBusinessContact.tel +
-          '"><i data-lucide="phone" aria-hidden="true"></i>Call to Confirm</a>' +
-        '<button class="pl-btn pl-btn-outline" type="button" data-checkout-print><i data-lucide="printer" aria-hidden="true"></i>Print / Save Receipt</button>' +
-        '<a class="pl-btn pl-btn-primary" href="shop.html"><i data-lucide="shopping-bag" aria-hidden="true"></i>Continue Shopping</a>' +
+          '"><i data-lucide="phone" aria-hidden="true"></i>Call to confirm</a>' +
+        '<button class="pl-btn pl-btn-outline" type="button" data-edit-request>Edit request</button>' +
+        '<button class="pl-btn pl-btn-outline" type="button" data-checkout-print><i data-lucide="printer" aria-hidden="true"></i>Print draft</button>' +
+      '</div>' +
+      '<div class="pl-request-copy">' +
+        '<p>Copy includes items, pincode and preferences. Your name, contact details, street address and notes stay out of the copied text.</p>' +
+        '<p role="status" data-copy-status></p>' +
+        '<textarea readonly hidden aria-label="Order request to copy manually" rows="7"></textarea>' +
       '</div>';
     if (window.lucide && typeof window.lucide.createIcons === 'function') {
       window.lucide.createIcons();
@@ -853,37 +867,22 @@
     scrollToCheckout();
   }
 
-  function copyFallback(value) {
-    var field = document.createElement('textarea');
-    field.value = value;
-    field.setAttribute('readonly', '');
-    field.style.position = 'fixed';
-    field.style.opacity = '0';
-    document.body.appendChild(field);
-    field.select();
-    var copied = false;
-    try {
-      copied = document.execCommand('copy');
-    } catch (error) {
-      copied = false;
-    }
-    field.remove();
-    if (copied) {
-      notify('Order ID copied.');
-    } else {
-      notify('Copy failed. Select and copy the Order ID shown on your receipt.');
-    }
-  }
-
-  function copyOrderId(orderId) {
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      navigator.clipboard.writeText(orderId).then(function () {
-        notify('Order ID copied.');
-      }).catch(function () {
-        copyFallback(orderId);
-      });
-    } else {
-      copyFallback(orderId);
+  async function copyRequest() {
+    var request = reviewedRequest;
+    if (!request) return;
+    var text = requestText(request);
+    var copied = await window.PureLeeBusinessContact.copyText(text);
+    if (request !== reviewedRequest) return;
+    var status = document.querySelector('[data-copy-status]');
+    var manual = document.querySelector('.pl-request-copy textarea');
+    manual.hidden = copied;
+    status.textContent = copied
+      ? 'Request copied. Nothing has been sent.'
+      : 'Copy unavailable. Select and copy the text below or call PureLee.';
+    if (!copied) {
+      manual.value = text;
+      manual.focus();
+      manual.select();
     }
   }
 
@@ -892,7 +891,7 @@
     var label = document.querySelector('[data-checkout-summary-label]');
     if (button && label) {
       var verb = button.getAttribute('aria-expanded') === 'true' ? 'Hide' : 'Show';
-      label.textContent = verb + ' Order Summary (' + count + (count === 1 ? ' item' : ' items') + ')';
+      label.textContent = verb + ' Item Summary (' + count + (count === 1 ? ' item' : ' items') + ')';
     }
   }
 
@@ -993,14 +992,24 @@
       toggleMobileSummary(summaryToggle);
       return;
     }
-    var confirmButton = target.closest('[data-checkout-confirm]');
-    if (confirmButton) {
-      confirmOrder();
+    if (target.closest('[data-checkout-confirm]')) {
+      reviewRequest();
+      return;
+    }
+    if (target.closest('[data-edit-request]')) {
+      closeReview();
+      scrollToCheckout();
+      return;
+    }
+    if (target.closest('[data-copy-request]')) {
+      copyRequest();
       return;
     }
     var copyButton = target.closest('[data-checkout-copy-id]');
     if (copyButton) {
-      copyOrderId(copyButton.getAttribute('data-checkout-copy-id'));
+      window.PureLeeBusinessContact.copyText(copyButton.dataset.checkoutCopyId).then(function (copied) {
+        notify(copied ? 'Local reference copied.' : 'Copy unavailable. Select the reference above.');
+      });
       return;
     }
     var printButton = target.closest('[data-checkout-print]');
@@ -1060,7 +1069,7 @@
         if (currentStep < 3) {
           goToStep(currentStep + 1);
         } else {
-          confirmOrder();
+          reviewRequest();
         }
       });
     }
@@ -1074,7 +1083,8 @@
     document.addEventListener('keydown', handleKeydown);
     document.querySelector('[data-checkout-date-list]')?.addEventListener('focusin', revealFocusedDate);
     window.addEventListener('purelee:cart-updated', function () {
-      renderCheckoutView();
+      if (reviewedRequest) closeReview();
+      else renderCheckoutView();
     });
   }
 
@@ -1082,7 +1092,8 @@
     goToStep: goToStep,
     scrollToCheckout: scrollToCheckout,
     checkPincode: checkPincode,
-    confirmOrder: confirmOrder
+    reviewRequest: reviewRequest,
+    confirmOrder: reviewRequest
   };
 
   if (document.readyState === 'loading') {

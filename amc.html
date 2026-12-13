@@ -49,7 +49,8 @@
   <script src="assets/js/quick-view.js?v=coverage-4b" defer></script>
   <script src="assets/js/cart.js?v=coverage-4b" defer></script>
   <script src="assets/js/wishlist-toast.js" defer></script>
-  <script src="assets/js/amc.js?v=coverage-4b" defer></script>
+  <script src="assets/js/scheduling.js?v=india-6a" defer></script>
+  <script src="assets/js/amc.js?v=india-6a" defer></script>
   <script src="assets/js/footer.js" defer></script>
   <script type="application/ld+json">
   {
@@ -352,7 +353,7 @@
           </fieldset>
           <div class="pl-amc-form-grid">
             <div class="pl-amc-field"><label for="pl-amc-device">Smart Device ID <span class="pl-amc-optional">(optional)</span></label><input id="pl-amc-device" type="text" maxlength="40" placeholder="PL-RO-12345" aria-describedby="pl-amc-error-device"/><p class="pl-amc-error" id="pl-amc-error-device" data-amc-error="device" role="alert" hidden></p></div>
-            <div class="pl-amc-field"><label for="pl-amc-date">Preferred start / inspection date <span aria-hidden="true">*</span></label><input id="pl-amc-date" type="date" required aria-describedby="pl-amc-error-date"/><p class="pl-amc-error" id="pl-amc-error-date" data-amc-error="date" role="alert" hidden></p></div>
+            <div class="pl-amc-field"><label for="pl-amc-date">Preferred inspection date (IST) <span aria-hidden="true">*</span></label><input id="pl-amc-date" type="date" required aria-describedby="pl-amc-error-date pl-amc-date-help"/><small id="pl-amc-date-help">Call to confirm the inspection and plan start date. A preference does not book a visit.</small><p class="pl-amc-error" id="pl-amc-error-date" data-amc-error="date" role="alert" hidden></p></div>
           </div>
           <button class="pl-btn pl-btn-primary pl-amc-submit" type="submit"><i data-lucide="shield-check" aria-hidden="true"></i>Save Enrollment Draft</button>
         </form>

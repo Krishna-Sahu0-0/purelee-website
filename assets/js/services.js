@@ -9,11 +9,10 @@
   var selectedDate = '';
   var selectedTime = '';
   var dateOptions = [];
-  var timeWindows = [
-    { id: 'morning', label: 'Morning', hours: '9:00 AM – 12:00 PM', endHour: 12 },
-    { id: 'afternoon', label: 'Afternoon', hours: '12:00 PM – 4:00 PM', endHour: 16 },
-    { id: 'evening', label: 'Evening', hours: '4:00 PM – 8:00 PM', endHour: 20 }
-  ];
+  var schedule = window.PureLeeSchedule;
+  var timeWindows = schedule.windows;
+  var availableTimes = schedule.remaining;
+  var checkSchedule;
   var serviceTypes = [
     'Installation',
     'Multi-Brand Repair',
@@ -238,49 +237,22 @@
     return '';
   }
 
-  function dateKey(date) {
-    return date.getFullYear() + '-' +
-      String(date.getMonth() + 1).padStart(2, '0') + '-' +
-      String(date.getDate()).padStart(2, '0');
-  }
-
-  function dateFromKey(key) {
-    var parts = String(key).split('-');
-    return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-  }
-
-  function buildDateOptions() {
-    var now = new Date();
-    var options = [];
-    for (var index = 0; index < 7; index += 1) {
-      var date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + index);
-      options.push({
-        key: dateKey(date),
-        weekday: new Intl.DateTimeFormat('en-IN', { weekday: 'short' }).format(date),
-        day: new Intl.DateTimeFormat('en-IN', { day: 'numeric' }).format(date),
-        month: new Intl.DateTimeFormat('en-IN', { month: 'short' }).format(date),
-        label: index === 0 ? 'Today' : index === 1 ? 'Tomorrow' : ''
-      });
+  function refreshDates() {
+    var focused = document.activeElement;
+    var key = focused?.dataset.srvDate;
+    var time = focused?.dataset.srvTime;
+    dateOptions = schedule.days();
+    if (!dateOptions.some(day => day.key === selectedDate && !day.ended)) {
+      selectedDate = selectedTime = '';
     }
-    return options;
-  }
-
-  function dateLabel(key) {
-    var date = dateFromKey(key);
-    return new Intl.DateTimeFormat('en-IN', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric'
-    }).format(date);
-  }
-
-  function availableTimes(key) {
-    var now = new Date();
-    var isToday = key === dateKey(now);
-    return timeWindows.filter(function (windowOption) {
-      return !isToday || now.getHours() < windowOption.endHour;
-    });
+    renderDates();
+    renderTimes();
+    if (key || time) {
+      var replacement = time
+        ? document.querySelector('[data-srv-time][tabindex="0"]')
+        : document.querySelector('[data-srv-date="' + key + '"]:enabled');
+      (replacement || document.querySelector('[data-srv-date]:enabled'))?.focus();
+    }
   }
 
   function renderDates() {
@@ -290,7 +262,7 @@
     }
     list.innerHTML = dateOptions.map(function (option) {
       return '<button class="pl-srv-date-card" type="button" data-srv-date="' +
-        escapeHtml(option.key) + '" aria-label="' + escapeHtml(dateLabel(option.key)) +
+        escapeHtml(option.key) + '" aria-label="' + escapeHtml(option.full + (option.ended ? ' · Ended' : '')) +
         '"><span>' + escapeHtml(option.weekday) +
         '</span><strong>' + escapeHtml(option.day) + '</strong><span>' + escapeHtml(option.month) +
         '</span>' + (option.label ? '<small>' + escapeHtml(option.label) + '</small>' : '') +
@@ -369,7 +341,7 @@
   }
 
   function initializeDates() {
-    dateOptions = buildDateOptions();
+    dateOptions = schedule.days();
     selectedDate = '';
     selectedTime = '';
     renderDates();
@@ -458,6 +430,7 @@
     var serviceValue = service ? service.value : '';
     var phoneValue = phone ? phone.value.trim() : '';
     var pinValue = pin ? pin.value.trim() : '';
+    checkSchedule();
     var pinResult = ui.checkPincode(pinValue);
     check('service', serviceTypes.indexOf(serviceValue) >= 0 ? '' : 'Choose a service type.',
       service, service);
@@ -472,12 +445,12 @@
     check('pincode', ui.coverageError(pinResult, [required]), pin, pin);
     check('address', address && address.value.trim() ? '' : 'Enter your street address or area.',
       address, address);
-    check('date', dateOptions.some(function (option) { return option.key === selectedDate; }) ? '' : 'Choose a visit date.',
+    check('date', dateOptions.some(function (option) { return option.key === selectedDate && !option.ended; }) ? '' : 'Choose a visit date.',
       document.querySelector('[data-srv-date-list]'),
       document.querySelector('[data-srv-date-list]'));
     check('time', availableTimes(selectedDate).some(function (option) { return option.id === selectedTime; })
       ? ''
-      : 'Choose an available service time window.',
+      : 'Choose a preferred time that has not ended in India.',
       document.querySelector('[data-srv-time-list]'),
       document.querySelector('[data-srv-time-list]'));
     if (firstInvalid && typeof firstInvalid.focus === 'function') {
@@ -498,14 +471,9 @@
     }) : [];
   }
 
-  function serviceDateCode(date) {
-    return date.getFullYear() + String(date.getMonth() + 1).padStart(2, '0') +
-      String(date.getDate()).padStart(2, '0');
-  }
-
   function generateTicketId(history) {
     var alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    var prefix = 'PL-SRV-' + serviceDateCode(new Date()) + '-';
+    var prefix = 'PL-SRV-' + schedule.indiaTime().today.replace(/-/g, '') + '-';
     var candidate = '';
     var attempts = 0;
     do {
@@ -541,9 +509,9 @@
       },
       slot: {
         date: selectedDate,
-        dateLabel: dateLabel(selectedDate),
+        dateLabel: dateOptions.find(day => day.key === selectedDate).full,
         time: selectedTime,
-        timeLabel: option ? option.label + ' · ' + option.hours : ''
+        timeLabel: option ? option.label + ' · ' + option.hours + ' IST' : ''
       }
     };
   }
@@ -839,6 +807,7 @@
   function initialize() {
     renderSpares();
     initializeDates();
+    checkSchedule = schedule.watch(refreshDates);
     var pinField = document.getElementById('pl-srv-pincode');
     var saved = ui.savedCoverage();
     if (pinField && saved) {

@@ -525,6 +525,11 @@
   font: 700 var(--text-xs) / 1.2 var(--font-body);
 }
 
+.pl-checkout-date-card:disabled {
+  background: var(--pl-slate-100);
+  cursor: not-allowed;
+}
+
 .pl-checkout-date-card[aria-pressed="true"] {
   border-color: var(--pl-aqua-500);
   background: var(--pl-aqua-100);

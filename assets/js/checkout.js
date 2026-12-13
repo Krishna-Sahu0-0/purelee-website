@@ -20,11 +20,11 @@
     upi: 'UPI, if available',
     assisted: 'Discuss by phone'
   };
-  var timeWindows = [
-    { id: 'morning', label: 'Morning', hours: '9:00 AM – 12:00 PM', endHour: 12, icon: 'sunrise' },
-    { id: 'afternoon', label: 'Afternoon', hours: '12:00 PM – 4:00 PM', endHour: 16, icon: 'sun' },
-    { id: 'evening', label: 'Evening', hours: '4:00 PM – 8:00 PM', endHour: 20, icon: 'sunset' }
-  ];
+  var schedule = window.PureLeeSchedule;
+  var timeWindows = schedule.windows;
+  var availableTimeWindows = schedule.remaining;
+  var buildDateOptions = schedule.days;
+  var checkSchedule;
   var waterSources = [
     { id: 'borewell', label: 'Borewell' },
     { id: 'municipal', label: 'Municipal / Tap' },
@@ -85,56 +85,32 @@
     return field ? field.value.trim() : '';
   }
 
-  function localDateKey(date) {
-    return date.getFullYear() + '-' +
-      String(date.getMonth() + 1).padStart(2, '0') + '-' +
-      String(date.getDate()).padStart(2, '0');
-  }
-
-  function dateFromKey(key) {
-    var parts = String(key).split('-').map(Number);
-    return new Date(parts[0], parts[1] - 1, parts[2]);
-  }
-
-  function buildDateOptions() {
-    var start = new Date();
-    start.setHours(0, 0, 0, 0);
-    var dates = [];
-    for (var index = 0; index < 7; index += 1) {
-      var date = new Date(start);
-      date.setDate(start.getDate() + index);
-      dates.push({
-        key: localDateKey(date),
-        weekday: new Intl.DateTimeFormat('en-IN', { weekday: 'short' }).format(date),
-        day: new Intl.DateTimeFormat('en-IN', { day: 'numeric' }).format(date),
-        month: new Intl.DateTimeFormat('en-IN', { month: 'short' }).format(date),
-        label: index === 0 ? 'Today' : index === 1 ? 'Tomorrow' : '',
-        full: new Intl.DateTimeFormat('en-IN', {
-          weekday: 'long',
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric'
-        }).format(date)
-      });
+  function refreshDates() {
+    var key = document.activeElement?.dataset.checkoutDate;
+    var hadTime = selectedTime;
+    dateOptions = buildDateOptions();
+    if (!dateOption(selectedDate)) selectedDate = selectedTime = '';
+    document.querySelector('[data-checkout-date-list]').replaceChildren();
+    updateSlotMarkup();
+    if (key) {
+      (document.querySelector('[data-checkout-date="' + key + '"]:enabled') ||
+        document.querySelector('[data-checkout-date]:enabled'))?.focus();
     }
-    return dates;
+    if (hadTime && !selectedTime) {
+      if (reviewedRequest) closeReview();
+      if (currentStep === 3) {
+        currentStep = 2;
+        renderSteps();
+        scrollToCheckout();
+      }
+      draftStatus('Your preferred time has ended in India. Choose a new time.', true);
+    }
   }
 
   function dateOption(key) {
     return dateOptions.filter(function (option) {
-      return option.key === key;
+      return option.key === key && !option.ended;
     })[0] || null;
-  }
-
-  function availableTimeWindows(dateKey) {
-    if (dateKey !== localDateKey(new Date())) {
-      return timeWindows.slice();
-    }
-    var now = new Date();
-    var currentMinute = now.getHours() * 60 + now.getMinutes();
-    return timeWindows.filter(function (slot) {
-      return currentMinute < slot.endHour * 60;
-    });
   }
 
   function draftStatus(message, warning) {
@@ -370,6 +346,7 @@
   }
 
   function validateSlotStep() {
+    checkSchedule();
     var dateIsValid = Boolean(dateOption(selectedDate));
     var times = availableTimeWindows(selectedDate);
     var timeIsValid = times.some(function (slot) {
@@ -381,12 +358,12 @@
       if (slotError) {
         slotError.hidden = false;
         slotError.textContent = dateIsValid
-          ? 'Choose an available delivery time window.'
+          ? 'Choose a preferred time that has not ended in India.'
           : 'Choose a delivery date.';
       }
       if (group) {
         group.setAttribute('aria-invalid', 'true');
-        focusField(2, dateIsValid ? group : document.querySelector('[data-checkout-date]'));
+        focusField(2, dateIsValid ? group : document.querySelector('[data-checkout-date]:enabled'));
       }
       return false;
     }
@@ -477,11 +454,12 @@
   function dateListMarkup() {
     return dateOptions.map(function (option) {
       return '<button class="pl-checkout-date-card" type="button" data-checkout-date="' +
-        escapeHtml(option.key) + '" aria-label="' + escapeHtml(option.full) +
+        escapeHtml(option.key) + (option.ended ? '" disabled' : '"') +
+        ' aria-label="' + escapeHtml(option.full + (option.ended ? ' · Ended' : '')) +
         '" aria-pressed="' + String(option.key === selectedDate) + '">' +
         '<span>' + escapeHtml(option.weekday) + '</span><strong>' + escapeHtml(option.day) +
         '</strong><span>' + escapeHtml(option.month) + '</span><small>' +
-        escapeHtml(option.label) + '</small></button>';
+        escapeHtml(option.ended ? 'Ended' : option.label) + '</small></button>';
     }).join('');
   }
 
@@ -500,7 +478,7 @@
         (enabled ? '' : ' disabled') + '>' +
         '<i data-lucide="' + escapeHtml(slot.icon) + '" aria-hidden="true"></i>' +
         '<span><strong>' + escapeHtml(slot.label) + '</strong><small>' +
-        escapeHtml(slot.hours) + (enabled ? '' : ' · Passed') + '</small></span></button>';
+        escapeHtml(slot.hours) + (enabled ? '' : ' · Ended') + '</small></span></button>';
     }).join('');
   }
 
@@ -518,7 +496,9 @@
       document.querySelector('[data-checkout-slot-error]').hidden = true;
       var restoreTimeFocus = timeGroup.contains(document.activeElement) && document.activeElement !== timeGroup;
       timeGroup.innerHTML = timeListMarkup();
-      if (restoreTimeFocus) timeGroup.querySelector('[aria-checked="true"]')?.focus();
+      if (restoreTimeFocus) {
+        (timeGroup.querySelector('[tabindex="0"]') || dateList.querySelector(':enabled'))?.focus();
+      }
     }
     if (window.lucide && typeof window.lucide.createIcons === 'function') {
       window.lucide.createIcons();
@@ -555,7 +535,7 @@
       date: option ? option.key : '',
       dateLabel: option ? option.full : '',
       time: time ? time.id : '',
-      timeLabel: time ? time.label + ' · ' + time.hours : '',
+      timeLabel: time ? time.label + ' · ' + time.hours + ' IST' : '',
       source: waterSources.filter(function (source) {
         return source.id === selectedSource;
       })[0]?.label || '',
@@ -701,14 +681,6 @@
     if (empty) {
       empty.hidden = hasItems;
     }
-    var slotHeading = document.querySelector('[data-checkout-slot-heading]');
-    var slotCopy = document.querySelector('[data-checkout-slot-copy]');
-    if (slotHeading) {
-      slotHeading.textContent = 'Preferred Date and Time';
-    }
-    if (slotCopy) {
-      slotCopy.textContent = 'This is a preference only. Call PureLee to confirm availability and charges.';
-    }
     renderRecentOrder();
     if (hasItems) {
       renderSummary();
@@ -733,14 +705,9 @@
     };
   }
 
-  function orderDate(date) {
-    return date.getFullYear() + String(date.getMonth() + 1).padStart(2, '0') +
-      String(date.getDate()).padStart(2, '0');
-  }
-
   function generateOrderId(existingOrders) {
     var characters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    var prefix = 'PL-' + orderDate(new Date()) + '-';
+    var prefix = 'PL-' + schedule.indiaTime().today.replace(/-/g, '') + '-';
     var candidate = '';
     var attempts = 0;
     do {
@@ -782,18 +749,6 @@
     return Object.freeze(value);
   }
 
-  function displayDate(isoDate) {
-    if (!isoDate) {
-      return '';
-    }
-    return new Intl.DateTimeFormat('en-IN', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric'
-    }).format(dateFromKey(isoDate));
-  }
-
   function orderSnapshot() {
     var details = cart.getDetailedItems().map(function (item) {
       return {
@@ -821,7 +776,7 @@
       customer: customer,
       slot: {
         date: slot.date,
-        dateLabel: displayDate(slot.date),
+        dateLabel: slot.dateLabel,
         time: slot.time,
         timeLabel: slot.timeLabel,
         source: sourceLabel(selectedSource),
@@ -968,6 +923,7 @@
   }
 
   async function copyRequest() {
+    checkSchedule();
     var request = reviewedRequest;
     if (!request || expireDraft()) return;
     var button = document.querySelector('[data-copy-request]');
@@ -1158,6 +1114,7 @@
       return;
     }
     dateOptions = buildDateOptions();
+    checkSchedule = schedule.watch(refreshDates);
     restoreDraft(false);
     updateSourceButtons();
     var saved = ui.savedCoverage();

@@ -431,17 +431,11 @@
     }) : [];
   }
 
-  function localDateCode(date) {
-    return String(date.getFullYear()) +
-      String(date.getMonth() + 1).padStart(2, '0') +
-      String(date.getDate()).padStart(2, '0');
-  }
-
   function createEnrollmentId(history) {
     var bytes = new Uint8Array(4);
     var candidate = '';
     var tries = 0;
-    var dateCode = localDateCode(new Date());
+    var dateCode = todayString().replace(/-/g, '');
     do {
       if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
         window.crypto.getRandomValues(bytes);
@@ -552,6 +546,7 @@
       button.setAttribute('aria-pressed', 'false');
     });
     resetFormErrors();
+    refreshMinimum();
     var saved = ui.savedCoverage();
     if (saved) {
       document.getElementById('pl-amc-pincode').value = saved.pincode;
@@ -716,8 +711,9 @@
     var deviceValue = device ? device.value.trim() : '';
     check('device', !deviceValue || /^PL-RO-[A-Z0-9-]+$/i.test(deviceValue)
       ? '' : 'Use a device ID beginning with PL-RO- or leave this optional field blank.', device);
+    refreshMinimum();
     var dateValue = date ? date.value : '';
-    check('date', dateValue && dateValue >= todayString() ? '' : 'Choose today or a future inspection date.', date);
+    check('date', dateValue && dateValue >= todayString() ? '' : 'Choose today or a later date in India.', date);
     check('plan', planSelect && getPlan(planSelect.value) ? '' : 'Choose an available AMC plan.', planSelect);
     check('billing', billingSelect && (billingSelect.value === '1y' || billingSelect.value === '2y')
       ? '' : 'Choose a billing duration.', billingSelect);
@@ -730,7 +726,11 @@
   }
 
   function todayString() {
-    return localDateCode(new Date()).replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3');
+    return window.PureLeeSchedule.indiaTime().today;
+  }
+
+  function refreshMinimum() {
+    document.getElementById('pl-amc-date').min = todayString();
   }
 
   function enrollmentRecord() {
@@ -1031,7 +1031,8 @@
     populatePlanSelect(selectedPlanId);
     var dateField = document.getElementById('pl-amc-date');
     if (dateField) {
-      dateField.min = todayString();
+      refreshMinimum();
+      window.PureLeeSchedule.watch(refreshMinimum);
     }
     updateModalPrice();
     renderRecent();

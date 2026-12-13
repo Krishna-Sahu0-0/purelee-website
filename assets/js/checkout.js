@@ -31,7 +31,7 @@
     { id: 'pl-checkout-name', validate: function (value) { return value.trim() ? '' : 'Enter your full name.'; } },
     { id: 'pl-checkout-phone', validate: function (value) { return /^[6-9][0-9]{9}$/.test(value.trim()) ? '' : 'Enter a valid 10-digit Indian mobile number.'; } },
     { id: 'pl-checkout-email', validate: function (value) { return !value.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()) ? '' : 'Enter a valid email address or leave this optional field blank.'; } },
-    { id: 'pl-checkout-pincode', validate: function (value) { return /^[1-9][0-9]{5}$/.test(value.trim()) ? '' : 'Enter a valid 6-digit Indian pincode.'; } },
+    { id: 'pl-checkout-pincode', validate: function (value) { return checkPincode(value).error || ''; } },
     { id: 'pl-checkout-address', validate: function (value) { return value.trim() ? '' : 'Enter your house, flat and street address.'; } },
     { id: 'pl-checkout-city', validate: function (value) { return value.trim() ? '' : 'Enter your city or town.'; } },
     { id: 'pl-checkout-state', validate: function (value) { return value.trim() ? '' : 'Enter your state.'; } }
@@ -263,12 +263,6 @@
         return;
       }
       var message = rule.validate(field.value);
-      if (rule.id === 'pl-checkout-pincode' && !message) {
-        var pinCheck = checkPincode(field.value);
-        if (!pinCheck.valid) {
-          message = pinCheck.error || 'Enter a valid 6-digit Indian pincode.';
-        }
-      }
       setFieldError(rule.id, message);
       if (message && !firstInvalid) {
         firstInvalid = field;
@@ -1036,11 +1030,9 @@
     var pinField = document.getElementById('pl-checkout-pincode');
     if (pinField && !pinField.value && typeof savedPin === 'string') {
       pinField.value = savedPin;
-      if (savedPin.length === 6) {
-        checkPincode(savedPin);
-      }
-    } else if (pinField && pinField.value.length === 6) {
-      checkPincode(pinField.value);
+    }
+    if (pinField && pinField.value) {
+      setPincodeResult(ui.evaluatePincode(pinField.value));
     }
     updateSlotMarkup();
     renderCheckoutView();

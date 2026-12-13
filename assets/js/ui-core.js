@@ -68,20 +68,56 @@
     }
   };
 
-  function checkPincode(pin) {
-    const pincode = String(pin ?? '').trim();
+  // Only owner-approved exact PINs belong here. For each service, true means
+  // covered, false means unavailable and an omitted decision needs confirmation.
+  const coveragePolicy = Object.freeze({
+  });
+  const serviceNames = {
+    delivery: 'delivery',
+    installation: 'installation',
+    service: 'technician visits',
+    amc: 'AMC'
+  };
+
+  // Pure lookup for saved PINs and drafts. 'valid' describes syntax only.
+  function evaluatePincode(pin, policy = coveragePolicy) {
+    const pincode = typeof pin === 'string' || typeof pin === 'number' ? String(pin).trim() : '';
     if (!/^[1-9]\d{5}$/.test(pincode)) {
-      return { valid: false, pincode, error: 'Enter a valid 6-digit Indian pincode.' };
+      return { valid: false, state: 'invalid', pincode, error: 'Enter a valid 6-digit Indian pincode.' };
     }
-    if (!storage.set('pl_pincode', pincode)) {
+
+    const row = policy[pincode];
+    const services = {};
+    const groups = { covered: [], unavailable: [], pending: [] };
+    for (const [key, label] of Object.entries(serviceNames)) {
+      const decision = row?.[key];
+      const state = decision === true ? 'covered' : decision === false ? 'unavailable' : 'pending';
+      services[key] = state;
+      groups[state].push(label);
+    }
+
+    const { covered, unavailable, pending } = groups;
+    const state = covered.length ? 'covered' : pending.length ? 'pending' : 'unavailable';
+    const region = covered.length ? 'Covered: ' + covered.join(', ') :
+      pending.length ? 'Availability unconfirmed' : 'Coverage unavailable';
+    const details = [];
+    if (unavailable.length) details.push('Unavailable: ' + unavailable.join(', ') + '.');
+    if (pending.length) {
+      details.push(covered.length || unavailable.length
+        ? 'Call PureLee to confirm ' + pending.join(', ') + '.'
+        : 'Call PureLee to confirm delivery and service for this pincode.');
+    } else if (covered.length) {
+      details.push('Call PureLee to confirm arrangements.');
+    }
+    return { valid: true, pincode, state, services, region, detail: details.join(' ') };
+  }
+
+  function checkPincode(pin) {
+    const result = evaluatePincode(pin);
+    if (result.valid && !storage.set('pl_pincode', result.pincode)) {
       window.PureLeeNav?.showToast('This pincode could not be saved in your browser.');
     }
-    return {
-      valid: true,
-      pincode,
-      region: 'Availability unconfirmed',
-      detail: 'Call PureLee to confirm delivery and service for this pincode.'
-    };
+    return result;
   }
 
   let activeModal;
@@ -229,6 +265,7 @@
     formatINR: formatINR,
     debounce: debounce,
     storage: storage,
+    evaluatePincode,
     checkPincode,
     modal,
     measureLayer

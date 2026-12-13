@@ -185,11 +185,6 @@
     }, 1400);
   }
 
-  function modelNumber(product) {
-    var match = product.sku.match(/(\d{3,4})/);
-    return match ? match[1] : product.shortName;
-  }
-
   function renderExplorer() {
     var root = document.querySelector('[data-pl-series-explorer]');
     var product = getProduct(selectedSeriesId);
@@ -201,12 +196,10 @@
     var saved = wishlistIds().indexOf(product.id) !== -1;
     var alt = product.images.alt || product.name;
     root.innerHTML =
-      '<div class="pl-series-visual" style="--swatch-accent:' + escapeHtml(product.swatchHex || '#60B6E5') + '">' +
-        '<span class="pl-series-model-pill">MODEL ' + escapeHtml(modelNumber(product)) + ' · SMART IoT</span>' +
+      '<div class="pl-series-visual">' +
         '<a class="pl-series-image-link" href="' + escapeHtml(productUrl(product)) + '" aria-label="' + escapeHtml('View details for ' + product.name) + '"><img class="pl-series-image" src="' + escapeHtml(product.images.primary) + '" alt="' + escapeHtml(alt) + '" loading="lazy" decoding="async"/></a>' +
       '</div>' +
       '<div class="pl-series-details">' +
-        '<span class="pl-series-eyebrow">PureLee 500-Series · 4 Signature Finishes</span>' +
         '<h3><a href="' + escapeHtml(productUrl(product)) + '">' + escapeHtml(product.name) + '</a></h3>' +
         '<p class="pl-series-description">' + escapeHtml(product.shortDesc) + '</p>' +
         '<div class="pl-series-price-row">' +
@@ -266,7 +259,11 @@
     if (activeCategory === 'all') {
       var combined = catalog.getFeatured().concat(catalog.getBestsellers());
       var ids = [];
-      return combined.filter(function (product) {
+      // Lead with model photography, then the series view and specification cards.
+      var order = { model: 0, lineup: 1, feature: 2 };
+      return combined.sort(function (a, b) {
+        return order[artworkType(a)] - order[artworkType(b)];
+      }).filter(function (product) {
         if (ids.indexOf(product.id) !== -1) {
           return false;
         }
@@ -309,12 +306,23 @@
     return discount > 0 ? '<span class="pl-card-discount">' + discount + '% OFF</span>' : '';
   }
 
-  function ratingOrFeature(product) {
-    if (typeof product.rating === 'number' && product.rating > 0) {
-      return '<span>' + escapeHtml(product.rating.toFixed(1)) + ' ★</span>';
+  function artworkType(product) {
+    if (!product.images.primary.endsWith('lineup-500-series.png')) return 'model';
+    return product.series === '500-series' ? 'lineup' : 'feature';
+  }
+
+  function pictureNote(product) {
+    return artworkType(product) === 'lineup' ? '500 Series shown' : categoryLabel(product.category);
+  }
+
+  function cardVisual(product) {
+    if (artworkType(product) === 'feature') {
+      var feature = product.category === 'spares' ? product.shortName : product.badges[1] || product.tag;
+      return '<span class="pl-product-feature"><i data-lucide="' + escapeHtml(product.visualIcon || 'droplets') +
+        '" aria-hidden="true"></i>' + escapeHtml(feature) + '</span>';
     }
-    var feature = product.isSmartIoT ? 'Smart IoT' : '1-Yr Warranty';
-    return '<span>' + escapeHtml(feature) + '</span>';
+    return '<img data-product-image src="' + escapeHtml(product.images.primary) + '" alt="' +
+      escapeHtml(product.images.alt || product.name) + '" loading="lazy" decoding="async"/>';
   }
 
   function specChips(product) {
@@ -356,16 +364,13 @@
   }
 
   function renderProductCard(product) {
-    var alt = product.images.alt || product.name;
-    var visualAccent = product.visualAccent || 'linear-gradient(135deg, #F4F9FD, #FFFFFF)';
     return '<article class="pl-product-card" data-product-card="' + escapeHtml(product.id) + '">' +
-      '<div class="pl-product-media" style="--product-accent:' + escapeHtml(visualAccent) + '">' +
-        '<div class="pl-product-top-badges">' + discountBadge(product) + ratingOrFeature(product) + '</div>' +
+      '<div class="pl-product-media">' +
+        '<span class="pl-product-picture-note">' + escapeHtml(pictureNote(product)) + '</span>' +
         '<button class="pl-home-wishlist pl-product-heart" type="button" data-pl-wishlist-product="' + escapeHtml(product.id) + '" aria-pressed="false" aria-label="Add to wishlist"><i data-lucide="heart" aria-hidden="true"></i></button>' +
-        '<a class="pl-product-image-link" data-product-link href="' + escapeHtml(productUrl(product)) + '" aria-label="' + escapeHtml('View details for ' + product.name) + '"><img data-product-image src="' + escapeHtml(product.images.primary) + '" alt="' + escapeHtml(alt) + '" loading="lazy" decoding="async"/></a>' +
+        '<a class="pl-product-image-link" data-product-link href="' + escapeHtml(productUrl(product)) + '" aria-label="' + escapeHtml('View details for ' + product.name) + '">' + cardVisual(product) + '</a>' +
       '</div>' +
       '<div class="pl-product-card-body">' +
-        '<span class="pl-product-meta">' + escapeHtml(categoryLabel(product.category) + ' · ' + product.series) + '</span>' +
         '<h3 data-product-name><a href="' + escapeHtml(productUrl(product)) + '">' + escapeHtml(product.name) + '</a></h3>' +
         '<p class="pl-product-technology">' + escapeHtml(product.specs.technology || product.shortDesc) + '</p>' +
         '<div class="pl-product-specs">' + specChips(product) + '</div>' +
@@ -417,6 +422,7 @@
     card.querySelector('[data-product-image]').src = product.images.primary;
     card.querySelector('[data-product-image]').alt = product.images.alt || product.name;
     card.querySelector('[data-product-link]').href = productUrl(product);
+    card.querySelector('[data-product-link]').setAttribute('aria-label', 'View details for ' + product.name);
     card.querySelector('[data-pl-wishlist-product]').setAttribute('data-pl-wishlist-product', product.id);
     card.querySelector('[data-product-name] a').href = productUrl(product);
     card.querySelector('[data-product-name] a').textContent = product.name;
@@ -429,11 +435,10 @@
     if (compareButton) {
       compareButton.setAttribute('data-pl-compare-toggle', product.id);
     }
-    card.querySelector('.pl-product-media').style.setProperty('--product-accent', product.visualAccent);
+    card.querySelector('.pl-product-picture-note').textContent = pictureNote(product);
     card.querySelectorAll('[data-card-variant="' + productId + '"]').forEach(function (variantButton) {
       variantButton.setAttribute('aria-pressed', String(variantButton.getAttribute('data-variant-id') === product.id));
     });
-    card.querySelector('.pl-product-meta').textContent = categoryLabel(product.category) + ' · ' + product.series;
     card.querySelector('.pl-product-technology').textContent = product.specs.technology || product.shortDesc;
     syncWishlistButtons();
     if (window.PureLeeCompare) {
@@ -450,21 +455,20 @@
       return;
     }
     var cards = track.querySelectorAll('.pl-product-card');
+    var scrollable = track.scrollWidth > track.clientWidth + 2;
+    track.tabIndex = scrollable ? 0 : -1;
     if (status) {
       if (!cards.length) {
         status.textContent = 'No products';
-      } else if (window.matchMedia && window.matchMedia('(max-width: 899px)').matches) {
+      } else if (scrollable) {
         var trackLeft = track.getBoundingClientRect().left;
-        var visibleIndex = 0;
-        for (var index = 0; index < cards.length; index += 1) {
-          if (cards[index].getBoundingClientRect().right > trackLeft + 4) {
-            visibleIndex = index;
-            break;
-          }
-        }
-        status.textContent = (visibleIndex + 1) + ' / ' + cards.length;
+        var visibleIndex = Array.from(cards).findIndex(function (card) {
+          return card.getBoundingClientRect().left >= trackLeft - 2;
+        });
+        if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 2) visibleIndex = cards.length - 1;
+        status.textContent = (Math.max(0, visibleIndex) + 1) + ' / ' + cards.length;
       } else {
-        status.textContent = cards.length + ' products';
+        status.textContent = cards.length === 1 ? '1 product' : cards.length + ' products';
       }
     }
     if (previous) {
@@ -481,7 +485,7 @@
       return;
     }
     var card = track.querySelector('.pl-product-card');
-    var distance = card ? card.getBoundingClientRect().width + 16 : track.clientWidth * 0.85;
+    var distance = card ? card.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap) : track.clientWidth;
     track.scrollBy({
       left: direction * distance,
       behavior: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
@@ -540,13 +544,23 @@
     });
 
     document.addEventListener('keydown', function (event) {
-      if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') &&
-        event.target instanceof Element && event.target.matches('[data-series-model]')) {
+      if (event.altKey || event.ctrlKey || event.metaKey ||
+          !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      if (event.target === track && track.scrollWidth > track.clientWidth) {
+        event.preventDefault();
+        if (event.key === 'Home' || event.key === 'End') {
+          track.scrollTo({ left: event.key === 'Home' ? 0 : track.scrollWidth, behavior: 'instant' });
+        } else {
+          scrollCarousel(event.key === 'ArrowRight' ? 1 : -1);
+        }
+      } else if (event.target instanceof Element && event.target.matches('[data-series-model]')) {
         var index = series.findIndex(function (product) {
           return product.id === event.target.getAttribute('data-series-model');
         });
         var nextIndex = (index + (event.key === 'ArrowRight' ? 1 : series.length - 1)) % series.length;
         event.preventDefault();
+        if (event.key === 'Home') nextIndex = 0;
+        if (event.key === 'End') nextIndex = series.length - 1;
         selectSeriesModel(series[nextIndex].id, true);
       }
     });
@@ -554,6 +568,16 @@
     var track = document.querySelector('[data-pl-product-track]');
     if (track) {
       track.addEventListener('scroll', updateCarouselControls, { passive: true });
+      track.addEventListener('focusin', function (event) {
+        var card = event.target.closest('.pl-product-card');
+        if (!card || track.scrollWidth <= track.clientWidth) return;
+        var bounds = track.getBoundingClientRect();
+        var item = card.getBoundingClientRect();
+        if (item.left < bounds.left || item.right > bounds.right) {
+          var inset = parseFloat(getComputedStyle(track).paddingLeft);
+          track.scrollBy({ left: item.left - bounds.left - inset, behavior: 'instant' });
+        }
+      });
     }
     window.addEventListener('resize', updateCarouselControls);
   }

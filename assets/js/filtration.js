@@ -268,7 +268,8 @@
     if (focusTab) {
       var tab = document.querySelector('[data-pl-stage-tab="' + stage.id + '"]');
       if (tab) {
-        tab.focus();
+        tab.focus({ preventScroll: true });
+        tab.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
       }
     }
     return true;

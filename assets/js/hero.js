@@ -5,39 +5,8 @@
   var slides = [];
   var tabs = [];
   var activeIndex = 0;
-  var isVisible = false;
-  var pointerPaused = false;
-  var focusPaused = false;
-  var reducedMotion = false;
-  var timerId;
-  var visibilityObserver;
-  var mediaQuery;
+  var fullImage;
   var touchStart;
-
-  function canAutoAdvance() {
-    return isVisible && !pointerPaused && !focusPaused && !reducedMotion;
-  }
-
-  function stopAutoAdvance() {
-    window.clearTimeout(timerId);
-    timerId = undefined;
-    if (stage) {
-      stage.classList.remove('is-playing');
-    }
-  }
-
-  function scheduleAutoAdvance() {
-    stopAutoAdvance();
-    if (!canAutoAdvance()) {
-      return;
-    }
-
-    stage.classList.add('is-playing');
-    timerId = window.setTimeout(function () {
-      timerId = undefined;
-      goToSlide(activeIndex + 1);
-    }, 6500);
-  }
 
   function goToSlide(index) {
     if (!slides.length || !Number.isFinite(Number(index))) {
@@ -58,15 +27,8 @@
       tab.classList.toggle('is-active', isActive);
     });
 
-    scheduleAutoAdvance();
-  }
-
-  function moveSlide(direction, shouldFocus) {
-    var nextIndex = (activeIndex + direction + slides.length) % slides.length;
-    goToSlide(nextIndex);
-    if (shouldFocus && tabs[nextIndex]) {
-      tabs[nextIndex].focus();
-    }
+    fullImage.href = slides[activeIndex].querySelector('img').src;
+    fullImage.setAttribute('aria-label', 'Open full ' + tabs[activeIndex].textContent + ' image in a new tab');
   }
 
   function handleTouchStart(event) {
@@ -94,12 +56,7 @@
       return;
     }
 
-    moveSlide(deltaX < 0 ? 1 : -1, false);
-  }
-
-  function handleMotionPreferenceChange(event) {
-    reducedMotion = event.matches;
-    scheduleAutoAdvance();
+    goToSlide(activeIndex + (deltaX < 0 ? 1 : -1));
   }
 
   function initializeHero() {
@@ -110,17 +67,9 @@
 
     slides = Array.prototype.slice.call(stage.querySelectorAll('[data-pl-hero-slide]'));
     tabs = Array.prototype.slice.call(stage.querySelectorAll('[data-pl-hero-tab]'));
-    if (!slides.length || slides.length !== tabs.length) {
+    fullImage = stage.querySelector('.pl-hero-full');
+    if (!fullImage || !slides.length || slides.length !== tabs.length) {
       return;
-    }
-
-    mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    reducedMotion = mediaQuery.matches;
-
-    if (typeof mediaQuery.addEventListener === 'function') {
-      mediaQuery.addEventListener('change', handleMotionPreferenceChange);
-    } else if (typeof mediaQuery.addListener === 'function') {
-      mediaQuery.addListener(handleMotionPreferenceChange);
     }
 
     tabs.forEach(function (tab, index) {
@@ -128,34 +77,14 @@
         goToSlide(index);
       });
       tab.addEventListener('keydown', function (event) {
-        if (event.key === 'ArrowRight') {
-          event.preventDefault();
-          moveSlide(1, true);
-        } else if (event.key === 'ArrowLeft') {
-          event.preventDefault();
-          moveSlide(-1, true);
-        }
+        var destinations = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: tabs.length - 1 };
+        if (event.altKey || event.ctrlKey || event.metaKey || !Number.isInteger(destinations[event.key])) return;
+        event.preventDefault();
+        goToSlide(destinations[event.key]);
+        tabs[activeIndex].focus();
       });
     });
 
-    stage.addEventListener('pointerenter', function () {
-      pointerPaused = true;
-      stopAutoAdvance();
-    });
-    stage.addEventListener('pointerleave', function () {
-      pointerPaused = false;
-      scheduleAutoAdvance();
-    });
-    stage.addEventListener('focusin', function () {
-      focusPaused = true;
-      stopAutoAdvance();
-    });
-    stage.addEventListener('focusout', function (event) {
-      if (!stage.contains(event.relatedTarget)) {
-        focusPaused = false;
-        scheduleAutoAdvance();
-      }
-    });
     stage.addEventListener('touchstart', handleTouchStart, { passive: true });
     stage.addEventListener('touchend', handleTouchEnd, { passive: true });
     stage.addEventListener('touchcancel', function () {
@@ -163,36 +92,15 @@
     }, { passive: true });
 
     goToSlide(0);
-
-    if ('IntersectionObserver' in window) {
-      visibilityObserver = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.target !== stage) {
-            return;
-          }
-          isVisible = entry.isIntersecting && entry.intersectionRatio >= 0.2;
-          scheduleAutoAdvance();
-        });
-      }, { threshold: [0, 0.2, 0.5] });
-      visibilityObserver.observe(stage);
-    }
-
-    document.addEventListener('visibilitychange', function () {
-      if (document.hidden) {
-        stopAutoAdvance();
-      } else {
-        scheduleAutoAdvance();
-      }
-    });
   }
 
   window.PureLeeHero = {
     goToSlide: goToSlide,
     nextSlide: function () {
-      moveSlide(1, false);
+      goToSlide(activeIndex + 1);
     },
     prevSlide: function () {
-      moveSlide(-1, false);
+      goToSlide(activeIndex - 1);
     }
   };
 

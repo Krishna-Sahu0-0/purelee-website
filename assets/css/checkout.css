@@ -131,6 +131,54 @@
   overflow-wrap: anywhere;
 }
 
+.pl-draft-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  width: min(calc(100% - var(--pl-checkout-gutter) * 2), 1200px);
+  margin: 12px auto;
+  padding: 12px 16px;
+  border: 1px solid var(--pl-slate-200);
+  border-radius: var(--radius-lg);
+  color: var(--pl-slate-700);
+  background: white;
+  font: 500 var(--text-sm) / 1.5 var(--font-body);
+}
+
+.pl-draft-controls > div:first-child {
+  flex: 1 1 34rem;
+}
+
+.pl-draft-controls p {
+  margin: 0;
+}
+
+.pl-draft-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pl-draft-buttons .pl-btn {
+  min-height: 44px;
+  font-size: var(--text-sm);
+}
+
+.pl-draft-buttons [hidden] {
+  display: none;
+}
+
+.pl-draft-controls [role="status"],
+.pl-draft-controls [data-legacy-notice] {
+  color: var(--pl-navy-900);
+  font-weight: 700;
+}
+
+.pl-draft-controls [data-warning] {
+  color: var(--pl-danger);
+}
+
 .pl-checkout-layout {
   display: grid;
   width: min(calc(100% - var(--pl-checkout-gutter) * 2), 1200px);

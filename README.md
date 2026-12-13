@@ -96,6 +96,15 @@ Open in your browser:
 
 ---
 
+## Checkout requests and privacy
+
+Checkout prepares a local enquiry. A reference identifies a preview in this browser only. PureLee receives nothing from the page. There is no merchant order, stock hold, appointment, payment or secure receipt. Copying puts an itemised request on the clipboard. Calling opens the phone handler with the support number only. Print includes the contact details shown in the preview.
+
+- The active page holds names, phone numbers, email, address, notes and payment preference in memory. These must be re-entered after reload. Browser autofill, clipboard contents and printed copies are controlled separately by the user and browser.
+- The tab can recover a six-digit PIN, preferred date and time, and water source from version 2 of `pl_checkout_draft` in session storage. The draft expires after 30 minutes without edits. The page checks the deadline on load and resume as well as while open. If browser storage fails, recovery is unavailable and a warning appears.
+- **Clear checkout draft** resets the form and preview and removes this tab's draft. It leaves the shared store PIN, cart and older `pl_orders` history alone. Earlier history may include personal details. The checkout reads earlier references without sending, rewriting or purging them. Older tab drafts without an expiry need an explicit restore or clear choice. Restoring moves their contact details into the page and replaces the stored draft with the limited recovery fields when storage permits.
+- Real ordering requires a separately approved backend, authenticated merchant roles, a data retention and deletion policy, verified payment design and a secure server-issued receipt. None of these capabilities are enabled by the static checkout.
+
 ## Deployment Guide
 
 ### Option A: GitHub Pages (Current Live Setup)

@@ -9,7 +9,11 @@
   var selectedSource = '';
   var dateOptions = [];
   var reviewedRequest = null;
-  var draftStorageNotified = false;
+  var draftKey = 'pl_checkout_draft';
+  var draftLifetime = 30 * 60 * 1000;
+  var expiresAt = 0;
+  var expiryTimer = 0;
+  var legacyPending = false;
   var toastTimeout = 0;
   var paymentMethods = {
     installation: 'Cash, if available',
@@ -133,85 +137,162 @@
     });
   }
 
-  function getDraft() {
+  function draftStatus(message, warning) {
+    var status = document.querySelector('[data-draft-status]');
+    status.toggleAttribute('data-warning', Boolean(warning));
+    if (status.textContent === message) return;
+    status.textContent = message;
+    if (warning && status.getBoundingClientRect().bottom < 0) notify(message);
+  }
+
+  function showLegacyOption(show) {
+    legacyPending = show;
+    document.querySelector('[data-legacy-notice]').hidden = !show;
+    document.querySelector('[data-restore-legacy]').hidden = !show;
+  }
+
+  function removeDraft() {
     try {
-      var raw = window.sessionStorage.getItem('pl_checkout_draft');
-      return raw ? JSON.parse(raw) : {};
-    } catch (error) {
-      if (!draftStorageNotified) {
-        notify('This browser could not restore your checkout draft. Your cart is still available.');
-        draftStorageNotified = true;
-      }
-      return {};
+      sessionStorage.removeItem(draftKey);
+      return sessionStorage.getItem(draftKey) === null;
+    } catch {
+      return false;
     }
   }
 
-  function draftData() {
-    var draft = {
-      step: currentStep,
-      selectedDate: selectedDate,
-      selectedTime: selectedTime,
-      selectedSource: selectedSource,
-      fields: {},
-      preferencePin: valueOf('pl-checkout-pincode'),
-      paymentMethod: paymentMethodKey()
-    };
-    fieldRules.forEach(function (rule) {
-      draft.fields[rule.id] = valueOf(rule.id);
-    });
-    var notes = document.getElementById('pl-checkout-notes');
-    draft.fields['pl-checkout-notes'] = notes ? notes.value : '';
-    return draft;
+  function scheduleExpiry(deadline) {
+    clearTimeout(expiryTimer);
+    expiresAt = deadline;
+    if (expiresAt) expiryTimer = setTimeout(expireDraft, Math.max(0, deadline - Date.now()));
+  }
+
+  function expireDraft() {
+    if (!expiresAt) return false;
+    if (Date.now() < expiresAt) {
+      scheduleExpiry(expiresAt);
+      return false;
+    }
+    clearDraft(true);
+    return true;
+  }
+
+  function resetEditor() {
+    scheduleExpiry(0);
+    currentForm().reset();
+    currentStep = 1;
+    selectedSource = selectedDate = selectedTime = '';
+    dateOptions = buildDateOptions();
+    document.querySelector('[data-checkout-date-list]').replaceChildren();
+    fieldRules.forEach(rule => setFieldError(rule.id, ''));
+    setPincodeResult(null);
+    updateSourceButtons();
+    closeReview();
+    renderReview();
+  }
+
+  function clearDraft(expired) {
+    var keepLegacy = expired && legacyPending;
+    var removed = !keepLegacy && removeDraft();
+    if (!keepLegacy) showLegacyOption(false);
+    resetEditor();
+    if (keepLegacy) {
+      draftStatus('New edits expired. Choose whether to restore or clear the older draft.');
+    } else if (removed) {
+      draftStatus(expired ? 'The inactive checkout draft expired.' : 'Checkout draft cleared. Your cart is unchanged.');
+    } else {
+      draftStatus('Fields cleared on screen. Browser storage could not be cleared. Close this tab or clear site data before sharing this device.', true);
+    }
+    if (!expired) document.querySelector('[data-clear-draft]').focus();
   }
 
   function saveDraft() {
+    scheduleExpiry(Date.now() + draftLifetime);
+    if (legacyPending) {
+      draftStatus('New changes are in memory only while an older draft is pending.', true);
+      return;
+    }
+    var result = ui.evaluatePincode(valueOf('pl-checkout-pincode'));
+    // Allowlist only recovery choices. Never serialize the form or the review.
+    var draft = {
+      version: 2,
+      expiresAt: expiresAt,
+      pincode: result.valid ? result.pincode : '',
+      selectedDate: selectedDate,
+      selectedTime: selectedTime,
+      selectedSource: selectedSource
+    };
     try {
-      window.sessionStorage.setItem('pl_checkout_draft', JSON.stringify(draftData()));
-    } catch (error) {
-      if (!draftStorageNotified) {
-        notify('Your checkout details could not be saved for this session. Keep this page open while you finish the draft.');
-        draftStorageNotified = true;
-      }
+      var encoded = JSON.stringify(draft);
+      sessionStorage.setItem(draftKey, encoded);
+      if (sessionStorage.getItem(draftKey) !== encoded) throw new Error();
+      draftStatus('');
+    } catch {
+      var removed = removeDraft();
+      draftStatus('Changes could not be saved. Keep this page open to review or copy your request.' +
+        (removed ? '' : ' An earlier draft may still be stored.'), true);
     }
   }
 
-  function restoreDraft() {
-    var draft = getDraft();
-    if (!draft || typeof draft !== 'object') {
+  function restoreDraft(restoreLegacy) {
+    var raw;
+    try {
+      raw = sessionStorage.getItem(draftKey);
+    } catch {
+      draftStatus('Tab storage unavailable. Keep this page open to review or copy your request.', true);
       return;
     }
-    var fields = draft.fields && typeof draft.fields === 'object' ? draft.fields : {};
-    Object.keys(fields).forEach(function (id) {
-      var field = document.getElementById(id);
-      if (field && typeof fields[id] === 'string') {
-        field.value = fields[id];
-      }
-    });
-    if (waterSources.some(function (source) { return source.id === draft.selectedSource; })) {
-      selectedSource = draft.selectedSource;
+    if (!raw) return;
+    var draft;
+    try {
+      draft = JSON.parse(raw);
+    } catch {
+      draftStatus('This draft is unreadable. Clear it or enter your details again.', true);
+      return;
     }
-    // Older drafts included automatic dates and payment choices. Keep the address,
-    // but only restore explicit preferences for the same, re-evaluated PIN.
-    var result = ui.evaluatePincode(valueOf('pl-checkout-pincode'));
-    if (draft.preferencePin !== result.pincode || checkoutCoverageError(result)) return;
+    if (!draft || typeof draft !== 'object') return;
+    if (draft.version === undefined && draft.expiresAt === undefined && draft.fields) {
+      if (!restoreLegacy) {
+        showLegacyOption(true);
+        return;
+      }
+      // Never combine old contact fields with new edits or a prior preview.
+      resetEditor();
+      fieldRules.map(rule => rule.id).concat('pl-checkout-landmark', 'pl-checkout-notes').forEach(id => {
+        var value = draft.fields[id];
+        var field = document.getElementById(id);
+        if (typeof value === 'string' && field) field.value = value;
+      });
+      showLegacyOption(false);
+      var pin = ui.evaluatePincode(valueOf('pl-checkout-pincode'));
+      setPincodeResult(pin);
+      saveDraft();
+      renderReview();
+      scrollToCheckout();
+      return;
+    }
+
+    var now = Date.now();
+    if (draft.version !== 2 || !Number.isSafeInteger(draft.expiresAt) ||
+        draft.expiresAt <= now || draft.expiresAt > now + draftLifetime) {
+      var removed = removeDraft();
+      draftStatus(removed ? 'An expired or invalid draft was cleared.' :
+        'An expired or invalid draft was ignored. Browser storage could not be cleared.', !removed);
+      return;
+    }
+
+    scheduleExpiry(draft.expiresAt);
+    var result = ui.evaluatePincode(draft.pincode);
+    if (!result.valid) return;
+    document.getElementById('pl-checkout-pincode').value = result.pincode;
+    if (checkoutCoverageError(result)) return;
+    if (waterSources.some(source => source.id === draft.selectedSource)) selectedSource = draft.selectedSource;
     if (dateOption(draft.selectedDate)) {
       selectedDate = draft.selectedDate;
-    }
-    var validDraftStep = Number(draft.step);
-    if (Number.isInteger(validDraftStep) && validDraftStep >= 1 && validDraftStep <= 3) {
-      currentStep = validDraftStep;
-    }
-    if (Object.prototype.hasOwnProperty.call(paymentMethods, draft.paymentMethod)) {
-      var payment = document.querySelector('[name="pl-checkout-payment"][value="' + draft.paymentMethod + '"]');
-      if (payment) {
-        payment.checked = true;
+      if (availableTimeWindows(selectedDate).some(slot => slot.id === draft.selectedTime)) {
+        selectedTime = draft.selectedTime;
       }
     }
-    if (selectedDate && availableTimeWindows(selectedDate).some(slot => slot.id === draft.selectedTime)) {
-      selectedTime = draft.selectedTime;
-    } else if (currentStep === 3) {
-      currentStep = 2;
-    }
+    draftStatus('PIN restored. Review your visit preferences and re-enter contact details.');
   }
 
   function checkoutCoverageError(result) {
@@ -246,7 +327,7 @@
   }
 
   function checkPincode(pin) {
-    var result = ui.checkPincode(pin);
+    var result = ui.evaluatePincode(pin);
     setPincodeResult(result);
     return result;
   }
@@ -588,6 +669,15 @@
     }
   }
 
+  function canReadCart() {
+    try {
+      var raw = localStorage.getItem('pl_cart');
+      return raw === null || Array.isArray(JSON.parse(raw));
+    } catch {
+      return false;
+    }
+  }
+
   function renderCheckoutView() {
     if (reviewedRequest || !cart) {
       return;
@@ -595,7 +685,12 @@
     var layout = document.querySelector('[data-checkout-layout]');
     var empty = document.querySelector('[data-checkout-empty]');
     var totals = cart.getTotals();
-    var hasItems = totals.itemCount > 0;
+    var readable = canReadCart();
+    var hasItems = readable && totals.itemCount > 0;
+    document.getElementById('pl-checkout-empty-title').textContent =
+      readable ? 'Your cart is waiting' : 'Your cart is unavailable';
+    document.querySelector('[data-empty-info]').hidden = !readable;
+    document.querySelector('[data-cart-help]').hidden = readable;
     var stepper = document.querySelector('.pl-checkout-stepper');
     if (stepper) {
       stepper.hidden = !hasItems;
@@ -750,7 +845,12 @@
   }
 
   function reviewRequest() {
-    if (reviewedRequest) return false;
+    if (reviewedRequest || expireDraft()) return false;
+    if (!canReadCart()) {
+      renderCheckoutView();
+      scrollToCheckout();
+      return false;
+    }
     if (!cart || !cart.getTotals().itemCount) {
       notify('Add items to your cart before reviewing a request.');
       renderCheckoutView();
@@ -869,9 +969,19 @@
 
   async function copyRequest() {
     var request = reviewedRequest;
-    if (!request) return;
+    if (!request || expireDraft()) return;
+    var button = document.querySelector('[data-copy-request]');
+    if (button.getAttribute('aria-disabled') === 'true') return;
+    button.setAttribute('aria-disabled', 'true');
     var text = requestText(request);
-    var copied = await window.PureLeeBusinessContact.copyText(text);
+    var copied = false;
+    try {
+      copied = await window.PureLeeBusinessContact.copyText(text);
+    } catch {
+      // Allow manual copy if the browser refuses clipboard access.
+    } finally {
+      setTimeout(() => button.removeAttribute('aria-disabled'), 700);
+    }
     if (request !== reviewedRequest) return;
     var status = document.querySelector('[data-copy-status]');
     var manual = document.querySelector('.pl-request-copy textarea');
@@ -906,16 +1016,10 @@
     updateMobileSummaryLabel(cart.getTotals().itemCount);
   }
 
-  function updatePaymentAndDraft() {
-    saveDraft();
-  }
-
   function handleInput(event) {
     var target = event.target;
-    if (!(target instanceof Element)) {
-      return;
-    }
-    if (target.matches('input, textarea')) setFieldError(target.id, '');
+    if (!(target instanceof Element) || !target.matches('input, textarea')) return;
+    setFieldError(target.id, '');
     if (target.id === 'pl-checkout-pincode') {
       var pin = target.value.trim();
       if (selectedDate || selectedTime) {
@@ -929,15 +1033,21 @@
         setPincodeResult(null);
       }
     }
-    if (target.matches('input, textarea')) {
-      renderReview();
-      saveDraft();
-    }
+    renderReview();
+    saveDraft();
   }
 
   function handleClick(event) {
     var target = event.target instanceof Element ? event.target : null;
     if (!target) {
+      return;
+    }
+    if (target.closest('[data-clear-draft]')) {
+      clearDraft(false);
+      return;
+    }
+    if (target.closest('[data-restore-legacy]')) {
+      restoreDraft(true);
       return;
     }
     var next = target.closest('[data-checkout-next]');
@@ -1048,11 +1158,11 @@
       return;
     }
     dateOptions = buildDateOptions();
-    restoreDraft();
+    restoreDraft(false);
     updateSourceButtons();
     var saved = ui.savedCoverage();
     var pinField = document.getElementById('pl-checkout-pincode');
-    if (pinField && !pinField.value && saved) {
+    if (!legacyPending && pinField && !pinField.value && saved) {
       pinField.value = saved.pincode;
     }
     if (pinField && pinField.value) {
@@ -1064,6 +1174,7 @@
     renderReview();
     var form = currentForm();
     if (form) {
+      form.addEventListener('input', handleInput);
       form.addEventListener('submit', function (event) {
         event.preventDefault();
         if (currentStep < 3) {
@@ -1074,17 +1185,21 @@
       });
     }
     document.addEventListener('click', handleClick);
-    document.addEventListener('input', handleInput);
-    document.addEventListener('change', function (event) {
-      if (event.target && event.target.matches('[name="pl-checkout-payment"]')) {
-        updatePaymentAndDraft();
-      }
-    });
     document.addEventListener('keydown', handleKeydown);
     document.querySelector('[data-checkout-date-list]')?.addEventListener('focusin', revealFocusedDate);
-    window.addEventListener('purelee:cart-updated', function () {
+    function refreshCart() {
       if (reviewedRequest) closeReview();
       else renderCheckoutView();
+    }
+    window.addEventListener('purelee:cart-updated', refreshCart);
+    window.addEventListener('storage', function (event) {
+      if (!event.key || event.key === 'pl_cart') refreshCart();
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) expireDraft();
+    });
+    window.addEventListener('pageshow', function (event) {
+      if (event.persisted && !expireDraft()) refreshCart();
     });
   }
 

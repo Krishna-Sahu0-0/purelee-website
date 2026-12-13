@@ -39,7 +39,7 @@
   <link rel="stylesheet" href="assets/css/cart.css"/>
   <link rel="stylesheet" href="assets/css/wishlist-toast.css"/>
   <link rel="stylesheet" href="assets/css/quick-view.css?v=20261212-locality"/>
-  <link rel="stylesheet" href="assets/css/checkout.css?v=request-5a"/>
+  <link rel="stylesheet" href="assets/css/checkout.css?v=request-5b"/>
   <link rel="stylesheet" href="assets/css/footer.css"/>
   <script src="https://unpkg.com/lucide@latest" defer></script>
   <script src="assets/js/business-contact.js" defer></script>
@@ -49,7 +49,7 @@
   <script src="assets/js/quick-view.js?v=coverage-4b" defer></script>
   <script src="assets/js/cart.js?v=coverage-4b" defer></script>
   <script src="assets/js/wishlist-toast.js" defer></script>
-  <script src="assets/js/checkout.js?v=request-5a" defer></script>
+  <script src="assets/js/checkout.js?v=request-5b" defer></script>
   <script src="assets/js/footer.js" defer></script>
   <script type="application/ld+json">
   {
@@ -181,10 +181,23 @@
       </div>
     </section>
 
+    <section class="pl-draft-controls" aria-label="Checkout draft privacy">
+      <div>
+        <p>This tab keeps your PIN and visit choices for 30 minutes after edits. Clearing the draft keeps your cart, store PIN and history.</p>
+        <p role="status" aria-atomic="true" data-draft-status></p>
+        <p data-legacy-notice hidden>An older draft has personal details and no expiry. Restoring it replaces current edits. You can also clear it.</p>
+      </div>
+      <div class="pl-draft-buttons">
+        <button type="button" class="pl-btn pl-btn-outline" data-restore-legacy hidden>Restore older draft</button>
+        <button type="button" class="pl-btn pl-btn-outline" data-clear-draft>Clear checkout draft</button>
+      </div>
+    </section>
+
     <section class="pl-checkout-empty" data-checkout-empty aria-labelledby="pl-checkout-empty-title" hidden>
       <span class="pl-checkout-empty-icon"><i data-lucide="shopping-bag" aria-hidden="true"></i></span>
       <h2 id="pl-checkout-empty-title" tabindex="-1">Your cart is waiting</h2>
-      <p>Add a purifier, spare or service plan to prepare your request.</p>
+      <p data-empty-info>Add a purifier, spare or service plan to prepare your request.</p>
+      <p data-cart-help hidden>Check browser storage permissions and reload, or <a href="tel:+919040643642">call PureLee on +91 90406 43642</a>.</p>
       <div class="pl-checkout-empty-actions">
         <a class="pl-btn pl-btn-primary" href="shop.html"><i data-lucide="store" aria-hidden="true"></i>Browse Storefront</a>
         <a class="pl-btn pl-btn-outline" href="index.html#products"><i data-lucide="droplets" aria-hidden="true"></i>Explore 500-Series</a>
@@ -206,7 +219,7 @@
           <section class="pl-checkout-step" data-checkout-step-panel="1" aria-labelledby="pl-checkout-step1-title">
             <header class="pl-checkout-step-heading">
               <span class="pl-checkout-step-icon"><i data-lucide="map-pin" aria-hidden="true"></i></span>
-              <div><h2 id="pl-checkout-step1-title" tabindex="-1">Contact &amp; Delivery Address</h2><p>Keep your details handy for the call. Only your pincode goes into the text you can copy.</p></div>
+              <div><h2 id="pl-checkout-step1-title" tabindex="-1">Contact &amp; Delivery Address</h2><p>These details are for your call. Only the PIN from this step is included when you copy the request.</p></div>
             </header>
             <div class="pl-checkout-fields">
               <div class="pl-checkout-field">
@@ -291,7 +304,7 @@
               </div>
               <div class="pl-checkout-field">
                 <label for="pl-checkout-notes">Water / technician note <span class="pl-checkout-field-help">(optional)</span></label>
-                <textarea id="pl-checkout-notes" name="notes" maxlength="500" placeholder="Share access details or anything helpful for the technician."></textarea>
+                <textarea id="pl-checkout-notes" name="notes" maxlength="500" placeholder="Include only visit details. Never enter passwords, payment codes or bank details."></textarea>
               </div>
             </div>
             <div class="pl-checkout-actions">

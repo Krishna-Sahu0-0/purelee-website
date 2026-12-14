@@ -98,38 +98,89 @@
     return badges.join('');
   }
 
-  function renderVariantPicker(product) {
-    var variants = catalog && typeof catalog.getVariants === 'function'
-      ? catalog.getVariants(product.id)
-      : [];
-    if (variants.length < 2) {
-      return '';
-    }
-    return '<fieldset class="pl-qv-variants"><legend>Color / finish</legend><div>' +
+  // Both purchase surfaces use the same selectable finishes, stock and quantity pricing.
+  function canBuy(item) {
+    return item.inStock === true && Number.isFinite(Number(item.price)) && Number(item.price) > 0;
+  }
+
+  function availability(item) {
+    return canBuy(item) ? 'Listed in stock' : item.inStock === false ? 'Out of stock' : 'Call to confirm availability';
+  }
+
+  function purchaseLabel(item, count) {
+    return canBuy(item) ? 'Add to Cart · ' + formatPrice(item.price * count) : availability(item);
+  }
+
+  function renderPrice(item, surface) {
+    var price = Number(item.price);
+    var mrp = Number(item.mrp);
+    var discount = catalog.getDiscountPercent(item);
+    var hasPrice = Number.isFinite(price) && price > 0;
+    var className = surface === 'pdp' ? 'pl-pdp-price-row' : 'pl-qv-price';
+    return '<div class="' + className + '"><strong>' +
+      (hasPrice ? escapeHtml(formatPrice(price)) : 'Call for price') + '</strong>' +
+      (hasPrice && mrp > price ? '<del>' + escapeHtml(formatPrice(mrp)) + '</del>' : '') +
+      (hasPrice && discount > 0 ? '<span class="pl-pdp-saving-pill">' + discount + '% OFF</span>' : '') +
+      '</div><p class="pl-product-stock' + (canBuy(item) ? '' : ' is-unavailable') + '">' +
+      availability(item) + '</p>';
+  }
+
+  function renderVariantPicker(product, surface) {
+    var variants = catalog.getVariants(product.id);
+    if (variants.length < 2) return '';
+    var prefix = 'pl-' + surface + '-variant';
+    return '<fieldset class="pl-product-finishes ' + prefix + 's"><legend>Model &amp; finish</legend><div>' +
       variants.map(function (variant) {
-        var label = variant.colorName || variant.shortName || variant.name;
-        return '<button class="pl-qv-variant' + (variant.id === product.id ? ' is-active' : '') +
-          '" type="button" data-qv-variant="' + escapeHtml(variant.id) +
-          '" aria-pressed="' + String(variant.id === product.id) +
-          '">' +
-          '<span class="pl-qv-swatch" style="--pl-qv-swatch:' +
+        var color = variant.colorName || variant.shortName || variant.name;
+        var model = String(variant.sku || '').match(/\d{3,4}/);
+        var selected = variant.id === product.id;
+        var note = canBuy(variant) ? '' : ' · ' + availability(variant);
+        return '<button class="' + prefix + (selected ? ' is-active' : '') +
+          '" type="button" data-' + surface + '-variant="' + escapeHtml(variant.id) +
+          '" aria-pressed="' + selected + '">' +
+          '<span class="pl-product-swatch" style="--pl-finish:' +
           escapeHtml(variant.swatchHex || '#E2E8F0') + '" aria-hidden="true"></span>' +
-          '<span>' + escapeHtml(label) + '</span><small>' + escapeHtml(variant.sku) + '</small></button>';
+          '<strong>' + escapeHtml(color) + '</strong><small>' +
+          escapeHtml((model ? 'Model ' + model[0] : variant.sku) + note) + '</small></button>';
       }).join('') + '</div></fieldset>';
   }
 
-  function deliveryResultMarkup(result) {
-    if (!result) {
-      return '';
-    }
+  function deliveryResultMarkup(result, surface) {
+    if (!result) return '';
+    var className = surface === 'pdp' ? 'pl-pdp-pin-result' : 'pl-qv-delivery-result';
     if (!result.valid) {
-      return '<p class="pl-qv-delivery-result is-error" role="alert">' +
-        escapeHtml(result.error) + '</p>';
+      return '<p class="' + className + ' is-error" role="alert">' + escapeHtml(result.error) + '</p>';
     }
-    return '<div class="pl-qv-delivery-result" role="status"><strong>' +
+    return '<div class="' + className + '" role="status" tabindex="-1"><strong>' +
       escapeHtml(result.region) + '</strong><span>' + escapeHtml(result.detail) +
-      ' <a href="' + window.PureLeeBusinessContact.tel + '">' +
-      escapeHtml(window.PureLeeBusinessContact.display) + '</a></span></div>';
+      '</span><a class="pl-product-confirm" href="' + window.PureLeeBusinessContact.tel + '">Call ' +
+      escapeHtml(window.PureLeeBusinessContact.display) + '</a></div>';
+  }
+
+  function imageCaption(src) {
+    return src?.endsWith('lineup-500-series.png') ? 'Representative image · 500 Series' : '';
+  }
+
+  function moveThumbnail(event) {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    var buttons = Array.from(event.target.parentElement.querySelectorAll('button'));
+    var index = buttons.indexOf(event.target);
+    var steps = { Home: 0, End: buttons.length - 1, ArrowLeft: index - 1, ArrowRight: index + 1 };
+    if (!Number.isInteger(steps[event.key])) return;
+    event.preventDefault();
+    var next = buttons[(steps[event.key] + buttons.length) % buttons.length];
+    next.focus();
+    next.click();
+  }
+
+  function showCoverage(input, container, result, surface) {
+    container.innerHTML = deliveryResultMarkup(result, surface);
+    input.setAttribute('aria-invalid', String(!result.valid));
+    var target = result.valid ? container.firstElementChild : input;
+    // Keep the newly focused status in the dialog's Tab sequence before the call link.
+    if (result.valid && surface === 'qv') target.tabIndex = 0;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
   }
 
   function ensureModal() {
@@ -147,6 +198,19 @@
       '<div class="pl-qv-content" data-qv-content></div></section>';
     document.body.appendChild(modal);
     content = modal.querySelector('[data-qv-content]');
+    // A notification shares the dialog and can shrink the scrollable area after a click.
+    if (window.ResizeObserver) {
+      var previousHeight = 0;
+      new ResizeObserver(function (entries) {
+        var height = entries[0].contentRect.height;
+        var shrank = height < previousHeight;
+        previousHeight = height;
+        var focused = document.activeElement;
+        if (shrank && !modal.hidden && content.contains(focused)) {
+          focused.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+        }
+      }).observe(content);
+    }
   }
 
   function render() {
@@ -157,9 +221,7 @@
     var images = activeImages;
     var image = images[activeImageIndex] || product.images && product.images.primary || '';
     var alt = product.images && product.images.alt || product.name;
-    var mrp = Number(product.mrp);
-    var price = Number(product.price);
-    var discount = catalog.getDiscountPercent(product);
+    var disabled = canBuy(product) ? '' : ' disabled';
     checkedPincode = checkedPincode || ui.savedCoverage();
     var pinValue = checkedPincode ? checkedPincode.pincode : '';
     var gallery = images.length > 1
@@ -182,32 +244,29 @@
           '<p class="pl-qv-category">' + escapeHtml(categoryLabel(product.category)) +
             (product.sku ? ' · SKU ' + escapeHtml(product.sku) : '') + '</p>' +
           '<h2 id="pl-qv-title">' + escapeHtml(product.name || 'PureLee product') + '</h2>' +
-          '<p class="pl-qv-price"><strong>' + escapeHtml(formatPrice(price)) + '</strong>' +
-            (Number.isFinite(mrp) && mrp > price ? '<del>' + escapeHtml(formatPrice(mrp)) + '</del>' : '') +
-            (discount > 0 ? '<span>' + discount + '% OFF</span>' : '') + '</p>' +
+          renderPrice(product, 'qv') +
         '</header>' +
         '<div class="pl-qv-gallery">' +
-          '<div class="pl-qv-image-stage" style="--pl-qv-accent:' +
-            escapeHtml(product.visualAccent || '#F4F9FD') + '">' +
+          '<div class="pl-qv-image-stage">' +
             (image
               ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(alt) + '" data-qv-main-image loading="lazy" decoding="async"/>'
               : '<i data-lucide="' + escapeHtml(product.visualIcon || 'droplets') + '" aria-hidden="true"></i>') +
           '</div>' + gallery +
+          '<p class="pl-product-caption" data-qv-caption>' + imageCaption(image) + '</p>' +
         '</div>' +
         '<div class="pl-qv-copy">' +
-          renderVariantPicker(product) +
+          renderVariantPicker(product, 'qv') +
           '<div class="pl-qv-quantity"><span>Quantity</span><div>' +
-            '<button type="button" data-qv-qty="-1" aria-label="Decrease quantity">−</button>' +
+            '<button type="button" data-qv-qty="-1" aria-label="Decrease quantity"' + disabled + '>−</button>' +
             '<output aria-live="polite" data-qv-qty-value>' + quantity + '</output>' +
-            '<button type="button" data-qv-qty="1" aria-label="Increase quantity">+</button>' +
+            '<button type="button" data-qv-qty="1" aria-label="Increase quantity"' + disabled + '>+</button>' +
           '</div></div>' +
           '<div class="pl-qv-actions">' +
             '<button class="pl-btn pl-btn-primary" type="button" data-qv-add' +
-              (product.inStock ? '' : ' disabled') + '><i data-lucide="shopping-bag" aria-hidden="true"></i>' +
-              (product.inStock ? 'Add to Cart' : 'Out of stock') + '</button>' +
+              disabled + '>' + escapeHtml(purchaseLabel(product, quantity)) + '</button>' +
             '<button class="pl-btn pl-btn-outline pl-qv-wishlist' + (wishlisted ? ' is-active' : '') +
               '" type="button" data-qv-wishlist="' + escapeHtml(product.id) + '" aria-pressed="' + String(wishlisted) +
-              '"><i data-lucide="heart" aria-hidden="true"></i>Wishlist</button>' +
+              '"><i data-lucide="heart" aria-hidden="true"></i>' + (wishlisted ? 'Saved' : 'Wishlist') + '</button>' +
             (product.category !== 'spares'
               ? '<button class="pl-compare-btn" type="button" data-pl-compare-toggle="' + escapeHtml(product.id) +
                 '" aria-pressed="false"><i data-lucide="scale" aria-hidden="true"></i><span data-pl-compare-label>Compare</span></button>'
@@ -216,7 +275,7 @@
               '">View Full Details <span aria-hidden="true">→</span></a>' +
             '<a class="pl-btn pl-btn-call" href="' + window.PureLeeBusinessContact.tel +
               '"><i data-lucide="phone" aria-hidden="true"></i>' +
-              (product.inStock ? 'Call About This Product' : 'Call About Availability') + '</a>' +
+              (canBuy(product) ? 'Call about product' : 'Call for availability') + '</a>' +
           '</div>' +
           '<div role="group" class="pl-qv-specs" aria-label="Key specifications">' + renderBadges(product) + specChips(product) + '</div>' +
           (product.shortDesc
@@ -227,8 +286,9 @@
             '<div class="pl-qv-pin-controls"><input id="pl-qv-pincode" aria-describedby="pl-qv-coverage" type="text" inputmode="numeric" autocomplete="postal-code" pattern="[1-9][0-9]{5}" value="' + escapeHtml(pinValue) + '" placeholder="6-digit pincode"' +
               (checkedPincode && !checkedPincode.valid ? ' aria-invalid="true"' : '') + '/>' +
               '<button type="button" data-qv-check-pin>Check</button></div>' +
-            '<div id="pl-qv-coverage" data-qv-delivery-result>' + deliveryResultMarkup(checkedPincode) + '</div>' +
+            '<div id="pl-qv-coverage" data-qv-delivery-result>' + deliveryResultMarkup(checkedPincode, 'qv') + '</div>' +
           '</section>' +
+          '<button class="pl-qv-done" type="button" data-qv-done>Close Quick View</button>' +
         '</div>' +
       '</div>';
     if (window.lucide) {
@@ -244,6 +304,9 @@
     var image = content.querySelector('[data-qv-main-image]');
     if (image) {
       image.src = activeImages[activeImageIndex];
+      var caption = imageCaption(activeImages[activeImageIndex]);
+      image.alt = caption || activeProduct.images.alt || activeProduct.name;
+      content.querySelector('[data-qv-caption]').textContent = caption;
     }
     content.querySelectorAll('[data-qv-image]').forEach(function (button) {
       var selected = Number(button.getAttribute('data-qv-image')) === activeImageIndex;
@@ -254,15 +317,7 @@
 
   function showDelivery(result) {
     checkedPincode = result;
-    var resultContainer = content.querySelector('[data-qv-delivery-result]');
-    if (resultContainer) {
-      resultContainer.innerHTML = deliveryResultMarkup(result);
-    }
-    var input = content.querySelector('#pl-qv-pincode');
-    if (input) {
-      input.setAttribute('aria-invalid', String(!result.valid));
-      if (!result.valid) input.focus();
-    }
+    showCoverage(content.querySelector('#pl-qv-pincode'), content.querySelector('[data-qv-delivery-result]'), result, 'qv');
   }
 
   function addToCart(button) {
@@ -270,7 +325,7 @@
       notify('Cart storage is unavailable. Please try again or contact PureLee.');
       return false;
     }
-    if (!activeProduct.inStock) return false;
+    if (!canBuy(activeProduct) || button.getAttribute('aria-disabled') === 'true') return false;
     var cart = ui.storage.get('pl_cart', []);
     if (!Array.isArray(cart)) {
       cart = [];
@@ -302,14 +357,11 @@
     } : undefined);
     if (button) {
       button.textContent = 'Added to Cart ✓';
-      button.disabled = true;
+      button.setAttribute('aria-disabled', 'true');
       window.setTimeout(function () {
-        if (button.isConnected) {
-          button.disabled = false;
-          button.innerHTML = '<i data-lucide="shopping-bag" aria-hidden="true"></i>Add to Cart';
-          if (window.lucide) {
-            window.lucide.createIcons();
-          }
+        if (button.isConnected && activeProduct) {
+          button.removeAttribute('aria-disabled');
+          button.textContent = purchaseLabel(activeProduct, quantity);
         }
       }, 1200);
     }
@@ -354,7 +406,7 @@
       qvButton.classList.toggle('is-active', added);
       qvButton.setAttribute('aria-pressed', String(added));
       qvButton.innerHTML = '<i data-lucide="heart" aria-hidden="true"></i>' +
-        (added ? 'Saved to Wishlist' : 'Wishlist');
+        (added ? 'Saved' : 'Wishlist');
       if (window.lucide) {
         window.lucide.createIcons();
       }
@@ -413,7 +465,7 @@
     if (!target) {
       return;
     }
-    var closeButton = target.closest('[data-qv-close], [data-qv-backdrop]');
+    var closeButton = target.closest('[data-qv-close], [data-qv-done], [data-qv-backdrop]');
     var variantButton = target.closest('[data-qv-variant]');
     var imageButton = target.closest('[data-qv-image]');
     var quantityButton = target.closest('[data-qv-qty]');
@@ -441,6 +493,8 @@
       var output = content.querySelector('[data-qv-qty-value]');
       if (output) {
         output.textContent = String(quantity);
+        var add = content.querySelector('[data-qv-add]');
+        if (!add.hasAttribute('aria-disabled')) add.textContent = purchaseLabel(activeProduct, quantity);
       }
     } else if (pinButton) {
       var input = content.querySelector('#pl-qv-pincode');
@@ -455,6 +509,10 @@
   document.addEventListener('click', handleClick);
   document.addEventListener('keydown', function (event) {
     if (!modal || modal.hidden) {
+      return;
+    }
+    if (event.target.matches?.('[data-qv-image]')) {
+      moveThumbnail(event);
       return;
     }
     if (event.key === 'Enter' && event.target instanceof Element &&
@@ -477,6 +535,14 @@
   window.PureLeeQuickView = {
     open: open,
     close: close,
-    checkPincode: checkPincode
+    checkPincode: checkPincode,
+    canBuy: canBuy,
+    purchaseLabel: purchaseLabel,
+    renderPrice: renderPrice,
+    renderVariantPicker: renderVariantPicker,
+    deliveryResultMarkup: deliveryResultMarkup,
+    imageCaption: imageCaption,
+    moveThumbnail: moveThumbnail,
+    showCoverage: showCoverage
   };
 }());

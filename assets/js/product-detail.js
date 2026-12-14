@@ -132,8 +132,6 @@
     if (item.hasCopperAlkaline) {
       badges.push('<span class="pl-pdp-badge pl-pdp-badge-copper"><i data-lucide="sparkles" aria-hidden="true"></i>3-in-1 Copper</span>');
     }
-    badges.push('<span class="pl-pdp-badge pl-pdp-badge-stock"><i data-lucide="badge-check" aria-hidden="true"></i>' +
-      (item.inStock ? 'In Stock' : 'Contact for availability') + '</span>');
     return badges.join('');
   }
 
@@ -151,8 +149,7 @@
         }).join('') + '</div>'
       : '';
     return '<section class="pl-pdp-gallery" aria-label="Product images">' +
-      '<div class="pl-pdp-stage" data-pdp-stage style="--pl-pdp-accent:' +
-        escapeHtml(product.visualAccent || '#F4F9FD') + '">' +
+      '<div class="pl-pdp-stage" data-pdp-stage>' +
         (images.length > 1
           ? '<button class="pl-pdp-gallery-arrow pl-pdp-gallery-prev" type="button" data-pdp-image-step="-1" aria-label="Previous image"><i data-lucide="chevron-left" aria-hidden="true"></i></button>' +
             '<button class="pl-pdp-gallery-arrow pl-pdp-gallery-next" type="button" data-pdp-image-step="1" aria-label="Next image"><i data-lucide="chevron-right" aria-hidden="true"></i></button>'
@@ -162,41 +159,8 @@
             '" alt="' + escapeHtml(alt) + '" data-pdp-main-image loading="eager" fetchpriority="high" decoding="async"/>' +
             '<button class="pl-pdp-zoom" type="button" data-pdp-zoom aria-label="Expand product image"><i data-lucide="expand" aria-hidden="true"></i></button>'
           : '<i class="pl-pdp-image-fallback" data-lucide="' + escapeHtml(product.visualIcon || 'droplets') + '" aria-hidden="true"></i>') +
-      '</div>' + thumbnails + '</section>';
-  }
-
-  function variantsMarkup() {
-    var variants = catalog.getVariants(product.id);
-    if (variants.length < 2) {
-      return '';
-    }
-    return '<fieldset class="pl-pdp-variants"><legend>Choose color / finish</legend><div>' +
-      variants.map(function (variant) {
-        var color = variant.colorName || variant.shortName || variant.name;
-        var modelMatch = variant.sku.match(/(\d{3,4})/);
-        var model = modelMatch ? modelMatch[1] : variant.sku;
-        return '<button class="pl-pdp-variant' + (variant.id === product.id ? ' is-active' : '') +
-          '" type="button" data-pdp-variant="' + escapeHtml(variant.id) +
-          '" aria-pressed="' + String(variant.id === product.id) +
-          '" aria-label="' + escapeHtml('Choose ' + color) + '">' +
-          '<span class="pl-pdp-variant-swatch" style="--pl-variant-swatch:' +
-          escapeHtml(variant.swatchHex || '#E2E8F0') + '" aria-hidden="true"></span>' +
-          '<span class="pl-pdp-variant-copy"><strong>' + escapeHtml(color) +
-          '</strong><small>Model ' + escapeHtml(model) + '</small></span></button>';
-      }).join('') + '</div></fieldset>';
-  }
-
-  function pinResultMarkup(result) {
-    if (!result) {
-      return '';
-    }
-    if (!result.valid) {
-      return '<p class="pl-pdp-pin-result is-error" role="alert">' + escapeHtml(result.error) + '</p>';
-    }
-    return '<div class="pl-pdp-pin-result" role="status"><strong>' +
-      escapeHtml(result.region) + '</strong><span>' + escapeHtml(result.detail) +
-      ' <a href="' + window.PureLeeBusinessContact.tel + '">' +
-      escapeHtml(window.PureLeeBusinessContact.display) + '</a></span></div>';
+      '</div>' + thumbnails +
+      '<p class="pl-product-caption" data-pdp-caption>' + quickView.imageCaption(image) + '</p></section>';
   }
 
   function pincodeMarkup() {
@@ -209,25 +173,20 @@
       '<div class="pl-pdp-pin-controls"><label class="pl-sr-only" for="pl-pdp-pincode">6-digit delivery pincode</label>' +
       '<input id="pl-pdp-pincode" aria-describedby="pl-pdp-coverage" type="text" inputmode="numeric" autocomplete="postal-code" pattern="[1-9][0-9]{5}" placeholder="Enter 6-digit pincode" value="' + escapeHtml(pin) + '"/>' +
       '<button type="button" data-pdp-check-pin>Check</button></div>' +
-      '<div id="pl-pdp-coverage" data-pdp-pin-result>' + pinResultMarkup(checkedPincode) + '</div></section>';
+      '<div id="pl-pdp-coverage" data-pdp-pin-result>' + quickView.deliveryResultMarkup(checkedPincode, 'pdp') + '</div></section>';
   }
 
   function renderSummary() {
-    var discount = catalog.getDiscountPercent(product);
-    var price = Number(product.price);
-    var mrp = Number(product.mrp);
     return '<header class="pl-pdp-summary">' +
       '<p class="pl-pdp-eyebrow">' + escapeHtml(categoryLabel(product.category)) +
         (product.series ? ' · ' + escapeHtml(product.series.replace(/-/g, ' ')) : '') + '</p>' +
       '<h1 id="pl-pdp-title">' + escapeHtml(product.name || 'PureLee purifier') + '</h1>' +
-      '<div class="pl-pdp-price-row">' +
-        '<strong>' + escapeHtml(formatPrice(price)) + '</strong>' +
-        (mrp > price ? '<del>' + escapeHtml(formatPrice(mrp)) + '</del>' : '') +
-        (discount > 0 ? '<span class="pl-pdp-saving-pill">' + discount + '% OFF</span>' : '') +
-      '</div></header>';
+      quickView.renderPrice(product, 'pdp') + '</header>';
   }
 
   function renderBuybox() {
+    var wishlisted = isWishlisted(product.id);
+    var disabled = quickView.canBuy(product) ? '' : ' disabled';
     var saving = Number(product.mrp) - Number(product.price);
     var emi = Number(product.emiPerMonth);
     return '<section class="pl-pdp-buybox" data-pdp-buybox aria-labelledby="pl-pdp-title">' +
@@ -236,28 +195,27 @@
         (saving > 0 ? '<span class="pl-pdp-saving">You save ' + escapeHtml(formatPrice(saving)) + '</span>' : '') +
         (Number.isFinite(emi) && emi > 0 ? '<span class="pl-pdp-emi">EMI from ' + escapeHtml(formatPrice(emi)) + '/month</span>' : '') +
         '<small>Inclusive of applicable taxes</small></div>' +
-      variantsMarkup() +
+      quickView.renderVariantPicker(product, 'pdp') +
       '<div class="pl-pdp-purchase" data-pdp-purchase><div class="pl-pdp-quantity"><span>Quantity</span><div>' +
-        '<button type="button" data-pdp-qty="-1" aria-label="Decrease quantity">−</button>' +
+        '<button type="button" data-pdp-qty="-1" aria-label="Decrease quantity"' + disabled + '>−</button>' +
         '<output data-pdp-quantity aria-live="polite">' + quantity + '</output>' +
-        '<button type="button" data-pdp-qty="1" aria-label="Increase quantity">+</button>' +
+        '<button type="button" data-pdp-qty="1" aria-label="Increase quantity"' + disabled + '>+</button>' +
       '</div></div>' +
       '<div class="pl-pdp-actions">' +
         '<button class="pl-btn pl-btn-primary pl-pdp-add" type="button" data-pdp-add' +
-          (product.inStock ? '' : ' disabled') + '><i data-lucide="shopping-bag" aria-hidden="true"></i>' +
-          (product.inStock ? 'Add to Cart' : 'Out of stock') + '</button>' +
-        '<button class="pl-btn pl-btn-outline pl-pdp-wishlist' + (isWishlisted(product.id) ? ' is-active' : '') +
-          '" type="button" data-pdp-wishlist aria-pressed="' + String(isWishlisted(product.id)) +
-          '"><i data-lucide="heart" aria-hidden="true"></i>Save to Wishlist</button>' +
+          disabled + '>' + escapeHtml(quickView.purchaseLabel(product, quantity)) + '</button>' +
+        '<button class="pl-btn pl-btn-outline pl-pdp-wishlist' + (wishlisted ? ' is-active' : '') +
+          '" type="button" data-pdp-wishlist aria-pressed="' + String(wishlisted) +
+          '"><i data-lucide="heart" aria-hidden="true"></i>' + (wishlisted ? 'Saved' : 'Wishlist') + '</button>' +
         (product.category !== 'spares'
           ? '<button class="pl-compare-btn" type="button" data-pl-compare-toggle="' + escapeHtml(product.id) +
             '" aria-pressed="false"><i data-lucide="scale" aria-hidden="true"></i><span data-pl-compare-label>Compare</span></button>'
           : '') +
         '<a class="pl-btn pl-btn-call" href="' + window.PureLeeBusinessContact.tel +
           '" data-pdp-call><i data-lucide="phone" aria-hidden="true"></i>' +
-          (product.inStock ? 'Call About This Product' : 'Call About Availability') + '</a>' +
+          (quickView.canBuy(product) ? 'Call about product' : 'Call for availability') + '</a>' +
       '</div></div>' +
-      '<div class="pl-pdp-badges">' + badgesMarkup(product) + '</div>' +
+      (product.isSmartIoT || product.hasCopperAlkaline ? '<div class="pl-pdp-badges">' + badgesMarkup(product) + '</div>' : '') +
       '<p class="pl-pdp-tagline">' + escapeHtml(product.shortDesc || product.description || '') + '</p>' +
       pincodeMarkup() +
       '<div role="group" class="pl-pdp-assurances" aria-label="PureLee purchase assurances">' +
@@ -349,8 +307,8 @@
           : '') +
         '<button type="button" data-related-qv="' + escapeHtml(item.id) +
           '">Quick View</button><button type="button" data-related-add="' +
-          escapeHtml(item.id) + '"' + (item.inStock ? '' : ' disabled') + '>' +
-          (item.inStock ? 'Add to Cart' : 'Out of stock') + '</button></div></div></article>';
+          escapeHtml(item.id) + '"' + (quickView.canBuy(item) ? '' : ' disabled') + '>' +
+          (quickView.canBuy(item) ? 'Add to Cart' : 'Unavailable') + '</button></div></div></article>';
   }
 
   function renderRelated() {
@@ -433,8 +391,15 @@
     }
     var price = Number(product.price);
     var discount = catalog.getDiscountPercent(product);
-    sticky.querySelector('[data-sticky-price]').textContent = formatPrice(price);
-    sticky.querySelector('[data-sticky-discount]').textContent = discount > 0 ? discount + '% OFF' : '';
+    var add = sticky.querySelector('[data-sticky-add]');
+    if (sticky.dataset.productId !== product.id) {
+      sticky.dataset.productId = product.id;
+      add.removeAttribute('aria-disabled');
+      add.textContent = 'Add to Cart';
+    }
+    add.disabled = !quickView.canBuy(product);
+    sticky.querySelector('[data-sticky-price]').textContent = formatPrice(price * quantity);
+    sticky.querySelector('[data-sticky-discount]').textContent = quantity > 1 ? 'Qty ' + quantity : discount > 0 ? discount + '% OFF' : '';
   }
 
   function renderPage() {
@@ -519,14 +484,22 @@
     var main = document.querySelector('[data-pdp-main-image]');
     if (main) {
       main.src = images[imageIndex];
+      var caption = quickView.imageCaption(images[imageIndex]);
+      main.alt = caption || product.images.alt || product.name;
+      document.querySelector('[data-pdp-caption]').textContent = caption;
     }
     document.querySelectorAll('[data-pdp-image]').forEach(function (button) {
       var selected = Number(button.getAttribute('data-pdp-image')) === imageIndex;
       button.classList.toggle('is-active', selected);
       button.setAttribute('aria-pressed', String(selected));
+      if (selected) {
+        var rail = button.parentElement;
+        rail.scrollLeft = button.offsetLeft - rail.offsetLeft - (rail.clientWidth - button.offsetWidth) / 2;
+      }
     });
     if (lightbox && !lightbox.hidden && lightboxImage) {
       lightboxImage.src = images[imageIndex];
+      lightboxImage.alt = main.alt;
       lightboxImage.parentElement.scrollTo(0, 0);
       lightbox.querySelector('[data-pdp-lightbox-count]').textContent =
         (imageIndex + 1) + ' / ' + images.length;
@@ -535,15 +508,8 @@
 
   function showPinResult(result) {
     checkedPincode = result;
-    var resultNode = document.querySelector('[data-pdp-pin-result]');
-    if (resultNode) {
-      resultNode.innerHTML = pinResultMarkup(result);
-    }
-    var input = document.getElementById('pl-pdp-pincode');
-    if (input) {
-      input.setAttribute('aria-invalid', String(!result.valid));
-      if (!result.valid) input.focus();
-    }
+    quickView.showCoverage(document.getElementById('pl-pdp-pincode'),
+      document.querySelector('[data-pdp-pin-result]'), result, 'pdp');
   }
 
   function addToCart(button, item, count) {
@@ -553,7 +519,7 @@
       notify('Cart storage is unavailable. Please try again or contact PureLee.');
       return false;
     }
-    if (!selected.inStock) return false;
+    if (!quickView.canBuy(selected) || button.getAttribute('aria-disabled') === 'true') return false;
     var cart = ui.storage.get('pl_cart', []);
     if (!Array.isArray(cart)) {
       cart = [];
@@ -581,13 +547,13 @@
     }));
     notify(selected.shortName + ' added to your cart.');
     if (button) {
-      button.textContent = 'Added to Cart ✓';
-      button.disabled = true;
+      button.textContent = 'Added ✓';
+      button.setAttribute('aria-disabled', 'true');
       window.setTimeout(function () {
-        if (button.isConnected) {
-          button.disabled = false;
-          button.innerHTML = '<i data-lucide="shopping-bag" aria-hidden="true"></i>Add to Cart';
-          createIcons();
+        if (button.isConnected && (!button.hasAttribute('data-sticky-add') || selected === product)) {
+          button.removeAttribute('aria-disabled');
+          button.textContent = button.hasAttribute('data-pdp-add')
+            ? quickView.purchaseLabel(selected, quantity) : 'Add to Cart';
         }
       }, 1200);
     }
@@ -622,7 +588,7 @@
       button.classList.toggle('is-active', added);
       button.setAttribute('aria-pressed', String(added));
       button.innerHTML = '<i data-lucide="heart" aria-hidden="true"></i>' +
-        (added ? 'Saved to Wishlist' : 'Save to Wishlist');
+        (added ? 'Saved' : 'Wishlist');
       createIcons();
     }
     window.dispatchEvent(new CustomEvent('purelee:wishlist-updated', {
@@ -661,7 +627,9 @@
   function setLightboxSize(actualSize) {
     lightbox.classList.toggle('is-actual-size', actualSize);
     lightbox.querySelector('[data-pdp-lightbox-size]').setAttribute('aria-pressed', String(actualSize));
-    lightboxImage.parentElement.scrollTo(0, 0);
+    var viewport = lightboxImage.parentElement;
+    viewport.scrollTo(0, 0);
+    if (actualSize) viewport.focus({ preventScroll: true });
   }
 
   function openLightbox(opener) {
@@ -672,7 +640,6 @@
     lightbox.hidden = false;
     setLightboxSize(false);
     changeImage(imageIndex);
-    lightboxImage.alt = product.images && product.images.alt || product.name;
     lightbox.querySelector('[data-pdp-lightbox-pagination]').hidden = images.length < 2;
     createIcons();
     window.PureLeeUI.modal.open(lightbox, {
@@ -703,7 +670,7 @@
     var purchasePassed = purchase && purchase.getBoundingClientRect().bottom <=
       Math.max(0, header ? header.getBoundingClientRect().bottom : 0);
     var footerVisible = footer && footer.getBoundingClientRect().top < window.innerHeight;
-    sticky.hidden = !mobileBuy.matches || !product?.inStock || !purchasePassed || footerVisible;
+    sticky.hidden = !mobileBuy.matches || !product || !quickView.canBuy(product) || !purchasePassed || footerVisible;
     sticky.classList.toggle('is-visible', !sticky.hidden);
     document.body.classList.toggle('has-sticky-buy-visible', !sticky.hidden);
   }
@@ -788,6 +755,9 @@
       var output = document.querySelector('[data-pdp-quantity]');
       if (output) {
         output.textContent = String(quantity);
+        var add = document.querySelector('[data-pdp-add]');
+        if (!add.hasAttribute('aria-disabled')) add.textContent = quickView.purchaseLabel(product, quantity);
+        updateStickyContent();
       }
     } else if (pinCheck) {
       var input = document.getElementById('pl-pdp-pincode');
@@ -869,6 +839,10 @@
         }
         return;
       }
+      if (event.target.matches?.('[data-pdp-image]')) {
+        quickView.moveThumbnail(event);
+        return;
+      }
       if (event.key === 'Enter' && event.target instanceof Element &&
         event.target.id === 'pl-pdp-pincode') {
         event.preventDefault();
@@ -895,7 +869,7 @@
       button.classList.toggle('is-active', saved);
       button.setAttribute('aria-pressed', String(saved));
       button.innerHTML = '<i data-lucide="heart" aria-hidden="true"></i>' +
-        (saved ? 'Saved to Wishlist' : 'Save to Wishlist');
+        (saved ? 'Saved' : 'Wishlist');
       createIcons();
     });
   }

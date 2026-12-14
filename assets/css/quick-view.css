@@ -7,6 +7,7 @@
   z-index: 1400;
   inset: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: end;
   justify-items: center;
   background: rgb(6 21 41 / 0.62);
@@ -27,6 +28,7 @@
   z-index: 1;
   display: flex;
   flex-direction: column;
+  min-width: 0;
   width: min(100%, 900px);
   max-height: min(94dvh, 840px);
   border: 1px solid rgb(255 255 255 / 0.8);
@@ -49,6 +51,23 @@
   flex: none;
   justify-content: flex-end;
   padding: 6px 10px;
+}
+
+.pl-qv-close i[data-lucide]::before {
+  content: "×";
+  font: 600 20px / 1 system-ui;
+}
+
+.pl-qv-done {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 12px;
+  border: 1px solid var(--pl-slate-200);
+  border-radius: var(--radius-md);
+  background: white;
+  color: var(--pl-blue-700);
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .pl-qv-close {
@@ -91,9 +110,7 @@
   block-size: clamp(148px, 49vw, 250px);
   border: 1px solid rgb(15 61 138 / 0.1);
   border-radius: 18px;
-  background:
-    radial-gradient(ellipse at 50% 90%, color-mix(in srgb, var(--pl-qv-accent) 28%, transparent), transparent 58%),
-    linear-gradient(145deg, #edf7fc, #fff 68%, #f6f9fc);
+  background: #edf5f9;
   place-items: center;
 }
 
@@ -104,7 +121,7 @@
   min-height: 0;
   padding: 10px;
   object-fit: contain;
-  mix-blend-mode: multiply;
+  border-radius: inherit;
 }
 
 .pl-qv-image-stage > [data-lucide] {
@@ -138,8 +155,8 @@
   gap: 8px;
   overflow-x: auto;
   margin-top: 10px;
-  padding: 5px;
-  scroll-padding-inline: 5px;
+  padding: 7px;
+  scroll-padding-inline: 7px;
   scroll-snap-type: x mandatory;
 }
 
@@ -159,7 +176,7 @@
 }
 
 .pl-qv-thumb.is-active {
-  border: 2px solid var(--pl-aqua-500, #00a8e8);
+  border: 2px solid var(--pl-blue-700);
 }
 
 .pl-qv-thumb img {
@@ -215,38 +232,60 @@
   border-radius: 9999px;
   color: #166534;
   background: #dcfce7;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
 }
 
-.pl-qv-variants {
+/* Shared by the product page and the Quick View dialog. */
+.pl-product-stock,
+.pl-product-caption {
+  margin: 7px 0 0;
+  font: 600 13px / 1.4 var(--font-body);
+  color: #166534;
+}
+
+.pl-product-stock.is-unavailable { color: #92400e; }
+.pl-product-caption { color: var(--pl-slate-600); text-align: center; }
+.pl-product-caption:empty { display: none; }
+
+.pl-product-confirm {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  color: var(--pl-blue-700);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.pl-product-finishes {
   min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
 
-.pl-qv-variants legend {
+.pl-product-finishes legend {
   margin-bottom: 8px;
   color: var(--pl-slate-900, #0f172a);
   font-size: 12px;
   font-weight: 700;
 }
 
-.pl-qv-variants > div {
+.pl-product-finishes > div {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(128px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(124px, 100%), 1fr));
   gap: 8px;
 }
 
-.pl-qv-variant {
+.pl-product-finishes button {
   display: grid;
   min-width: 0;
   min-height: 48px;
-  grid-template-columns: 24px minmax(0, 1fr);
+  grid-template-columns: 20px minmax(0, 1fr);
   align-items: center;
   gap: 2px 7px;
-  padding: 6px 9px;
+  padding: 8px 6px;
   border: 1px solid var(--pl-slate-200, #e2e8f0);
   border-radius: 12px;
   color: var(--pl-slate-900, #0f172a);
@@ -255,27 +294,28 @@
   cursor: pointer;
 }
 
-.pl-qv-variant.is-active {
-  border-color: var(--pl-aqua-500, #00a8e8);
+.pl-product-finishes button.is-active {
+  background: var(--pl-aqua-100);
+  border-color: var(--pl-blue-700);
   box-shadow: 0 0 0 2px rgb(0 168 232 / 0.12);
 }
 
-.pl-qv-swatch {
+.pl-product-swatch {
   width: 20px;
   height: 20px;
   grid-row: span 2;
   border: 1px solid rgb(15 23 42 / 0.16);
   border-radius: 50%;
-  background: var(--pl-qv-swatch);
+  background: var(--pl-finish);
 }
 
-.pl-qv-variant > span:nth-child(2) {
+.pl-product-finishes strong {
   font-size: 12px;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
 
-.pl-qv-variant small {
+.pl-product-finishes button small {
   color: var(--pl-slate-600, #475569);
   font-size: 12px;
   overflow-wrap: anywhere;
@@ -337,7 +377,7 @@
   border-radius: 10px;
   color: #fff;
   background: var(--pl-navy-900, #0b2545);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -346,9 +386,10 @@
   color: var(--pl-slate-900);
   background: var(--pl-aqua-100);
   margin-top: 8px;
-  padding: 9px 10px;
+  font-family: var(--font-body);
+  padding: 7px 10px;
   border-radius: 10px;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.45;
 }
 
@@ -410,11 +451,15 @@
   min-width: 0;
   min-height: 46px;
   justify-content: center;
-  padding-inline: 10px;
+  padding-inline: 6px;
   font-size: 13px;
   text-align: center;
   white-space: normal;
 }
+
+.pl-qv-actions > button.pl-compare-btn { grid-column: auto; }
+.pl-qv-actions > .pl-qv-wishlist:has(+ a),
+.pl-qv-actions > a { grid-column: 1 / -1; }
 
 .pl-qv-actions > [data-qv-add] {
   grid-column: 1 / -1;

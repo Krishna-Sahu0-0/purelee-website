@@ -1,0 +1,32 @@
+/* Lucide replaces these empty i elements with SVGs when the CDN is available. */
+button i[data-lucide]::before,
+a i[data-lucide]::before {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font: 600 20px / 1 system-ui, sans-serif;
+}
+
+i[data-lucide="x"]::before,
+i[data-lucide="trash-2"]::before { content: "×"; }
+i[data-lucide="heart"]::before { content: "♡"; }
+[aria-pressed="true"] i[data-lucide="heart"]::before { content: "♥"; }
+i[data-lucide="menu"]::before { content: "☰"; }
+i[data-lucide="chevron-up"]::before,
+i[data-lucide="arrow-up"]::before { content: "↑"; }
+i[data-lucide="chevron-left"]::before { content: "‹"; }
+i[data-lucide="chevron-right"]::before { content: "›"; }
+i[data-lucide="headset"]::before { content: "?"; }
+
+.pl-icon-button i[data-lucide="shopping-bag"],
+.pl-icon-button i[data-lucide="search"] {
+  width: auto;
+}
+
+.pl-icon-button i[data-lucide="shopping-bag"]::before,
+.pl-icon-button i[data-lucide="search"]::before {
+  font-size: 11px;
+}
+
+.pl-icon-button i[data-lucide="shopping-bag"]::before { content: "Cart"; }
+.pl-icon-button i[data-lucide="search"]::before { content: "Search"; }

@@ -405,10 +405,14 @@
       });
     }
 
-    var imageMarkup = image
+    // The catalog uses the series poster as a placeholder even for unrelated parts.
+    var lineup = image.endsWith('lineup-500-series.png');
+    var showImage = image && (!lineup || product.series === '500-series');
+    var feature = product.category === 'spares' ? product.shortName : badges[1] || product.tag || category;
+    var imageMarkup = showImage
       ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(alt) + '" loading="lazy" decoding="async"/>'
-      : '<i data-lucide="' + escapeHtml(textOrEmpty(product.visualIcon) || 'droplets') +
-        '" aria-hidden="true"></i>';
+      : '<span class="pl-shop-feature"><i data-lucide="' + escapeHtml(textOrEmpty(product.visualIcon) || 'droplets') +
+        '" aria-hidden="true"></i>' + escapeHtml(feature) + '</span>';
     var specsHtml = specs.map(function (spec) {
       return '<span class="pl-shop-spec">' + escapeHtml(spec) + '</span>';
     }).join('');
@@ -424,7 +428,9 @@
     var emiHtml = emi !== null && emi > 0
       ? '<p class="pl-shop-emi">EMI from ' + escapeHtml(formatPrice(emi)) + '/month</p>'
       : '';
-    var accent = textOrEmpty(product.visualAccent) || 'linear-gradient(135deg,#F4F9FD,#FFFFFF)';
+    var canAdd = product.inStock === true && price !== null;
+    var status = product.inStock === false ? 'Out of stock' :
+      canAdd ? 'Listed in stock' : 'Call to confirm availability';
 
     return '<article class="pl-shop-card" data-shop-card="' + escapeHtml(product.id) + '">' +
       '<div class="pl-shop-card-top">' +
@@ -434,20 +440,22 @@
       '" aria-pressed="' + String(wishlistActive) + '" aria-label="' +
       (wishlistActive ? 'Remove from wishlist' : 'Add to wishlist') +
       '"><i data-lucide="heart" aria-hidden="true"></i></button></div>' +
-      '<div class="pl-shop-card-media" style="--pl-card-accent:' + escapeHtml(accent) + '">' +
+      '<div class="pl-shop-card-media">' +
       '<a class="pl-shop-card-image-link" href="' + escapeHtml(productUrl(product)) +
       '" aria-label="View details for ' + escapeHtml(name) + '">' + imageMarkup + '</a></div>' +
       '<div class="pl-shop-card-body">' +
-      '<p class="pl-shop-card-category">' + escapeHtml(category) + '</p>' +
+      '<div class="pl-shop-card-details">' +
+      '<p class="pl-shop-card-category">' + escapeHtml(category) + (showImage && lineup ? ' · 500 Series shown' : '') + '</p>' +
       '<h2 class="pl-shop-card-title"><a href="' + escapeHtml(productUrl(product)) + '">' +
       escapeHtml(name) + '</a></h2>' +
       '<p class="pl-shop-card-technology">' + escapeHtml(technology || textOrEmpty(product.shortDesc)) + '</p>' +
       variantMarkup(product) +
       (specsHtml ? '<div class="pl-shop-specs">' + specsHtml + '</div>' : '') +
-      '<div class="pl-shop-card-price">' + priceHtml + mrpHtml + '</div>' + emiHtml +
+      '</div><div class="pl-shop-pricing"><div class="pl-shop-card-price">' + priceHtml + mrpHtml + '</div>' + emiHtml + '</div>' +
+      '<p class="pl-shop-stock">' + status + '</p>' +
       '<div class="pl-shop-card-actions">' +
-      '<button class="pl-shop-add" type="button" data-add-to-cart="' + escapeHtml(product.id) +
-      '"><i data-lucide="shopping-bag" aria-hidden="true"></i>Add to Cart</button>' +
+      '<button class="pl-shop-add" type="button" data-add-to-cart="' + escapeHtml(product.id) + '"' +
+      (canAdd ? '><i data-lucide="shopping-bag" aria-hidden="true"></i>Add to Cart' : ' disabled>Unavailable') + '</button>' +
       '<button type="button" data-quick-specs="' + escapeHtml(product.id) +
       '"><i data-lucide="scan-search" aria-hidden="true"></i>Quick View</button>' +
       (product.category !== 'spares'
@@ -458,7 +466,7 @@
       '</div></div></article>';
   }
 
-  function renderProducts() {
+  function renderProducts(filterCount) {
     var grid = document.querySelector('[data-shop-grid]');
     var empty = document.querySelector('[data-shop-empty]');
     var resultCount = document.querySelector('[data-shop-result-count]');
@@ -474,10 +482,11 @@
       var total = allProducts.length;
       var count = products.length;
       resultCount.innerHTML = '<strong>' + count + '</strong>' + (count === total ? '' : ' of ' + total) +
-        (count === total && total === 1 ? ' product' : ' products');
+        (count === total && total === 1 ? ' product' : ' products') +
+        (filterCount ? ' <span>' + filterCount + (filterCount === 1 ? ' filter' : ' filters') + ' applied</span>' : '');
     }
     document.querySelectorAll('[data-shop-show-count]').forEach(function (button) {
-      button.textContent = 'Show ' + products.length + ' Products';
+      button.textContent = 'Show ' + products.length + (products.length === 1 ? ' product' : ' products');
     });
     return products;
   }
@@ -498,7 +507,9 @@
       var preset = getPreset(state.pricePreset);
       chips.push({
         key: 'price',
-        label: preset ? preset.label : 'Up to ' + formatPrice(state.maxPrice)
+        label: preset && state.maxPrice >= (preset.max ?? maxCatalogPrice)
+          ? preset.label
+          : (preset?.min ? formatPrice(preset.min) + ' – ' : 'Up to ') + formatPrice(state.maxPrice)
       });
     }
     if (state.smartOnly) {
@@ -514,12 +525,18 @@
       chips.push({ key: 'color', label: state.color });
     }
     container.innerHTML = chips.map(function (chip) {
-      return '<button class="pl-active-chip" type="button" data-remove-filter="' +
+      return '<button class="pl-active-chip" type="button" aria-label="Remove ' + escapeHtml(chip.label) +
+        '" data-remove-filter="' +
         escapeHtml(chip.key) + '"><span class="pl-active-chip-label">' + escapeHtml(chip.label) +
         '</span><span aria-hidden="true">×</span></button>';
     }).join('') + (chips.length
       ? '<button class="pl-active-chip pl-active-chip-clear" type="button" data-clear-filters>Clear All</button>'
       : '');
+    document.querySelectorAll('[data-shop-filter-count]').forEach(function (badge) {
+      badge.textContent = String(chips.length);
+      badge.hidden = !chips.length;
+    });
+    return chips.length;
   }
 
   function syncControls() {
@@ -554,26 +571,13 @@
         button.hidden = !searchInput.value;
       });
     }
-    var activeCount = [
-      Boolean(state.query),
-      state.category !== 'all',
-      state.pricePreset !== 'all',
-      state.smartOnly,
-      state.copperOnly,
-      state.inStockOnly,
-      state.color !== 'all'
-    ].filter(Boolean).length;
-    document.querySelectorAll('[data-shop-filter-count]').forEach(function (badge) {
-      badge.textContent = String(activeCount);
-      badge.hidden = activeCount === 0;
-    });
   }
 
   function render() {
     updateUrl();
     syncControls();
-    renderActiveChips();
-    renderProducts();
+    var filterCount = renderActiveChips();
+    renderProducts(filterCount);
     if (window.lucide) {
       window.lucide.createIcons();
     }
@@ -714,7 +718,7 @@
 
   function addToCart(productId, button) {
     var product = catalog.getById(productId);
-    if (!product) {
+    if (!product || product.inStock !== true || validNumber(product.price) === null) {
       return false;
     }
     var cart = ui.storage.get('pl_cart', []);
@@ -825,6 +829,8 @@
       resetFilters();
       if (sheetIsOpen) {
         closeFilterSheet(true);
+      } else {
+        document.getElementById('products').focus();
       }
     } else if (removeButton) {
       var nextChip = removeButton.nextElementSibling?.getAttribute('data-remove-filter') ||
@@ -950,7 +956,18 @@
     renderFilterPanels();
     renderCategoryChips();
     render();
-    document.querySelector('[data-shop-categories]')?.addEventListener('focusin', revealCategory);
+    var rail = document.querySelector('[data-shop-categories]');
+    rail.addEventListener('focusin', revealCategory);
+    rail.addEventListener('keydown', function (event) {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      var buttons = Array.from(rail.querySelectorAll('[data-category]'));
+      var index = buttons.indexOf(event.target);
+      if (index < 0) return;
+      var positions = { Home: 0, End: buttons.length - 1, ArrowLeft: index - 1, ArrowRight: index + 1 };
+      if (!Number.isInteger(positions[event.key])) return;
+      event.preventDefault();
+      buttons[(positions[event.key] + buttons.length) % buttons.length].focus();
+    });
     desktopFilters.addEventListener('change', syncFilterMode);
     window.addEventListener('hashchange', focusSearchFromHash);
     if (document.readyState === 'complete') {

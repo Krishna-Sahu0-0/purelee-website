@@ -38,7 +38,8 @@
   <link rel="stylesheet" href="assets/css/navigation.css?v=shell-7a"/>
   <link rel="stylesheet" href="assets/css/cart.css?v=shell-7a"/>
   <link rel="stylesheet" href="assets/css/wishlist-toast.css?v=shell-7a"/>
-  <link rel="stylesheet" href="assets/css/shop.css"/>
+  <link rel="stylesheet" href="assets/css/shop.css?v=shop-8a"/>
+  <link rel="stylesheet" href="assets/css/store-icons.css?v=shop-8a"/>
   <link rel="stylesheet" href="assets/css/quick-view.css?v=20261212-locality"/>
   <link rel="stylesheet" href="assets/css/compare.css?v=shell-7a"/>
   <link rel="stylesheet" href="assets/css/footer.css?v=support-6b"/>
@@ -51,7 +52,7 @@
   <script src="assets/js/wishlist-toast.js?v=shell-7a" defer></script>
   <script src="assets/js/quick-view.js?v=coverage-4b" defer></script>
   <script src="assets/js/compare.js?v=shell-7a" defer></script>
-  <script src="assets/js/shop.js" defer></script>
+  <script src="assets/js/shop.js?v=shop-8a" defer></script>
   <script src="assets/js/footer.js?v=support-6b" defer></script>
   <script type="application/ld+json">
   {
@@ -266,7 +267,7 @@
         </aside>
         <div class="pl-shop-results-main">
           <div class="pl-shop-toolbar">
-            <p class="pl-shop-result-count" data-shop-result-count aria-live="polite"></p>
+            <p class="pl-shop-result-count" data-shop-result-count role="status" aria-atomic="true"></p>
             <label class="pl-shop-desktop-sort">Sort by
               <select data-shop-sort aria-label="Sort products">
                 <option value="featured">Featured</option>
@@ -276,7 +277,7 @@
               </select>
             </label>
           </div>
-          <div class="pl-active-chips" data-shop-active-chips aria-label="Active filters"></div>
+          <div class="pl-active-chips" data-shop-active-chips role="group" aria-label="Remove selected filters"></div>
           <div class="pl-shop-grid" data-shop-grid></div>
           <section class="pl-shop-empty" data-shop-empty hidden aria-labelledby="pl-shop-empty-title">
             <div class="pl-shop-empty-content">

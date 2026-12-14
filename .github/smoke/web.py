@@ -18,7 +18,7 @@ PAGES = (
     "/amc.html", "/quiz.html", "/contact.html", "/smart-purifier.html", NESTED,
 )
 SIZES = (
-    (320, 568), (390, 640), (560, 660), (768, 768), (900, 768),
+    (320, 480), (320, 568), (390, 640), (560, 660), (768, 768), (900, 768),
     (901, 768), (1024, 768), (1366, 768), (1440, 900),
 )
 FIXTURE_CONFIG = """
@@ -126,6 +126,55 @@ def isolated_page(browser, width, height, *, zone="Asia/Kolkata", instant=None,
     return page, context, errors, missing_assets, writes
 
 
+def icon_fallbacks(page):
+    selectors = (
+        ".pl-header [data-pl-search-trigger] i",
+        ".pl-header [data-pl-wishlist-trigger] i",
+        ".pl-header [data-pl-cart-trigger] i",
+        ".pl-menu-toggle i",
+        ".pl-drawer-close i",
+        "[data-pl-back-top] i",
+    )
+    for selector in selectors:
+        icon = page.locator(selector).first
+        content = icon.evaluate("el => getComputedStyle(el, '::before').content")
+        assert content not in ("none", "normal", '""'), (selector, "blank without the icon CDN")
+        if icon.is_visible():
+            assert icon.evaluate("""el => {
+              const icon = el.getBoundingClientRect();
+              const button = el.closest('button').getBoundingClientRect();
+              return icon.width > 0 && icon.left >= button.left && icon.right <= button.right;
+            }"""), (selector, "icon clipping")
+
+
+def navigation_checks(page, path):
+    page.goto(ORIGIN + path)
+    menu = page.locator(".pl-menu-toggle")
+    if menu.is_visible():
+        menu.press("Enter")
+        close = page.locator(".pl-drawer-close")
+        expect(close).to_be_focused()
+        target(close)
+        page.keyboard.press("Escape")
+        expect(menu).to_be_focused()
+    wishlist = page.locator(".pl-header [data-pl-wishlist-trigger]").first
+    wishlist.press("Enter")
+    close = page.locator("[data-wl-close]")
+    expect(close).to_be_focused()
+    target(close)
+    page.keyboard.press("Escape")
+    expect(wishlist).to_be_focused()
+    page.locator(".pl-header [data-pl-search-trigger]").first.press("Enter")
+    expect(page.locator("#shopSearchInput")).to_be_focused()
+    assert urlsplit(page.url).path == "/shop.html"
+    page.evaluate("window.scrollTo(0, 1000)")
+    back_top = page.locator("[data-pl-back-top]")
+    expect(back_top).to_have_attribute("aria-hidden", "false")
+    target(back_top)
+    back_top.press("Enter")
+    page.wait_for_function("scrollY === 0")
+
+
 def layout(page, path):
     response = page.goto(ORIGIN + path)
     assert response.status == (404 if path == NESTED else 200)
@@ -143,6 +192,7 @@ def layout(page, path):
     }"""), (path, "horizontal clipping")
     cart = page.locator(".pl-header [data-pl-cart-trigger]").first
     target(cart)
+    icon_fallbacks(page)
     expect(cart).to_have_accessible_name("Open cart")
     if page.viewport_size["width"] < 1024:
         expect(menu).to_be_visible()
@@ -279,6 +329,9 @@ def main():
             for fixture in (None, "auth-invalid", "auth-network", "empty", "permission", "network"):
                 run(browser, width, height, portal_checks, fixture, fixture=fixture)
             print(f"{width}×{height} cart and six portal scenarios passed", flush=True)
+        for width, height, path in ((320, 480, "/"), (390, 640, NESTED), (1024, 768, "/")):
+            run(browser, width, height, navigation_checks, path)
+            print(f"{width}×{height} keyboard navigation without CDN passed", flush=True)
         for zone in ("Asia/Kolkata", "America/Los_Angeles"):
             for instant, day, ended in (
                 ("2026-12-12T15:30:00Z", "2026-12-12", True),
@@ -287,7 +340,7 @@ def main():
                 run(browser, 390, 640, dates, day, ended, zone=zone, instant=instant)
                 print(f"{zone} at {instant} date controls passed", flush=True)
         browser.close()
-    print("99 route/viewport checks, 21 cart/portal scenarios and four time fixtures passed.")
+    print("110 route/viewport checks, 21 cart/portal scenarios, three keyboard scenarios and four time fixtures passed.")
 
 
 if __name__ == "__main__":

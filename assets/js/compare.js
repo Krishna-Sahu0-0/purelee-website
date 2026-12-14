@@ -194,21 +194,21 @@
       (query ? '?' + query : '') + window.location.hash);
   }
 
-  function renderTraySlot(product, index, ids) {
+  function renderTraySlot(product, ids) {
     if (product) {
       var image = product.images && product.images.primary;
       return '<div class="pl-compare-slot is-filled">' +
         '<a href="' + escapeHtml(productUrl(product)) + '" class="pl-compare-slot-product" aria-label="' +
           escapeHtml(product.name) + '">' +
           (image ? '<img src="' + escapeHtml(image) + '" alt="" loading="lazy" decoding="async"/>' : '<span class="pl-compare-slot-placeholder" aria-hidden="true"></span>') +
-          '<span>' + escapeHtml(product.shortName || product.name) + '</span>' +
+          '<span class="pl-compare-slot-name"><strong>' + escapeHtml(product.shortName || product.name) + '</strong>' +
+          (product.colorName ? '<small>' + escapeHtml(product.colorName) + '</small>' : '') + '</span>' +
         '</a>' +
         '<button type="button" class="pl-compare-slot-remove" data-compare-remove="' +
           escapeHtml(product.id) + '" aria-label="' + escapeHtml('Remove ' + product.name) + '">×</button>' +
       '</div>';
     }
-    var nextIds = ids.slice();
-    return '<a class="pl-compare-slot is-empty" href="' + escapeHtml(compareUrl(nextIds)) +
+    return '<a class="pl-compare-slot is-empty" href="' + escapeHtml(compareUrl(ids)) +
       '" aria-label="Add purifier to compare"><span aria-hidden="true">+</span><span>Add purifier</span></a>';
   }
 
@@ -234,10 +234,10 @@
     tray.className = 'pl-compare-tray';
     tray.setAttribute('aria-label', 'Purifier comparison tray');
     tray.hidden = true;
-    tray.innerHTML = '<button class="pl-compare-tray-toggle" type="button" data-compare-collapse aria-expanded="false">' +
+    tray.innerHTML = '<button class="pl-compare-tray-toggle" type="button" data-compare-collapse aria-controls="compare-tray-content" aria-expanded="false">' +
       '<i data-lucide="scale" aria-hidden="true"></i><span data-compare-count>Compare (0/3)</span>' +
       '<i class="pl-compare-tray-chevron" data-lucide="chevron-up" aria-hidden="true"></i></button>' +
-      '<div class="pl-compare-tray-content" data-compare-tray-content>' +
+      '<div class="pl-compare-tray-content" id="compare-tray-content" data-compare-tray-content>' +
         '<div class="pl-compare-tray-slots" data-compare-tray-slots></div>' +
         '<div class="pl-compare-tray-actions">' +
           '<a class="pl-btn pl-btn-aqua" data-compare-now href="compare.html">Compare Now (0/3)</a>' +
@@ -254,9 +254,16 @@
       window.lucide.createIcons();
     }
     ui.measureLayer(tray, '--pl-compare-tray-height');
+    tray.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && mobileTray.matches && !collapsed) {
+        event.preventDefault();
+        collapsed = true;
+        syncTrayMode();
+      }
+    });
     tray.addEventListener('focusin', function (event) {
       var slot = event.target.closest('.pl-compare-slot');
-      if (slot && mobileTray.matches) {
+      if (slot) {
         slot.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' });
       }
     });
@@ -272,6 +279,7 @@
     }
     var ids = getIds();
     var focused = tray.contains(document.activeElement) ? document.activeElement : null;
+    var removedIndex = Array.from(tray.querySelectorAll('[data-compare-remove]')).indexOf(focused);
     tray.hidden = ids.length === 0;
     document.body.classList.toggle('has-compare-tray', !tray.hidden);
     var count = tray.querySelector('[data-compare-count]');
@@ -282,8 +290,11 @@
     syncTrayMode();
     var slots = tray.querySelector('[data-compare-tray-slots]');
     if (slots) {
-      slots.innerHTML = [0, 1, 2].map(function (index) {
-        return renderTraySlot(index < ids.length ? productFor(ids[index]) : null, index, ids);
+      var products = ids.map(productFor);
+      if (ids.length < maxItems) products.push(null);
+      slots.style.setProperty('--pl-tray-slot-count', products.length);
+      slots.innerHTML = products.map(function (product) {
+        return renderTraySlot(product, ids);
       }).join('');
     }
     var compareButton = tray.querySelector('[data-compare-now]');
@@ -296,8 +307,9 @@
     }
     if (focused && tray.hidden) ui.modal.restoreFocus(lastCompareTrigger);
     else if (focused && !focused.isConnected) {
-      var next = tray.querySelector('[data-compare-remove]') || compareButton;
-      next?.focus();
+      var remaining = tray.querySelectorAll('[data-compare-remove]');
+      var next = remaining[Math.min(Math.max(0, removedIndex), remaining.length - 1)] || compareButton;
+      next.focus();
     }
   }
 
@@ -554,8 +566,9 @@
     compareRoot.innerHTML = products.length ? renderOverview(ids, products) + renderMatrix(products) : renderEmptyState();
     var switchButton = document.querySelector('[data-compare-differences]');
     if (switchButton) {
-      switchButton.setAttribute('aria-checked', String(differenceOnly));
-      switchButton.classList.toggle('is-on', differenceOnly);
+      var showingDifferences = differenceOnly && products.length > 1;
+      switchButton.setAttribute('aria-checked', String(showingDifferences));
+      switchButton.classList.toggle('is-on', showingDifferences);
       switchButton.disabled = products.length < 2;
     }
     var status = document.querySelector('[data-compare-status]');
@@ -570,7 +583,8 @@
       var models = compareRoot.querySelector('.pl-compare-product-headers');
       if (models) {
         compareHeadingObserver.observe(models);
-        compareHeadingObserver.observe(document.querySelector('.pl-header'));
+        var header = document.querySelector('.pl-header');
+        if (header) compareHeadingObserver.observe(header);
       }
     }
     fitCompareHeading();

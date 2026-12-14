@@ -9,7 +9,7 @@
   bottom: var(--pl-tray-bottom);
   left: 50%;
   display: grid;
-  width: min(780px, calc(100vw - 32px));
+  width: min(960px, calc(100vw - 32px));
   gap: 10px;
   padding: 12px;
   border: 1px solid rgb(255 255 255 / 0.72);
@@ -48,7 +48,7 @@
   display: grid;
   min-width: 0;
   flex: 1 1 auto;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--pl-tray-slot-count, 3), minmax(0, 1fr));
   gap: 7px;
 }
 
@@ -88,8 +88,18 @@
   object-fit: contain;
 }
 
-.pl-compare-slot-product > span:last-child {
+.pl-compare-slot-name {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.pl-compare-slot-name small {
+  color: var(--pl-slate-600);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
 }
 
 .pl-compare-slot-remove,
@@ -141,7 +151,7 @@
 .pl-compare-tray-actions .pl-btn {
   min-height: 44px;
   padding: 10px 14px;
-  font-size: 12px;
+  font-size: 14px;
   white-space: nowrap;
 }
 
@@ -545,8 +555,9 @@
 .pl-compare-product-name {
   max-width: 100%;
   color: var(--pl-navy-900);
-  font: 800 14px / 1.3 var(--font-display);
+  font: 700 16px / 1.3 var(--font-display);
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .pl-compare-product-badges {
@@ -653,11 +664,16 @@
 }
 
 .pl-compare-product-headers th {
-  padding: 9px 12px;
+  padding: 8px 10px;
+  line-height: 1.25;
   border-bottom: 1px solid var(--pl-slate-200);
   text-align: left;
   vertical-align: middle;
   overflow-wrap: anywhere;
+}
+
+.pl-compare-product-headers th + th {
+  border-inline-start: 1px solid rgb(255 255 255 / 0.22);
 }
 
 .pl-compare-header-label {
@@ -741,6 +757,11 @@
   .pl-compare-product-headers th {
     padding: 8px;
     font-size: 13px;
+  }
+
+  .pl-compare-product-headers th {
+    padding: 6px 5px;
+    text-wrap: balance;
   }
 
   .pl-compare-cell:nth-child(2) {
@@ -936,12 +957,16 @@
 @media (max-width: 639px) {
   /* Keep each product and its remove button together at a readable width. */
   .pl-compare-tray-slots {
-    grid-template-columns: repeat(3, minmax(208px, 74%));
+    grid-template-columns: repeat(var(--pl-tray-slot-count, 3), minmax(208px, 86%));
     scroll-snap-type: x proximity;
   }
 
   .pl-compare-slot {
     scroll-snap-align: start;
+  }
+
+  .pl-compare-slot-product :is(img, .pl-compare-slot-placeholder) {
+    display: none;
   }
 }
 
@@ -958,7 +983,12 @@
   }
 
   .pl-compare-tray-slots {
-    grid-template-columns: repeat(3, max(180px, 90%));
+    grid-template-columns: repeat(var(--pl-tray-slot-count, 3), max(180px, 90%));
+  }
+
+  .pl-compare-tray-toggle {
+    max-width: 115px;
+    padding-inline: 6px;
   }
 }
 

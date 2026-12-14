@@ -91,21 +91,21 @@
 
   function answerLabels() {
     const waterLabels = {
-      borewell: 'Borewell / Ground Water',
-      municipal: 'Municipal / Corporation Tap',
-      tanker: 'Tanker / Mixed Supply',
-      unknown: 'Not Sure — Ask About a TDS Test'
+      borewell: 'Borewell',
+      municipal: 'Municipal tap',
+      tanker: 'Tanker or mixed supply',
+      unknown: 'Source unsure'
     };
     const familyLabels = {
-      '1-3': '1–3 Members',
-      '4-6': '4–6 Members',
-      '6+': '6+ Members',
-      commercial: 'Office / Commercial'
+      '1-3': '1–3 people',
+      '4-6': '4–6 people',
+      '6+': '6+ people',
+      commercial: 'Commercial site'
     };
     const priorityLabels = {
       'smart-iot': 'Smart IoT Monitoring',
       'copper-health': 'Smart IoT + Copper Alkaline',
-      budget: 'Best Value Everyday RO / UV',
+      budget: 'Budget-friendly RO or UV',
       commercial: 'Commercial High-Output Plant'
     };
     return {
@@ -192,9 +192,9 @@
     const prompt = document.querySelector('[data-quiz-prompt]');
     const panels = document.querySelectorAll('[data-quiz-step]');
     const requirements = {
-      1: { selected: Boolean(state.water), message: 'Choose one water source to continue.' },
-      2: { selected: Boolean(state.family), message: 'Choose who will use the purifier to continue.' },
-      3: { selected: Boolean(state.priority), message: 'Choose the priority that matters most.' }
+      1: { selected: Boolean(state.water), message: 'Choose a water source.', action: 'Continue to household' },
+      2: { selected: Boolean(state.family), message: 'Choose who will use the purifier.', action: 'Continue to priority' },
+      3: { selected: Boolean(state.priority), message: 'Choose a priority.', action: 'See my matches' }
     };
     const requirement = requirements[step];
     if (wizard) {
@@ -209,14 +209,10 @@
     }
     if (next) {
       next.disabled = !requirement.selected;
-      next.innerHTML = step === 3
-        ? 'Show My Purifiers<i data-lucide="arrow-right" aria-hidden="true"></i>'
-        : 'Next Step<i data-lucide="arrow-right" aria-hidden="true"></i>';
+      next.textContent = requirement.action;
     }
     if (prompt) {
-      prompt.textContent = requirement.selected
-        ? 'Selection saved.'
-        : requirement.message;
+      prompt.textContent = requirement.selected ? '' : requirement.message;
     }
     updateProgress(step);
     syncFeatureControls();
@@ -284,8 +280,9 @@
       ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(alt) + '" loading="lazy" decoding="async"/>'
       : '';
     if (best) {
-      return '<div class="pl-quiz-best-media"><span class="pl-quiz-best-badge"><i data-lucide="badge-check" aria-hidden="true"></i>Best Match</span><a href="' +
-        escapeHtml(href) + '" aria-label="View ' + escapeHtml(alt) + '">' + placeholder + photo + '</a></div>';
+      return '<figure class="pl-quiz-best-media">' + placeholder + photo +
+        (image?.endsWith('lineup-500-series.png') ? '<figcaption>Representative image · 500 Series</figcaption>' : '') +
+        '</figure>';
     }
     return '<a class="pl-quiz-runner-media" href="' + escapeHtml(href) + '" aria-label="View ' +
       escapeHtml(alt) + '">' + placeholder + photo + '</a>';
@@ -338,24 +335,29 @@
     }).join('') + '</ul>';
   }
 
-  function productActions(product) {
-    const id = safeText(product.id);
-    const href = productHref(product);
+  function productActions(product, best) {
+    const id = escapeHtml(safeText(product.id));
+    const href = escapeHtml(productHref(product));
+    const canBuy = window.PureLeeQuickView?.canBuy(product);
     return '<div class="pl-quiz-product-actions">' +
-      '<button class="pl-btn pl-btn-primary" type="button" data-quiz-cart="' + escapeHtml(id) + '"><i data-lucide="shopping-bag" aria-hidden="true"></i>Add to Cart</button>' +
-      '<button class="pl-quiz-quick-view" type="button" data-quiz-quick-view="' + escapeHtml(id) + '"><i data-lucide="eye" aria-hidden="true"></i>Quick View</button>' +
-      '<button class="pl-quiz-compare-toggle" type="button" data-pl-compare-toggle="' + escapeHtml(id) + '" aria-pressed="false"><i data-lucide="scale" aria-hidden="true"></i><span data-pl-compare-label>Compare</span></button>' +
-      '<a class="pl-quiz-details-link" href="' + escapeHtml(href) + '">Full Details<i data-lucide="arrow-right" aria-hidden="true"></i></a>' +
-      '</div>';
+      '<a class="pl-btn ' + (best ? 'pl-btn-primary' : 'pl-btn-outline') + ' pl-quiz-details-link" href="' + href + '">' +
+        'View product details</a>' +
+      '<button class="pl-quiz-quick-view" type="button" data-quiz-quick-view="' + id + '">Quick View</button>' +
+      (canBuy ? '<button class="pl-quiz-quick-view" type="button" data-quiz-cart="' + id + '">Add to Cart</button>' : '') +
+      '<button class="pl-quiz-compare-toggle" type="button" data-pl-compare-toggle="' + id + '" aria-pressed="false">' +
+        '<span data-pl-compare-label>Compare</span></button></div>';
   }
 
   function matchReason(product) {
-    const reason = safeText(product.matchReason);
-    if (reason) {
-      return reason;
+    const preferences = catalogPreferences();
+    const profile = product.quizProfile;
+    const reasons = [];
+    if (!hasCommercialPriority() && profile?.familySizes?.includes(preferences.familySize)) {
+      reasons.push('Listed for ' + answerLabels().family.toLowerCase());
     }
-    const labels = answerLabels();
-    return 'Catalog match based on your ' + labels.water + ' source and ' + labels.family + ' household.';
+    if (state.smart && product.isSmartIoT) reasons.push('includes Smart IoT');
+    if (state.copper && product.hasCopperAlkaline) reasons.push('includes Copper, Zinc & Alkaline');
+    return reasons.join(' · ');
   }
 
   function productCard(product, best) {
@@ -367,8 +369,8 @@
     const description = shortDescription
       ? '<p class="pl-quiz-product-short">' + escapeHtml(shortDescription) + '</p>'
       : '';
-    const reason = '<div class="pl-quiz-match-reason"><strong>Why this matches</strong>' +
-      escapeHtml(matchReason(product)) + '</div>';
+    const match = matchReason(product);
+    const reason = match ? '<p class="pl-quiz-match-reason">' + escapeHtml(match) + '</p>' : '';
     const commercialNote = best && hasCommercialPriority()
       ? '<p class="pl-quiz-commercial-note">Commercial plant capacity and treatment design depend on a site assessment, including your water source.</p>'
       : '';
@@ -379,11 +381,12 @@
         '</p>'
       : '';
     const content = '<div class="' + (best ? 'pl-quiz-product-content' : 'pl-quiz-runner-content') + '">' +
-      '<div class="pl-quiz-product-badges">' + productBadges(product) + '</div>' +
-      '<h' + (best ? '2' : '3') + '>' + escapeHtml(name) + '</h' + (best ? '2' : '3') + '>' +
-      description + reason + commercialNote + priceMarkup + specsMarkup(product) + productActions(product) + '</div>';
+      (best ? '<p class="pl-quiz-kicker">Top catalog match</p>' : '') +
+      '<h3>' + escapeHtml(name) + '</h3>' + priceMarkup + productActions(product, best) +
+      description + reason + commercialNote + '<div class="pl-quiz-product-badges">' +
+      productBadges(product) + '</div>' + specsMarkup(product) + '</div>';
     return '<article class="' + (best ? 'pl-quiz-best-card' : 'pl-quiz-runner-card') + '">' +
-      imageMarkup(product, best) + content + '</article>';
+      (best ? content + imageMarkup(product, true) : imageMarkup(product, false) + content) + '</article>';
   }
 
   function renderSummary() {
@@ -416,13 +419,11 @@
     const catalog = window.PureLeeCatalog;
     const best = document.querySelector('[data-quiz-best]');
     const runners = document.querySelector('[data-quiz-runners]');
-    if (!catalog || typeof catalog.recommendProducts !== 'function' || !best || !runners) {
-      if (best) {
-        best.innerHTML = '<p class="pl-quiz-empty">Product recommendations are unavailable right now. Please refresh this page or contact PureLee for help.</p>';
-      }
-      if (runners) {
-        runners.innerHTML = '';
-      }
+    const alternatives = runners.closest('.pl-quiz-runners-wrap');
+    alternatives.hidden = true;
+    if (!catalog || typeof catalog.recommendProducts !== 'function') {
+      best.innerHTML = '<p class="pl-quiz-empty">Product recommendations are unavailable right now. Please refresh this page or contact PureLee for help.</p>';
+      runners.innerHTML = '';
       announce('The product catalog could not be loaded. Please refresh the page to try again.');
       return [];
     }
@@ -431,16 +432,16 @@
       return product && safeText(product.id) && product.category !== 'spares';
     }).slice(0, 3) : [];
     if (!products.length) {
-      best.innerHTML = '<p class="pl-quiz-empty">No catalog matches are available for this combination yet. Please contact PureLee for a personalized recommendation.</p>';
+      best.innerHTML = '<div class="pl-quiz-empty"><h3>No catalog matches for these answers</h3>' +
+        '<p>Edit your answers to try another combination.</p></div>';
       runners.innerHTML = '';
-      announce('No eligible catalog matches were returned. Please contact PureLee for a recommendation.');
       return [];
     }
     best.innerHTML = productCard(products[0], true);
     runners.innerHTML = products.slice(1).map(function (product) {
       return productCard(product, false);
-    }).join('') || '<p class="pl-quiz-empty">The catalog returned one eligible match for your selections.</p>';
-    renderSummary();
+    }).join('');
+    alternatives.hidden = products.length < 2;
     hydrateImages();
     if (window.PureLeeCompare && typeof window.PureLeeCompare.syncButtons === 'function') {
       window.PureLeeCompare.syncButtons();
@@ -525,7 +526,11 @@
     if (resume) {
       resume.hidden = true;
     }
+    renderSummary();
     const products = renderRecommendations();
+    const edit = results.querySelector('[data-quiz-edit]');
+    edit.classList.toggle('pl-btn-primary', !products.length);
+    edit.classList.toggle('pl-btn-outline', products.length > 0);
     if (settings.updateUrl !== false) {
       replaceUrl(resultUrl(copyState()));
     }
@@ -733,6 +738,8 @@
         announce('Your previous match is no longer available. Please start the quiz again.');
       }
     } else if (target.hasAttribute('data-quiz-cart')) {
+      const item = window.PureLeeCatalog?.getById(target.getAttribute('data-quiz-cart'));
+      if (!item || !window.PureLeeQuickView?.canBuy(item)) return;
       const cart = window.PureLeeCart;
       if (!cart || typeof cart.addItem !== 'function') {
         announce('Cart is unavailable right now. Please refresh the page and try again.');

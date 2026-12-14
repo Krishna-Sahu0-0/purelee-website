@@ -65,6 +65,8 @@ purelee-website/
 
 ## Local Development & Configuration
 
+Run the [static site smoke checks](.github/smoke/README.md) to verify the checked-out pages in Chromium.
+
 Because the site has no build step or package manager dependencies, you can preview it directly with any static HTTP server.
 
 ### 1. Configure Public Supabase Keys

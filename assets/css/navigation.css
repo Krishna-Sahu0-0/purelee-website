@@ -113,39 +113,16 @@
 
 .pl-brand {
   display: inline-flex;
+  flex: 0 1 136px;
   min-width: 0;
-  flex: 0 0 auto;
+  min-height: 44px;
   align-items: center;
-  gap: 9px;
-  color: var(--pl-navy-900);
-  text-decoration: none;
 }
 
-.pl-brand-mark {
+.pl-wordmark {
   display: block;
-  width: 38px;
-  height: 38px;
-  flex: 0 0 auto;
-}
-
-.pl-brand-copy {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  line-height: 1;
-}
-
-.pl-brand-name {
-  font: 800 21px / 1 var(--font-display);
-  letter-spacing: -0.045em;
-}
-
-.pl-brand-caption {
-  margin-top: 5px;
-  color: var(--pl-slate-600);
-  font: 700 11px / 1.2 var(--font-body);
-  letter-spacing: 0.035em;
-  white-space: nowrap;
+  width: 100%;
+  height: auto;
 }
 
 .pl-desktop-nav {
@@ -729,18 +706,7 @@
     gap: 8px;
   }
 
-  .pl-brand {
-    gap: 6px;
-  }
-
-  .pl-brand-mark {
-    width: 32px;
-    height: 32px;
-  }
-
-  .pl-brand-name {
-    font-size: 20px;
-  }
+  .pl-brand { flex-basis: 116px; }
 
   .pl-header-actions {
     gap: 2px;
@@ -761,21 +727,7 @@
   }
 }
 
-/* Keep the full link name when there is only room for the wordmark. */
-@media (max-width: 439px), (min-width: 1024px) and (max-width: 1199px) {
-  .pl-header .pl-brand-caption {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    clip-path: inset(50%);
-  }
-}
-
 @media (max-width: 359px) {
-  .pl-header .pl-brand-name {
-    font-size: 18px;
-  }
-
   .pl-header .pl-header-inner {
     gap: 5px;
   }

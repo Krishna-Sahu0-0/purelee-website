@@ -177,28 +177,9 @@
   text-decoration: none;
 }
 
-.pl-footer-brand-mark {
-  display: block;
-  width: 42px;
-  height: 42px;
-  flex: 0 0 auto;
-}
-
-.pl-footer-brand-copy {
-  display: grid;
-  gap: 3px;
-}
-
-.pl-footer-brand-copy strong {
-  color: #fff;
-  font: 800 21px / 1 var(--font-display);
-  letter-spacing: -0.035em;
-}
-
-.pl-footer-brand-copy small {
-  color: rgb(255 255 255 / 0.58);
-  font: 700 8px / 1.2 var(--font-body);
-  letter-spacing: 0.1em;
+.pl-footer-brand .pl-wordmark {
+  width: min(144px, 100%);
+  filter: brightness(0) invert(1);
 }
 
 .pl-footer-tagline {

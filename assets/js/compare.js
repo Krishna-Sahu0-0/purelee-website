@@ -200,7 +200,7 @@
       return '<div class="pl-compare-slot is-filled">' +
         '<a href="' + escapeHtml(productUrl(product)) + '" class="pl-compare-slot-product" aria-label="' +
           escapeHtml(product.name) + '">' +
-          (image ? '<img src="' + escapeHtml(image) + '" alt="" loading="lazy" decoding="async"/>' : '<span class="pl-compare-slot-placeholder" aria-hidden="true"></span>') +
+          (image ? '<img src="' + escapeHtml(image) + '" alt="" loading="lazy" decoding="async"/>' : '<i class="pl-compare-slot-placeholder" data-lucide="' + escapeHtml(product.visualIcon || 'droplets') + '" aria-hidden="true"></i>') +
           '<span class="pl-compare-slot-name"><strong>' + escapeHtml(product.shortName || product.name) + '</strong>' +
           (product.colorName ? '<small>' + escapeHtml(product.colorName) + '</small>' : '') + '</span>' +
         '</a>' +
@@ -466,7 +466,7 @@
       '<a class="pl-compare-product-link" href="' + escapeHtml(productUrl(product)) + '">' +
         (image
           ? '<img class="pl-compare-product-image" src="' + escapeHtml(image) + '" alt="" loading="lazy" decoding="async"/>'
-          : '<span class="pl-compare-product-image is-placeholder" aria-hidden="true"></span>') +
+          : '<i class="pl-compare-product-image is-placeholder" data-lucide="' + escapeHtml(product.visualIcon || 'droplets') + '" aria-hidden="true"></i>') +
         '<span class="pl-compare-product-name">' + escapeHtml(product.name) + '</span>' +
       '</a>' +
       '<div class="pl-compare-product-badges">' + compareBadges(product, lowestPrice, bestSaving) +

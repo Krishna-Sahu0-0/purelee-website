@@ -307,6 +307,7 @@
   }
 
   function artworkType(product) {
+    if (!product.images.primary) return 'feature';
     if (!product.images.primary.endsWith('lineup-500-series.webp')) return 'model';
     return product.series === '500-series' ? 'lineup' : 'feature';
   }

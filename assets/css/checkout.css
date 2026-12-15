@@ -117,7 +117,7 @@
   --pl-checkout-gutter: clamp(12px, 3vw, 24px);
   width: 100%;
   min-height: 48vh;
-  padding: 0 0 80px;
+  padding: 0 0 clamp(28px, 4vw, 52px);
   font-family: var(--font-body);
 }
 

@@ -96,16 +96,13 @@
   function productMarkup(product) {
     var bundle = isBundle(product);
     var stage = getStage(product);
-    var images = product.images || {};
-    var image = textOr(images.primary, '');
-    var imageAlt = textOr(images.alt, 'Representative PureLee spare-parts visual');
     var productName = textOr(product.shortName, textOr(product.name, 'PureLee spare part'));
     var productSlug = encodeURIComponent(textOr(product.slug, ''));
     var lifecycle = bundle
-      ? 'Complete 6-Stage Kit'
+      ? 'All six filters'
       : textOr(product.specs && product.specs.ratedLifeLabel, stage && stage.ratedLifeLabel || 'Rated lifecycle');
     var stageLabel = bundle
-      ? 'Annual Service Kit'
+      ? 'One-time purchase'
       : 'Stage ' + (stage ? Number(stage.stage) : Number(product.specs && product.specs.filterStage)) +
         ' Cartridge';
     var price = Number(product.price);
@@ -117,25 +114,20 @@
     if (!/^[a-z0-9-]+$/i.test(iconName)) {
       iconName = 'filter';
     }
-    var visualMarkup = image
-      ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(imageAlt) + '" loading="lazy" decoding="async"/>'
-      : '<span class="pl-srv-visual-fallback"><i data-lucide="' + escapeHtml(iconName) + '" aria-hidden="true"></i></span>';
     var mrpMarkup = Number.isFinite(mrp) && mrp > price
       ? '<del class="pl-srv-spare-mrp">' + formatPrice(mrp) + '</del><span class="pl-srv-spare-off">' +
         discount + '% OFF</span>'
       : '';
     return '<article class="pl-srv-spare-card" data-srv-product-kind="' + productKind(product) + '">' +
       '<a class="pl-srv-spare-visual" href="product.html?slug=' + escapeHtml(productSlug) +
-        '" aria-label="View ' + escapeHtml(productName + ' · ' + lifecycle) + '">' + visualMarkup +
+        '" aria-label="View ' + escapeHtml(productName + ' · ' + lifecycle) + '">' +
         '<span class="pl-srv-spare-life">' + escapeHtml(lifecycle) + '</span>' +
         '<span class="pl-srv-spare-icon"><i data-lucide="' + escapeHtml(iconName) + '" aria-hidden="true"></i></span>' +
       '</a><div class="pl-srv-spare-body">' +
         '<span class="pl-srv-spare-stage">' + escapeHtml(stageLabel) + '</span>' +
         '<a class="pl-srv-spare-title" href="product.html?slug=' + escapeHtml(productSlug) + '">' +
           escapeHtml(productName) + '</a>' +
-        '<p class="pl-srv-spare-note">' +
-          escapeHtml(textOr(product.shortDesc, 'For compatible PureLee 6-stage purifier servicing.')) +
-        '</p><div class="pl-srv-spare-pricing"><strong class="pl-srv-spare-price">' +
+        '<div class="pl-srv-spare-pricing"><strong class="pl-srv-spare-price">' +
           formatPrice(price) + '</strong>' + mrpMarkup +
         '</div><div class="pl-srv-spare-actions">' +
           '<button class="pl-btn pl-btn-primary" type="button" data-srv-cart="' + escapeHtml(product.id) +

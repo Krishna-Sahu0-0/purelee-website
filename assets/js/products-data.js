@@ -436,9 +436,6 @@
       colorName: null,
       swatchHex: null,
       variantIds: [],
-      images: Object.assign({}, REPRESENTATIVE_LINEUP_IMAGE, {
-        alt: 'PureLee 500-Series lineup shown as representative artwork for the Aqua Edge 7'
-      }),
       visualAccent: 'linear-gradient(135deg, #DBEAFE 0%, #F4F9FD 100%)',
       specs: {
         technology: 'RO + UV + UF + TDS Control + AAA Bio Mineral Cartridge',
@@ -451,7 +448,7 @@
         'Local installation and service support'
       ],
       shortDesc: 'Classic RO purification with TDS control and an AAA Bio Mineral Cartridge.',
-      description: 'PureLee Aqua Edge 7 is listed among the existing popular products. Its listed treatment features are RO, UV, UF, TDS control and an AAA Bio Mineral Cartridge.',
+      description: 'The Aqua Edge 7 combines RO, UV and UF filtration with TDS control and an AAA Bio Mineral Cartridge.',
       quizProfile: {
         waterSources: ['borewell', 'municipal', 'tanker', 'mixed'],
         familySizes: ['1-3', '4-6'],
@@ -481,9 +478,6 @@
       colorName: null,
       swatchHex: null,
       variantIds: [],
-      images: Object.assign({}, REPRESENTATIVE_LINEUP_IMAGE, {
-        alt: 'PureLee 500-Series lineup shown as representative artwork for the Aqua Natural Grand'
-      }),
       visualAccent: 'linear-gradient(135deg, #DCFCE7 0%, #F4F9FD 100%)',
       specs: {
         technology: 'RO + UV + UF + TDS Control + Natural Minerals',
@@ -496,7 +490,7 @@
         'Local installation and service support'
       ],
       shortDesc: 'RO purification with TDS control and natural mineral enrichment.',
-      description: 'PureLee Aqua Natural Grand is listed among the existing popular products. Its listed features are RO, UV, UF, TDS control and natural minerals.',
+      description: 'The Aqua Natural Grand includes RO, UV and UF filtration, TDS control and natural minerals.',
       quizProfile: {
         waterSources: ['borewell', 'municipal', 'tanker', 'mixed'],
         familySizes: ['1-3', '4-6'],
@@ -526,9 +520,6 @@
       colorName: null,
       swatchHex: null,
       variantIds: [],
-      images: Object.assign({}, REPRESENTATIVE_LINEUP_IMAGE, {
-        alt: 'PureLee 500-Series lineup shown as representative artwork for the Aqua Alfa'
-      }),
       visualAccent: 'linear-gradient(135deg, #E0F5FE 0%, #F4F9FD 100%)',
       specs: {
         technology: 'RO + UV + UF + TDS Control + AAA Mineral Cartridge',
@@ -541,7 +532,7 @@
         'Local installation and service support'
       ],
       shortDesc: 'Classic RO purification with TDS control and an AAA Mineral Cartridge.',
-      description: 'PureLee Aqua Alfa is listed among the existing popular products. Its listed features are RO, UV, UF, TDS control and an AAA Mineral Cartridge.',
+      description: 'The Aqua Alfa combines RO, UV and UF filtration with TDS control and an AAA Mineral Cartridge.',
       quizProfile: {
         waterSources: ['borewell', 'municipal', 'tanker', 'mixed'],
         familySizes: ['1-3', '4-6'],
@@ -571,9 +562,6 @@
       colorName: null,
       swatchHex: null,
       variantIds: [],
-      images: Object.assign({}, REPRESENTATIVE_LINEUP_IMAGE, {
-        alt: 'PureLee 500-Series lineup shown as representative PureLee purifier artwork'
-      }),
       visualAccent: 'linear-gradient(135deg, #BAE6FD 0%, #E0F5FE 100%)',
       visualIcon: 'sun',
       specs: {
@@ -587,7 +575,7 @@
         'Local installation and service support'
       ],
       shortDesc: 'UV + UF water disinfection for homes that do not require RO treatment.',
-      description: 'The existing site describes PureLee UV Water Purifiers with UV and UF membranes for disinfection without altering water taste and odour. No specific UV model name or rated capacity is listed.',
+      description: 'This model uses UV and UF filtration. Ask the team whether it suits your water source and daily usage.',
       quizProfile: {
         waterSources: ['municipal', 'mixed'],
         familySizes: ['1-3', '4-6'],
@@ -617,13 +605,10 @@
       colorName: null,
       swatchHex: null,
       variantIds: [],
-      images: Object.assign({}, REPRESENTATIVE_LINEUP_IMAGE, {
-        alt: 'PureLee purifier lineup shown as representative artwork for commercial RO inquiries'
-      }),
       visualAccent: 'linear-gradient(135deg, #DBEAFE 0%, #E2E8F0 100%)',
       visualIcon: 'factory',
       specs: {
-        technology: 'Commercial reverse osmosis; configuration depends on site requirements',
+        technology: 'Commercial reverse osmosis',
         purificationRate: null,
         warranty: null,
         installation: 'Site assessment required'
@@ -634,7 +619,7 @@
         'Consultation available through local support'
       ],
       shortDesc: 'Commercial RO plant inquiries for site-specific water treatment needs.',
-      description: 'The existing site lists a Commercial RO Plant service without naming a model or capacity. This catalog entry keeps the offering generic until a rated capacity and configuration are confirmed.',
+      description: 'Tell us about your water source, peak demand and available space. Our team can recommend a plant size and arrange a site assessment.',
       quizProfile: {
         waterSources: ['borewell', 'tanker', 'mixed'],
         familySizes: ['6+'],
@@ -752,12 +737,6 @@
       colorName: null,
       swatchHex: null,
       variantIds: [],
-      images: {
-        primary: 'assets/images/brand/lineup-500-series.webp',
-        gallery: [],
-        alt: 'PureLee purifier lineup shown as representative artwork; use the filter icon for this replacement part',
-        objectPosition: 'center center'
-      },
       visualAccent: spare.accent,
       visualIcon: spare.visualIcon,
       specs: {
@@ -812,12 +791,6 @@
     colorName: null,
     swatchHex: null,
     variantIds: [],
-    images: {
-      primary: 'assets/images/brand/lineup-500-series.webp',
-      gallery: [],
-      alt: 'PureLee purifier lineup shown as representative artwork for the 6-stage service kit',
-      objectPosition: 'center center'
-    },
     visualAccent: 'linear-gradient(135deg, #DBEAFE 0%, #DCFCE7 55%, #E0F5FE 100%)',
     visualIcon: 'package-check',
     specs: {

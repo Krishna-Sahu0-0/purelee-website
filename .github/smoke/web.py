@@ -197,6 +197,10 @@ def layout(page, path):
     assert page.locator("i[data-lucide]").count() == 0, (path, "unrendered icon")
     expect(page.locator(".pl-header [data-pl-cart-trigger] svg")).to_be_visible()
     expect(cart).to_have_accessible_name("Open cart")
+    assert page.evaluate("""() => {
+      const logos = [...document.querySelectorAll('img.pl-wordmark')];
+      return logos.length === 3 && logos.every(i => i.complete && i.naturalWidth);
+    }"""), (path, "missing brand artwork")
     if page.viewport_size["width"] < 1024:
         expect(menu).to_be_visible()
     else:
@@ -230,6 +234,24 @@ def layout(page, path):
           .filter(url => url.origin === location.origin)
           .every(url => url.pathname === location.pathname ||
             !url.pathname.startsWith('/smoke/deep/'))"""), "Nested 404 resolves links into the missing directory"
+    if path == "/":
+        for index in (1, 0):
+            tab = page.locator(f"#pl-hero-tab-{index}")
+            tab.click()
+            expect(tab).to_have_attribute("aria-selected", "true")
+            photo = page.locator(f"#pl-hero-panel-{index} img")
+            expect(photo).to_be_visible()
+            assert photo.evaluate("""img => img.naturalWidth && getComputedStyle(img).objectFit === 'contain' &&
+              img.clientWidth <= img.parentElement.clientWidth + 1 &&
+              img.clientHeight <= img.parentElement.clientHeight + 1 &&
+              img.src === document.querySelector('.pl-hero-full').href"""), "Gallery photo clipped or mismatched"
+    if path == "/services.html":
+        page.locator('[data-srv-filter="bundle"]').click()
+        expect(page.locator(".pl-srv-spare-card:visible")).to_have_count(1)
+        page.locator('[data-srv-quick-view]:visible').click()
+        expect(page.locator(".pl-qv-dialog")).to_be_visible()
+        page.keyboard.press("Escape")
+        expect(page.locator(".pl-qv-dialog")).to_be_hidden()
     if path == "/shop.html":
         rail = page.locator("[data-shop-categories]")
         tabs = rail.locator("[data-category]")
@@ -443,7 +465,7 @@ def main():
                 run(browser, 390, 640, dates, day, ended, zone=zone, instant=instant)
                 print(f"{zone} at {instant} date controls passed", flush=True)
         browser.close()
-    print("100 route/viewport checks, 21 cart/portal scenarios, three keyboard scenarios and four time fixtures passed.")
+    print("100 route/viewport checks, nine messaging scenarios, 21 cart/portal scenarios, three keyboard scenarios and four time fixtures passed.")
 
 
 if __name__ == "__main__":

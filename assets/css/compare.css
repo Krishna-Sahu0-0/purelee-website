@@ -241,7 +241,7 @@
 
 .pl-compare-main {
   min-height: 65vh;
-  padding: 28px 0 112px;
+  padding: 28px 0 clamp(28px, 4vw, 52px);
   background:
     radial-gradient(ellipse at 86% 0, rgb(0 168 232 / 0.1), transparent 34rem),
     var(--pl-surface-soft);
@@ -548,6 +548,8 @@
 }
 
 .pl-compare-product-image.is-placeholder {
+  padding: 22px;
+  color: var(--pl-blue-700);
   border-radius: var(--radius-md);
   background: var(--pl-surface-soft);
 }

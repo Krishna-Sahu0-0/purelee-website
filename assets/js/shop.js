@@ -405,7 +405,7 @@
       });
     }
 
-    // The catalog uses the series poster as a placeholder even for unrelated parts.
+    // Limit the lineup poster to the models it actually shows.
     var lineup = image.endsWith('lineup-500-series.webp');
     var showImage = image && (!lineup || product.series === '500-series');
     var feature = product.category === 'spares' ? product.shortName : badges[1] || product.tag || category;

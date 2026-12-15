@@ -477,6 +477,13 @@
   border-radius: inherit;
 }
 
+.pl-shop-card-media:has(.pl-shop-feature) {
+  aspect-ratio: auto;
+  min-block-size: 138px;
+  align-self: stretch;
+  background: var(--pl-water) bottom / 100% 74% no-repeat, #edf8fc;
+}
+
 .pl-shop-feature {
   display: grid;
   justify-items: center;

@@ -534,3 +534,8 @@
     animation: none;
   }
 }
+
+.pl-qv-image-stage:has(> [data-lucide]) {
+  block-size: clamp(96px, 16vw, 162px);
+  background: var(--pl-water) bottom / 100% 88% no-repeat, #e9f7fd;
+}

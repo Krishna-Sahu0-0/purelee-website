@@ -381,6 +381,15 @@
   object-fit: contain;
 }
 
+.pl-product-media:has(.pl-product-feature) {
+  background: var(--pl-water) bottom / 100% 74% no-repeat, #edf8fc;
+}
+
+.pl-product-media .pl-product-image-link:has(.pl-product-feature) {
+  aspect-ratio: auto;
+  min-height: 138px;
+}
+
 .pl-product-feature {
   display: grid;
   gap: 16px;
@@ -544,6 +553,12 @@
     justify-self: stretch;
   }
 
+}
+
+@media (max-width: 899px) {
+  .pl-product-track:has(.pl-product-media img) .pl-product-image-link:has(.pl-product-feature) {
+    aspect-ratio: 1;
+  }
 }
 
 @media (min-width: 900px) {

@@ -116,6 +116,7 @@
   function specRows(item) {
     var specs = item.specs || {};
     return Object.keys(specs).map(function (key) {
+      if (key === 'ratedLifeLitres' && specs.ratedLifeLabel) return '';
       var value = specsValue(specs[key]);
       return value
         ? '<tr><th scope="row">' + escapeHtml(specLabel(key)) +
@@ -217,7 +218,8 @@
       '<p class="pl-pdp-tagline">' + escapeHtml(product.shortDesc || product.description || '') + '</p>' +
       pincodeMarkup() +
       '<div role="group" class="pl-pdp-assurances" aria-label="PureLee purchase assurances">' +
-        '<div><i data-lucide="shield-check" aria-hidden="true"></i><span>1-Yr Warranty</span></div>' +
+        (product.specs.warranty ? '<div><i data-lucide="shield-check" aria-hidden="true"></i><span>' +
+          escapeHtml(product.specs.warranty) + ' warranty</span></div>' : '') +
         '<div><i data-lucide="wrench" aria-hidden="true"></i><span>Ask about installation</span></div>' +
         '<div><i data-lucide="droplets" aria-hidden="true"></i><span>Genuine 6-Stage Spares</span></div>' +
         '<div><i data-lucide="phone" aria-hidden="true"></i><span>PureLee Helpline</span></div>' +
@@ -242,7 +244,7 @@
     }
     return '<div class="pl-pdp-installation"><h3>Delivery and installation enquiries</h3>' +
       '<p>Call PureLee to confirm installation, delivery timing and water testing for your pincode.</p>' +
-      '<p>Includes the listed 1-year product warranty. Check filter compatibility before ordering.</p>' +
+      (product.specs.warranty ? '<p>Product warranty: ' + escapeHtml(product.specs.warranty) + '.</p>' : '') +
       '<a class="pl-btn pl-btn-outline" href="services.html">Service &amp; replacement filters</a></div>';
   }
 
@@ -253,8 +255,8 @@
     }
     var tabs = [
       { id: 'specifications', label: 'Specifications' },
-      { id: 'highlights', label: 'Highlights & Smart IoT' },
-      { id: 'installation', label: 'Installation & warranty' }
+      { id: 'highlights', label: product.isSmartIoT ? 'Highlights & Smart IoT' : 'Highlights' },
+      { id: 'installation', label: product.specs.warranty ? 'Installation & warranty' : 'Installation' }
     ];
     root.innerHTML =
       '<div class="pl-pdp-tabs" role="tablist" aria-label="Product information">' +
@@ -288,7 +290,7 @@
 
   function relatedMarkup(item) {
     var price = Number(item.price);
-    var image = item.category !== 'spares' && item.images && item.images.primary;
+    var image = item.images && item.images.primary;
     var media = image
       ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(item.images.alt || item.name) + '" loading="lazy" decoding="async"/>'
       : '<i data-lucide="' + escapeHtml(item.visualIcon || 'droplets') + '" aria-hidden="true"></i>';
@@ -413,8 +415,10 @@
     updateBreadcrumb();
     updateMetadata();
     root.innerHTML =
-      '<article class="pl-pdp-hero">' + renderSummary() + renderGallery() + renderBuybox() + '</article>' +
-      '<section class="pl-pdp-details-section" aria-label="Product details" data-pdp-details></section>' +
+      '<article class="pl-pdp-hero' + (images.length ? '' : ' pl-pdp-compact') + '">' +
+        renderSummary() + renderGallery() + renderBuybox() +
+        '<section class="pl-pdp-details-section" aria-label="Product details" data-pdp-details></section>' +
+      '</article>' +
       '<section class="pl-pdp-related-section" aria-labelledby="pl-pdp-related-title">' +
         '<div class="pl-pdp-related-heading"><div><p>Complete your water care</p><h2 id="pl-pdp-related-title">Compatible Spares &amp; Related Purifiers</h2></div>' +
         '<a href="shop.html#products">Browse the full storefront <span aria-hidden="true">→</span></a></div>' +

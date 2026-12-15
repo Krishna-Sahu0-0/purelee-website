@@ -272,6 +272,22 @@ def portal_checks(page, fixture):
         expect(page.get_by_role("button", name="Reload portal")).to_be_visible()
     elif fixture.startswith("auth-"):
         expect(page.locator("#authSection")).to_be_visible()
+        password = page.locator("#authPassword")
+        for mode in ("tabSignIn", "tabSignUp"):
+            page.locator("#" + mode).click()
+            expect(password).to_have_attribute("type", "password")
+            password.fill("sample only")
+            toggle = page.get_by_role("button", name="Show password")
+            toggle.scroll_into_view_if_needed()
+            toggle.press("Enter")
+            expect(password).to_have_attribute("type", "text")
+            expect(password).to_have_value("sample only")
+            page.get_by_role("button", name="Hide password").click()
+            expect(password).to_have_attribute("type", "password")
+            toggle.click()
+            password.fill("")
+        page.locator("#tabSignIn").click()
+        expect(password).to_have_attribute("type", "password")
         # Invoke the local handler with empty fields. The stub never invokes fetch.
         page.locator("#authForm").dispatch_event("submit")
         message = "incorrect" if fixture == "auth-invalid" else "failed or timed out"

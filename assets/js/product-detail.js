@@ -211,9 +211,7 @@
           ? '<button class="pl-compare-btn" type="button" data-pl-compare-toggle="' + escapeHtml(product.id) +
             '" aria-pressed="false"><i data-lucide="scale" aria-hidden="true"></i><span data-pl-compare-label>Compare</span></button>'
           : '') +
-        '<a class="pl-btn pl-btn-call" href="' + window.PureLeeBusinessContact.tel +
-          '" data-pdp-call><i data-lucide="phone" aria-hidden="true"></i>' +
-          (quickView.canBuy(product) ? 'Call about product' : 'Call for availability') + '</a>' +
+        window.PureLeeBusinessContact.productContact(product.name) +
       '</div></div>' +
       (product.isSmartIoT || product.hasCopperAlkaline ? '<div class="pl-pdp-badges">' + badgesMarkup(product) + '</div>' : '') +
       '<p class="pl-pdp-tagline">' + escapeHtml(product.shortDesc || product.description || '') + '</p>' +

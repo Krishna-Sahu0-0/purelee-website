@@ -202,8 +202,10 @@ def layout(page, path):
         target(menu)
     assert page.evaluate("""() => {
       const phone = [...document.querySelectorAll('a[href^="tel:"]')];
-      return phone.length && phone.every(a => a.getAttribute('href') === 'tel:+919040643642') &&
-        ![...document.links].some(a => /wa\\.me|whatsapp\\.com/i.test(a.href)) &&
+      const chats = [...document.links].filter(a => a.hostname === 'wa.me');
+      return chats.length >= 5 && chats.every(a => a.pathname === '/919040643642' &&
+        new URL(a.href).searchParams.get('text')?.startsWith('Hi PureLee,')) &&
+        phone.length && phone.every(a => a.getAttribute('href') === 'tel:+919040643642') &&
         document.body.textContent.includes('Srikakulam, Andhra Pradesh');
     }"""), (path, "contact information")
     data = page.evaluate("""() => [...document.querySelectorAll('script[type="application/ld+json"]')]

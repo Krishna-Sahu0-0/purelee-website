@@ -735,8 +735,8 @@
   margin-top: 14px;
 }
 
-.pl-shop-card-actions:has([data-pl-compare-toggle]) {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.pl-shop-card-actions > button:has(+ .pl-product-contact):nth-child(2) {
+  grid-column: 1 / -1;
 }
 
 .pl-shop-card-actions button,
@@ -802,10 +802,6 @@
   width: 16px;
   height: 16px;
   flex: none;
-}
-
-.pl-shop-card-actions .pl-shop-call {
-  color: var(--pl-eco-600);
 }
 
 .pl-shop-empty {

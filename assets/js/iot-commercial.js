@@ -248,7 +248,7 @@
           '<button class="pl-btn pl-btn-outline" type="button" data-pl-specialty-specs="' + escapeHtml(product.id) + '"><i data-lucide="scan-search" aria-hidden="true"></i>Quick View</button>' +
           '<button class="pl-compare-btn" type="button" data-pl-compare-toggle="' + escapeHtml(product.id) + '" aria-pressed="false"><i data-lucide="scale" aria-hidden="true"></i><span data-pl-compare-label>Compare</span></button>' +
           '<a class="pl-btn pl-btn-outline" href="' + escapeHtml(productUrl(product)) + '">View Details <span aria-hidden="true">→</span></a>' +
-          (isCommercial ? '<a class="pl-btn pl-btn-call" href="' + window.PureLeeBusinessContact.tel + '"><i data-lucide="phone" aria-hidden="true"></i>Call for a Commercial Quote</a>' : '') +
+          window.PureLeeBusinessContact.productContact(product.name) +
         '</div>' +
       '</div>' +
     '</article>';

@@ -227,7 +227,7 @@
           '<button class="pl-compare-btn" type="button" data-pl-compare-toggle="' + escapeHtml(product.id) + '" aria-pressed="false"><i data-lucide="scale" aria-hidden="true"></i><span data-pl-compare-label>Compare</span></button>' +
           '<button class="pl-btn pl-btn-outline" type="button" data-quick-specs="' + escapeHtml(product.id) + '"><i data-lucide="scan-search" aria-hidden="true"></i>Quick View</button>' +
           '<a class="pl-btn pl-btn-outline" href="' + escapeHtml(productUrl(product)) + '">View Details <span aria-hidden="true">→</span></a>' +
-          '<a class="pl-btn pl-btn-call" href="' + window.PureLeeBusinessContact.tel + '"><i data-lucide="phone" aria-hidden="true"></i>Call About This Product</a>' +
+          window.PureLeeBusinessContact.productContact(product.name) +
           '<button class="pl-home-wishlist' + (saved ? ' is-active' : '') + '" type="button" data-pl-wishlist-product="' + escapeHtml(product.id) + '" aria-pressed="' + String(saved) + '" aria-label="' + (saved ? 'Remove from wishlist' : 'Add to wishlist') + '"><i data-lucide="heart" aria-hidden="true"></i></button>' +
         '</div>' +
       '</div>';

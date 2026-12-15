@@ -273,9 +273,7 @@
               : '') +
             '<a class="pl-btn pl-btn-outline" href="' + escapeHtml(productUrl(product)) +
               '">View Full Details <span aria-hidden="true">→</span></a>' +
-            '<a class="pl-btn pl-btn-call" href="' + window.PureLeeBusinessContact.tel +
-              '"><i data-lucide="phone" aria-hidden="true"></i>' +
-              (canBuy(product) ? 'Call about product' : 'Call for availability') + '</a>' +
+            window.PureLeeBusinessContact.productContact(product.name) +
           '</div>' +
           '<div role="group" class="pl-qv-specs" aria-label="Key specifications">' + renderBadges(product) + specChips(product) + '</div>' +
           (product.shortDesc

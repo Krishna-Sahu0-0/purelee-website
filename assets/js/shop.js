@@ -461,8 +461,7 @@
       (product.category !== 'spares'
         ? '<button class="pl-compare-btn" type="button" data-pl-compare-toggle="' + escapeHtml(product.id) + '" aria-pressed="false"><i data-lucide="scale" aria-hidden="true"></i><span data-pl-compare-label>Compare</span></button>'
         : '') +
-      '<a class="pl-shop-call" href="' + window.PureLeeBusinessContact.tel +
-      '" aria-label="Call about ' + escapeHtml(name) + '"><i data-lucide="phone" aria-hidden="true"></i>Call</a>' +
+      window.PureLeeBusinessContact.productContact(product.name) +
       '</div></div></article>';
   }
 

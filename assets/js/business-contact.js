@@ -10,6 +10,18 @@
   const display = '+91 ' + mobile.slice(0, 5) + ' ' + mobile.slice(5);
   const tel = 'tel:' + phone;
 
+  function whatsappUrl(message) {
+    return 'https://wa.me/' + phone.slice(1) + '?text=' + encodeURIComponent(message);
+  }
+
+  function productContact(name) {
+    const url = whatsappUrl('Hi PureLee, could you tell me the price and availability of ' + name + '?');
+    return '<div class="pl-product-contact">' +
+      '<a href="' + tel + '"><i data-lucide="phone" aria-hidden="true"></i>Call</a>' +
+      '<a class="pl-whatsapp" href="' + url + '" target="_blank" rel="noopener noreferrer">' +
+        '<span class="pl-wa-icon" aria-hidden="true"></span>WhatsApp</a></div>';
+  }
+
   function copyWithSelection(text) {
     const previousFocus = document.activeElement;
     const textarea = document.createElement('textarea');
@@ -47,5 +59,5 @@
     return copied;
   }
 
-  window.PureLeeBusinessContact = Object.freeze({ phone, display, tel, copyText });
+  window.PureLeeBusinessContact = Object.freeze({ phone, display, tel, whatsappUrl, productContact, copyText });
 })();

@@ -456,11 +456,11 @@
   white-space: normal;
 }
 
-.pl-pdp-actions > :is(.pl-pdp-add, [data-pdp-call]) {
+.pl-pdp-actions > .pl-pdp-add {
   grid-column: 1 / -1;
 }
 
-.pl-pdp-actions .pl-pdp-wishlist:has(+ a) { grid-column: 1 / -1; }
+.pl-pdp-actions .pl-pdp-wishlist:has(+ .pl-product-contact) { grid-column: 1 / -1; }
 .pl-pdp-actions .pl-pdp-add { font-size: 15px; }
 .pl-pdp-page [data-pdp-add]:disabled,
 .pl-pdp-page [data-related-add]:disabled { opacity: 0.65; cursor: default; }

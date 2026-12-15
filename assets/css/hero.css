@@ -60,22 +60,6 @@
   outline-offset: 3px;
 }
 
-.pl-announcement-message {
-  margin-block: 0;
-}
-
-.pl-announcement-message a { gap: 0.35em; }
-
-@media (max-width: 389px) {
-  .pl-announcement-message a {
-    flex-direction: column;
-    justify-content: center;
-    gap: 2px;
-  }
-
-  .pl-announcement-message a [aria-hidden] { display: none; }
-}
-
 .pl-hero {
   color: var(--pl-navy-950);
   background: #edf5f9;

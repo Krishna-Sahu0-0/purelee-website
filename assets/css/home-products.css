@@ -208,7 +208,7 @@
 
 .pl-series-actions {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 48px;
   gap: 9px;
   margin-top: 23px;
 }
@@ -253,6 +253,8 @@
 }
 
 .pl-series-actions .pl-home-wishlist {
+  grid-column: -2;
+  grid-row: 1;
   justify-self: center;
 }
 
@@ -555,9 +557,7 @@
 }
 
 @media (min-width: 560px) {
-  .pl-series-actions {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 48px;
-  }
+
 
   .pl-series-actions .pl-home-wishlist {
     justify-self: stretch;
@@ -597,4 +597,15 @@
   .pl-product-card {
     transition: none;
   }
+}
+
+.pl-series-actions > :is(.pl-compare-btn, [data-quick-specs], a) {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 380px) {
+  .pl-series-actions { grid-template-columns: repeat(2, minmax(0, 1fr)) 48px; }
+  .pl-series-actions > button.pl-compare-btn { grid-column: 2; }
+  .pl-series-actions > [data-quick-specs] { grid-column: 1; }
+  .pl-series-actions > a { grid-column: 2 / -1; }
 }

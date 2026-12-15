@@ -46,17 +46,17 @@
   <link rel="stylesheet" href="assets/css/compare.css?v=compare-9a"/>
   <link rel="stylesheet" href="assets/css/filtration.css"/>
   <link rel="stylesheet" href="assets/css/iot-commercial.css?v=contact-2"/>
-  <link rel="stylesheet" href="assets/css/home-trust.css?v=service-1"/>
+  <link rel="stylesheet" href="assets/css/home-trust.css?v=service-5"/>
   <link rel="stylesheet" href="assets/css/footer.css?v=support-6b"/>
   <script src="https://unpkg.com/lucide@latest" defer></script>
-  <script src="assets/js/business-contact.js?v=contact-2" defer></script>
+  <script src="assets/js/business-contact.js?v=service-5" defer></script>
   <script src="assets/js/ui-core.js?v=service-1" defer></script>
   <script src="assets/js/products-data.js?v=photos-3" defer></script>
   <script src="assets/js/quick-view.js?v=photos-3" defer></script>
   <script src="assets/js/home-products.js?v=photos-3" defer></script>
   <script src="assets/js/filtration.js?v=home-7b" defer></script>
   <script src="assets/js/iot-commercial.js?v=contact-2" defer></script>
-  <script src="assets/js/home-trust.js?v=service-1" defer></script>
+  <script src="assets/js/home-trust.js?v=service-5" defer></script>
   <script src="assets/js/footer.js?v=support-6b" defer></script>
   <script src="assets/js/navigation.js?v=contact-2" defer></script>
   <script src="assets/js/cart.js?v=service-1" defer></script>
@@ -161,7 +161,7 @@
         <i data-lucide="shopping-bag" aria-hidden="true"></i>
         <span class="pl-count-badge pl-cart-badge" data-pl-cart-count aria-hidden="true" hidden></span>
       </button>
-      <a class="pl-btn pl-btn-primary pl-header-cta" href="#contact">
+      <a class="pl-btn pl-btn-primary pl-header-cta" href="#services" data-pl-footer-service data-pl-open-service="Home Water TDS Testing">
         <i data-lucide="calendar-check" aria-hidden="true"></i>
         Request a TDS Test
       </a>
@@ -211,7 +211,7 @@
     <a href="contact.html"><i data-lucide="headset" aria-hidden="true"></i>Contact<i class="pl-drawer-chevron" data-lucide="chevron-right" aria-hidden="true"></i></a>
   </nav>
 
-  <a class="pl-btn pl-btn-primary pl-drawer-booking" href="tel:+919040643642">
+  <a class="pl-btn pl-btn-primary pl-drawer-booking" href="services.html?service=Home%20TDS%20Test#book-service">
     <i data-lucide="calendar-check" aria-hidden="true"></i>
     Request a TDS Test
   </a>
@@ -489,7 +489,7 @@
         <h3>New RO Installation &amp; Relocation</h3>
         <p>Wall mounting, plumbing checks and TDS calibration for a clean, dependable setup.</p>
         <div class="pl-service-benefits"><span class="pl-service-benefit">By appointment</span><span class="pl-service-benefit">Availability by phone</span></div>
-        <button class="pl-btn pl-btn-primary pl-service-book" type="button" data-pl-open-service="New RO Installation &amp; Relocation" aria-label="Prepare request: New RO Installation &amp; Relocation">Prepare request</button>
+        <button class="pl-btn pl-btn-primary pl-service-book" type="button" data-pl-open-service="New RO Installation &amp; Relocation" aria-label="Request service: New RO Installation &amp; Relocation">Request service</button>
       </article>
 
       <article class="pl-service-card">
@@ -497,7 +497,7 @@
         <h3>Multi-Brand RO Repair &amp; Servicing</h3>
         <p>Trained technicians support PureLee and major domestic RO/UV purifier brands.</p>
         <div class="pl-service-benefits"><span class="pl-service-benefit">Multi-brand support</span><span class="pl-service-benefit">On-site diagnosis</span></div>
-        <button class="pl-btn pl-btn-primary pl-service-book" type="button" data-pl-open-service="Multi-Brand RO Repair &amp; Servicing" aria-label="Prepare request: Multi-Brand RO Repair &amp; Servicing">Prepare request</button>
+        <button class="pl-btn pl-btn-primary pl-service-book" type="button" data-pl-open-service="Multi-Brand RO Repair &amp; Servicing" aria-label="Request service: Multi-Brand RO Repair &amp; Servicing">Request service</button>
       </article>
 
       <article class="pl-service-card">
@@ -505,7 +505,7 @@
         <h3>6-Stage Genuine Filter Replacement</h3>
         <p>Replace individual Pre, Sediment, Pre/Post Carbon, UF and UV cartridges; compatible Smart IoT counters can be reset.</p>
         <div class="pl-service-benefits"><span class="pl-service-benefit">Stage-wise options</span><span class="pl-service-benefit">Genuine spares</span></div>
-        <button class="pl-btn pl-btn-primary pl-service-book" type="button" data-pl-open-service="6-Stage Genuine Filter Replacement" aria-label="Prepare request: 6-Stage Genuine Filter Replacement">Prepare request</button>
+        <button class="pl-btn pl-btn-primary pl-service-book" type="button" data-pl-open-service="6-Stage Genuine Filter Replacement" aria-label="Request service: 6-Stage Genuine Filter Replacement">Request service</button>
       </article>
 
       <article class="pl-service-card">
@@ -513,7 +513,7 @@
         <h3>Home Water TDS Testing</h3>
         <p>Check raw and purified water TDS at your doorstep before choosing a purifier or booking service.</p>
         <div class="pl-service-benefits"><span class="pl-service-benefit">Availability by phone</span><span class="pl-service-benefit">Before you buy</span></div>
-        <button class="pl-btn pl-btn-primary pl-service-book" type="button" data-pl-open-service="Home Water TDS Testing" aria-label="Prepare request: Home Water TDS Testing">Prepare request</button>
+        <button class="pl-btn pl-btn-primary pl-service-book" type="button" data-pl-open-service="Home Water TDS Testing" aria-label="Request service: Home Water TDS Testing">Request service</button>
       </article>
 
       <article class="pl-service-card">
@@ -521,7 +521,7 @@
         <h3>Smart IoT Setup &amp; Wi-Fi Support</h3>
         <p>Get Dual AP+STA setup, purelee.in portal linking and sensor diagnostics for compatible PureLee Smart models.</p>
         <div class="pl-service-benefits"><span class="pl-service-benefit">Local + cloud setup</span><span class="pl-service-benefit">Smart RO support</span></div>
-        <button class="pl-btn pl-btn-primary pl-service-book" type="button" data-pl-open-service="Smart IoT Setup &amp; Wi-Fi Support" aria-label="Prepare request: Smart IoT Setup &amp; Wi-Fi Support">Prepare request</button>
+        <button class="pl-btn pl-btn-primary pl-service-book" type="button" data-pl-open-service="Smart IoT Setup &amp; Wi-Fi Support" aria-label="Request service: Smart IoT Setup &amp; Wi-Fi Support">Request service</button>
       </article>
 
       <article class="pl-service-card">
@@ -529,7 +529,7 @@
         <h3>Commercial RO Plant Maintenance</h3>
         <p>Scheduled maintenance for 25–500+ LPH school, clinic, hostel and office water-treatment systems.</p>
         <div class="pl-service-benefits"><span class="pl-service-benefit">Site-based service</span><span class="pl-service-benefit">Commercial plants</span></div>
-        <button class="pl-btn pl-btn-primary pl-service-book" type="button" data-pl-open-service="Commercial RO Plant Maintenance" aria-label="Prepare request: Commercial RO Plant Maintenance">Prepare request</button>
+        <button class="pl-btn pl-btn-primary pl-service-book" type="button" data-pl-open-service="Commercial RO Plant Maintenance" aria-label="Request service: Commercial RO Plant Maintenance">Request service</button>
       </article>
     </div>
     <p class="pl-service-hub-link"><a class="pl-btn pl-btn-outline" href="services.html">Explore Full Services &amp; Spares Hub <i data-lucide="arrow-right" aria-hidden="true"></i></a></p>
@@ -566,7 +566,7 @@
     <div class="pl-service-dialog-header">
       <div>
         <h2 id="pl-service-dialog-title">Request a Service</h2>
-        <p>Call PureLee to arrange a visit. Copying your draft does not send or book it.</p>
+        <p>Tap Send in WhatsApp to share your details. We’ll confirm the visit and charges in chat.</p>
       </div>
       <button class="pl-service-modal-close" type="button" data-pl-close-service aria-label="Close service request"><i data-lucide="x" aria-hidden="true"></i></button>
     </div>
@@ -583,10 +583,10 @@
         </select>
       </label>
       <label>Purifier Brand / Model
-        <input type="text" name="purifier" autocomplete="off" placeholder="e.g. PureLee Smart RO"/>
+        <input type="text" name="purifier" maxlength="100" autocomplete="off" placeholder="e.g. PureLee Smart RO"/>
       </label>
       <label>Area / Pincode
-        <input type="text" name="area" autocomplete="postal-code" placeholder="Your area or 6-digit pincode"/>
+        <input type="text" name="area" required pattern=".*\S.*" maxlength="120" autocomplete="postal-code" placeholder="Your area or 6-digit pincode"/>
       </label>
       <label>Preferred time (IST)
         <select name="preferredTime">
@@ -596,8 +596,7 @@
           <option value="Evening, 4–8 PM">Evening, 4–8 PM</option>
         </select>
       </label>
-      <button class="pl-btn pl-btn-primary" type="submit" disabled><i data-lucide="copy" aria-hidden="true"></i>Copy Service Draft</button>
-      <p data-pl-service-status role="status"></p>
+      <button class="pl-btn pl-btn-primary" type="submit" disabled><span class="pl-wa-icon" aria-hidden="true"></span>Continue to WhatsApp</button>
       <a class="pl-service-callout" href="tel:+919040643642"><i data-lucide="phone" aria-hidden="true"></i>Call +91 90406 43642 to arrange a visit</a>
     </form>
   </section>

@@ -515,10 +515,6 @@
   background: var(--pl-surface-soft);
 }
 
-.pl-srv-recent-ticket {
-  margin: 0 0 18px;
-}
-
 .pl-srv-booking-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -532,7 +528,6 @@
 }
 
 .pl-srv-booking-form,
-.pl-srv-ticket,
 .pl-srv-process-card,
 .pl-srv-commercial-card {
   padding: 18px;
@@ -871,127 +866,6 @@
   height: 17px;
 }
 
-.pl-srv-recent {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 12px 14px;
-  border: 1px solid #BBF7D0;
-  border-radius: var(--radius-lg);
-  color: #14532D;
-  background: #F0FDF4;
-  font: 600 12px / 1.45 var(--font-body);
-}
-
-.pl-srv-recent strong {
-  color: #166534;
-}
-
-.pl-srv-recent-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-
-.pl-srv-recent-actions a,
-.pl-srv-recent-actions button {
-  min-height: 38px;
-  padding: 8px 10px;
-  border: 1px solid #86EFAC;
-  border-radius: var(--radius-pill);
-  color: #166534;
-  background: white;
-  font: 700 11px / 1.2 var(--font-body);
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.pl-srv-ticket {
-  border-color: #BBF7D0;
-}
-
-.pl-srv-ticket-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.pl-srv-ticket-check {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  flex: 0 0 auto;
-  place-items: center;
-  border-radius: 50%;
-  color: #166534;
-  background: #DCFCE7;
-}
-
-.pl-srv-ticket-check [data-lucide] {
-  width: 22px;
-  height: 22px;
-}
-
-.pl-srv-ticket h3 {
-  color: var(--pl-navy-900);
-  font: 800 var(--text-xl) / 1.25 var(--font-display);
-}
-
-.pl-srv-ticket p {
-  margin-top: 7px;
-  color: var(--pl-slate-600);
-  font: 500 13px / 1.6 var(--font-body);
-}
-
-.pl-srv-ticket-id {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 16px;
-  padding: 12px;
-  border: 1px solid var(--pl-slate-200);
-  border-radius: var(--radius-md);
-  background: var(--pl-surface-soft);
-}
-
-.pl-srv-ticket-id strong {
-  color: var(--pl-navy-950);
-  font: 800 17px / 1.2 var(--font-display);
-}
-
-.pl-srv-ticket-id button {
-  min-height: 38px;
-  margin-left: auto;
-  padding: 8px 10px;
-  border: 1px solid #CBD5E1;
-  border-radius: var(--radius-pill);
-  color: var(--pl-blue-700);
-  background: white;
-  font: 700 11px / 1.2 var(--font-body);
-  cursor: pointer;
-}
-
-.pl-srv-ticket-summary {
-  display: grid;
-  gap: 7px;
-  margin-top: 14px;
-  color: var(--pl-slate-600);
-  font: 500 12px / 1.5 var(--font-body);
-}
-
-.pl-srv-ticket-actions {
-  display: grid;
-  gap: 8px;
-  margin-top: 16px;
-}
-
-.pl-srv-ticket-actions .pl-btn {
-  min-height: 48px;
-}
-
 .pl-srv-faq {
   background: white;
 }
@@ -1085,14 +959,9 @@
   }
 
   .pl-srv-booking-form,
-  .pl-srv-ticket,
   .pl-srv-process-card,
   .pl-srv-commercial-card {
     padding: 22px;
-  }
-
-  .pl-srv-ticket-actions {
-    grid-template-columns: 1fr 1fr;
   }
 }
 

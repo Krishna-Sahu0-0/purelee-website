@@ -14,6 +14,10 @@
     return 'https://wa.me/' + phone.slice(1) + '?text=' + encodeURIComponent(message);
   }
 
+  function openWhatsApp(message) {
+    window.open(whatsappUrl(message), '_blank', 'noopener,noreferrer');
+  }
+
   function productContact(name) {
     const url = whatsappUrl('Hi PureLee, could you tell me the price and availability of ' + name + '?');
     return '<div class="pl-product-contact">' +
@@ -59,5 +63,5 @@
     return copied;
   }
 
-  window.PureLeeBusinessContact = Object.freeze({ phone, display, tel, whatsappUrl, productContact, copyText });
+  window.PureLeeBusinessContact = Object.freeze({ phone, display, tel, whatsappUrl, openWhatsApp, productContact, copyText });
 })();

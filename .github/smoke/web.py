@@ -308,6 +308,41 @@ def portal_checks(page, fixture):
         expect(page.locator("#deviceContent")).to_be_hidden()
 
 
+def service_requests(page):
+    # Capture the handoff entirely in this tab. Never open WhatsApp with fixture data.
+    page.add_init_script("window.open = url => { window.chat = new URL(url); }")
+    page.goto(ORIGIN + "/")
+    page.locator(".pl-service-book").first.click()
+    form = page.locator("[data-pl-service-form]")
+    button = form.get_by_role("button", name="Continue to WhatsApp")
+    button.click()
+    assert not page.evaluate("Boolean(window.chat)")
+    form.locator('[name="area"]').fill("Area A & B")
+    form.locator('[name="purifier"]').fill("Aqua 4070 + UV")
+    button.click()
+    message = page.evaluate("chat.searchParams.get('text')")
+    assert page.evaluate("chat.origin + chat.pathname") == "https://wa.me/919040643642"
+    assert all(value in message for value in ("Installation", "Area A & B", "4070 + UV", "Flexible"))
+    page.keyboard.press("Escape")
+
+    page.goto(ORIGIN + "/services.html")
+    page.locator("[data-srv-select-service]").first.click()
+    page.locator(".pl-srv-submit").click()
+    assert not page.evaluate("Boolean(window.chat)")
+    page.locator("[data-srv-brand]").first.click()
+    page.locator("[data-srv-symptom]").first.click()
+    for field, value in (("name", "Test"), ("phone", "9000000000"), ("pincode", "532001"),
+                         ("address", "Test street #1 & 2")):
+        page.locator("#pl-srv-" + field).fill(value)
+    page.locator("[data-srv-date]:enabled").last.click()
+    page.locator("[data-srv-time]").first.click()
+    page.locator(".pl-srv-submit").click()
+    assert page.evaluate("chat.origin + chat.pathname") == "https://wa.me/919040643642"
+    message = page.evaluate("chat.searchParams.get('text')")
+    assert all(value in message for value in ("Installation", "Low Water Flow", "Brand: PureLee",
+               "Test street #1 & 2", "532001", "9000000000", "IST", "Preferred visit:"))
+
+
 def dates(page, day, ended):
     page.goto(ORIGIN + "/services.html")
     first = page.locator("[data-srv-date-list] button").first
@@ -341,6 +376,7 @@ def main():
                 print(f"{width}×{height} {path}", flush=True)
                 run(browser, width, height, layout, path)
         for width, height in ((320, 568), (390, 640), (1024, 768)):
+            run(browser, width, height, service_requests)
             run(browser, width, height, cart_checks)
             for fixture in (None, "auth-invalid", "auth-network", "empty", "permission", "network"):
                 run(browser, width, height, portal_checks, fixture, fixture=fixture)

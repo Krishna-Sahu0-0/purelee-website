@@ -201,11 +201,6 @@
     if (!select || serviceTypes.indexOf(service) < 0) {
       return false;
     }
-    if (select.form.hidden) {
-      document.querySelector('[data-srv-ticket] h3').focus();
-      notify('Review or clear your current draft before starting another.');
-      return false;
-    }
     select.value = service;
     clearError('service');
     select.focus({ preventScroll: true });
@@ -465,161 +460,28 @@
     return !firstInvalid;
   }
 
-  function selectedSymptomsText() {
-    return selectedSymptoms.length ? selectedSymptoms.join(', ') : 'Not specified';
-  }
-
-  function getTicketHistory() {
-    var stored = ui && ui.storage ? ui.storage.get('pl_service_bookings', []) : [];
-    return Array.isArray(stored) ? stored.filter(function (ticket) {
-      return ticket && typeof ticket.ticketId === 'string';
-    }) : [];
-  }
-
-  function generateTicketId(history) {
-    var alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    var prefix = 'PL-SRV-' + schedule.indiaTime().today.replace(/-/g, '') + '-';
-    var candidate = '';
-    var attempts = 0;
-    do {
-      var randomBytes = new Uint8Array(4);
-      if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
-        window.crypto.getRandomValues(randomBytes);
-      } else {
-        randomBytes = [Math.random() * 256, Math.random() * 256, Math.random() * 256, Math.random() * 256];
-      }
-      candidate = prefix + Array.prototype.map.call(randomBytes, function (value) {
-        return alphabet[Math.floor(value) % alphabet.length];
-      }).join('');
-      attempts += 1;
-    } while (attempts < 12 && history.some(function (ticket) {
-      return ticket.ticketId === candidate;
-    }));
-    return candidate;
-  }
-
-  function currentBooking() {
-    var option = timeWindows.filter(function (item) { return item.id === selectedTime; })[0];
-    return {
-      ticketId: generateTicketId(getTicketHistory()),
-      createdAt: new Date().toISOString(),
-      serviceType: document.querySelector('[data-srv-service]').value,
-      brand: selectedBrand,
-      symptoms: selectedSymptomsText(),
-      customer: {
-        name: document.getElementById('pl-srv-name').value.trim(),
-        phone: document.getElementById('pl-srv-phone').value.trim(),
-        pincode: document.getElementById('pl-srv-pincode').value.trim(),
-        address: document.getElementById('pl-srv-address').value.trim()
-      },
-      slot: {
-        date: selectedDate,
-        dateLabel: dateOptions.find(day => day.key === selectedDate).full,
-        time: selectedTime,
-        timeLabel: option ? option.label + ' · ' + option.hours + ' IST' : ''
-      }
-    };
-  }
-
-  function renderTicket(ticket) {
-    var form = document.querySelector('[data-srv-form]');
-    var panel = document.querySelector('[data-srv-ticket]');
-    if (!form || !panel) {
-      return;
-    }
-    form.hidden = true;
-    panel.hidden = false;
-    panel.innerHTML =
-      '<div class="pl-srv-ticket-head"><span class="pl-srv-ticket-check"><i data-lucide="file-text" aria-hidden="true"></i></span>' +
-        '<div><p class="pl-srv-kicker">Unsent draft</p><h3 id="pl-srv-ticket-title" tabindex="-1">Review your service request</h3>' +
-        '<p>No request has been sent or visit booked. Call PureLee to confirm the time and charges.</p></div></div>' +
-      '<div class="pl-srv-ticket-id"><span>Local reference</span><strong>' + escapeHtml(ticket.ticketId) +
-        '</strong><button type="button" data-srv-copy="' + escapeHtml(ticket.ticketId) + '">Copy reference</button></div>' +
-      '<div class="pl-srv-ticket-summary"><span><strong>Service:</strong> ' + escapeHtml(ticket.serviceType) +
-        ' · ' + escapeHtml(ticket.brand) + '</span><span><strong>Symptoms:</strong> ' +
-        escapeHtml(ticket.symptoms) + '</span><span><strong>Contact:</strong> ' +
-        escapeHtml(ticket.customer.name) + ' · ' + escapeHtml(ticket.customer.phone) +
-        '</span><span><strong>Preferred visit:</strong> ' +
-        escapeHtml(ticket.slot.dateLabel) + ' · ' + escapeHtml(ticket.slot.timeLabel) +
-        '</span><span><strong>Address:</strong> ' + escapeHtml(ticket.customer.address) +
-        ', ' + escapeHtml(ticket.customer.pincode) + '</span></div>' +
-      '<div class="pl-srv-ticket-actions"><a class="pl-btn pl-btn-call" href="' +
-        window.PureLeeBusinessContact.tel + '">' +
-        '<i data-lucide="phone" aria-hidden="true"></i>Call ' + window.PureLeeBusinessContact.display + '</a>' +
-        '<button class="pl-btn pl-btn-outline" type="button" data-srv-another>Clear preview</button></div>';
-    window.PureLeeSupportDraft.offer(panel, ticket.ticketId,
-      [ticket.serviceType, ticket.brand, ticket.symptoms, ticket.slot.dateLabel, ticket.slot.timeLabel].join(' · '),
-      'service, brand, symptoms and preferred time');
-    createIcons();
-    panel.querySelector('h3').focus({ preventScroll: true });
-    panel.scrollIntoView({ block: 'start' });
-  }
-
-  function showRecentTicket() {
-    var container = document.querySelector('[data-srv-recent]');
-    if (!container) {
-      return;
-    }
-    var ticket = getTicketHistory()[0];
-    if (!ticket) {
-      container.hidden = true;
-      container.innerHTML = '';
-      return;
-    }
-    container.hidden = false;
-    container.innerHTML =
-      '<div class="pl-srv-recent"><span><strong>Earlier service draft on this browser</strong><br>' +
-        escapeHtml(ticket.ticketId) + ' · ' + escapeHtml(textOr(ticket.serviceType, 'Service booking')) +
-      '</span><span class="pl-srv-recent-actions"><button type="button" data-srv-copy="' +
-        escapeHtml(ticket.ticketId) + '">Copy reference</button>' +
-        '<a href="' + window.PureLeeBusinessContact.tel + '">Call ' + window.PureLeeBusinessContact.display + '</a>' +
-      '</span></div>';
-  }
-
   function submitBooking() {
-    if (document.querySelector('[data-srv-form]').hidden) return false;
     if (!validateForm()) {
-      notify('Check the highlighted details before previewing your request.');
+      notify('Check the highlighted details before continuing to WhatsApp.');
       return false;
     }
-    renderTicket(currentBooking());
-    return true;
-  }
 
-  function resetBooking() {
-    var form = document.querySelector('[data-srv-form]');
-    var ticket = document.querySelector('[data-srv-ticket]');
-    if (!form || !ticket) {
-      return false;
-    }
-    form.reset();
-    form.hidden = false;
-    ticket.hidden = true;
-    ticket.innerHTML = '';
-    selectedBrand = '';
-    selectedSymptoms = [];
-    initializeDates();
-    document.querySelectorAll('[data-srv-brand], [data-srv-symptom]').forEach(function (button) {
-      button.setAttribute('aria-pressed', 'false');
-    });
-    document.querySelectorAll('[data-srv-error]').forEach(function (node) {
-      node.textContent = '';
-      node.hidden = true;
-    });
-    document.querySelectorAll('[data-srv-form] [aria-invalid="true"]').forEach(function (node) {
-      node.removeAttribute('aria-invalid');
-    });
-    var pinResult = document.querySelector('[data-srv-pin-result]');
-    if (pinResult) {
-      pinResult.textContent = '';
-      pinResult.hidden = true;
-      pinResult.classList.remove('is-error');
-    }
-    var booking = document.getElementById('book-service');
-    if (booking) {
-      document.querySelector('[data-srv-service]').focus({ preventScroll: true });
-      booking.scrollIntoView({ block: 'start' });
-    }
+    var fields = new FormData(document.querySelector('[data-srv-form]'));
+    var day = dateOptions.find(option => option.key === selectedDate);
+    var time = timeWindows.find(option => option.id === selectedTime);
+    var message = [
+      'Hi PureLee, I would like to request a service visit.',
+      'Service: ' + fields.get('service'),
+      'Brand: ' + selectedBrand,
+      selectedSymptoms.length ? 'Issues: ' + selectedSymptoms.join(', ') : '',
+      'Name: ' + fields.get('name').trim(),
+      'Phone: ' + fields.get('phone').trim(),
+      'Address: ' + fields.get('address').trim() + ', ' + fields.get('pincode').trim(),
+      'Preferred visit: ' + day.full + ', ' + time.label + ' (' + time.hours + ' IST)',
+      'Please confirm availability and charges.'
+    ].filter(Boolean).join('\n');
+
+    window.PureLeeBusinessContact.openWhatsApp(message);
     return true;
   }
 
@@ -717,14 +579,6 @@
       }
       return;
     }
-    var copyButton = target.closest('[data-srv-copy]');
-    if (copyButton) {
-      window.PureLeeSupportDraft.copy(copyButton, copyButton.getAttribute('data-srv-copy'));
-      return;
-    }
-    if (target.closest('[data-srv-another]')) {
-      resetBooking();
-    }
   }
 
   function handleInput(event) {
@@ -787,7 +641,6 @@
     if (resolvedService) {
       selectService(resolvedService);
     }
-    showRecentTicket();
     document.addEventListener('click', handleClick);
     document.addEventListener('input', handleInput);
     document.addEventListener('change', handleChange);

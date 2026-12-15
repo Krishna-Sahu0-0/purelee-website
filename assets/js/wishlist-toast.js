@@ -233,7 +233,7 @@
       footer.innerHTML = `<div class="pl-wl-summary"><span>${count} saved ${count === 1 ? 'item' : 'items'}</span><strong>${escapeHtml(price(total))}</strong></div>
         <button class="pl-btn pl-btn-primary" type="button" data-wl-add-all>Add All to Cart</button>
         ${compareIds.length >= 2 ? `<a class="pl-btn pl-btn-outline" data-wl-compare="${escapeHtml(compareIds.join(','))}" href="compare.html?ids=${encodeURIComponent(compareIds.join(','))}">Compare Saved (up to 3)</a>` : ''}
-        <a class="pl-btn pl-btn-outline" href="${window.PureLeeBusinessContact.tel}">Call About Saved Items</a>`;
+        ${window.PureLeeBusinessContact.productContact(items.map(item => item.shortName || item.name).join(', '))}`;
     }
     hydrate();
     if (focusLost) drawer.querySelector('[data-wl-close]').focus({ preventScroll: true });

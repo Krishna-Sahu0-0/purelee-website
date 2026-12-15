@@ -1,67 +1,8 @@
 (() => {
   'use strict';
 
-  const { storage, savedCoverage, evaluatePincode } = window.PureLeeUI;
-  const { copyText } = window.PureLeeBusinessContact;
-  const inquiryKey = 'pl_contact_inquiries';
-  const timeZone = 'Asia/Kolkata';
-  const referencePattern = /^PL-INQ-\d{8}-[A-HJ-NP-Z2-9]{4}$/;
-  const referenceAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const { savedCoverage, evaluatePincode } = window.PureLeeUI;
   const arrowSteps = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 };
-
-  function escapeHtml(value) {
-    const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-    return String(value ?? '').replace(/[&<>"']/g, character => entities[character]);
-  }
-
-  function createIcons() {
-    window.lucide?.createIcons();
-  }
-
-  function formatRecallDate(date) {
-    try {
-      return new Intl.DateTimeFormat('en-IN', {
-        timeZone, dateStyle: 'medium', timeStyle: 'short'
-      }).format(date) + ' IST';
-    } catch {
-      return date.toISOString();
-    }
-  }
-
-  function readInquiries() {
-    const saved = storage?.get(inquiryKey, []);
-    const fields = ['id', 'topic', 'timestamp', 'name', 'mobile', 'email', 'pincode', 'region', 'model', 'mode', 'message'];
-    return Array.isArray(saved) ? saved.filter(inquiry =>
-      inquiry && fields.every(field => typeof inquiry[field] === 'string') &&
-      referencePattern.test(inquiry.id) && Number.isFinite(Date.parse(inquiry.timestamp))
-    ) : [];
-  }
-
-  function generateReference(now, saved) {
-    const date = window.PureLeeSchedule.indiaTime(now).today.replaceAll('-', '');
-    const used = new Set(saved.map(inquiry => inquiry.id));
-    const bytes = new Uint8Array(4);
-    let id;
-    do {
-      window.crypto.getRandomValues(bytes);
-      const suffix = Array.from(bytes, byte => referenceAlphabet[byte % referenceAlphabet.length]).join('');
-      id = 'PL-INQ-' + date + '-' + suffix;
-    } while (used.has(id));
-    return id;
-  }
-
-  function inquiryDetails(inquiry) {
-    return [
-      ['Topic', inquiry.topic],
-      ['Name', inquiry.name],
-      ['Mobile', inquiry.mobile],
-      ['Email', inquiry.email],
-      ['Pincode & availability', inquiry.pincode + ' · ' + inquiry.region],
-      ['Model / Device ID', inquiry.model],
-      ['Preferred Mode', inquiry.mode],
-      ['Message', inquiry.message]
-    ].filter(([, value]) => value);
-  }
 
   function activateRadio(radio) {
     radio.parentElement.querySelectorAll('[role="radio"]').forEach(option => {
@@ -96,8 +37,6 @@
     );
     const topicGroup = form.querySelector('[data-contact-group="topic"]');
     const coverage = form.querySelector('.pl-contact-coverage');
-    const recent = main.querySelector('.pl-recent-inquiry');
-    const receipt = main.querySelector('.pl-inquiry-confirm');
     let checkedPin = '';
     let checkedCoverage;
 
@@ -116,51 +55,7 @@
           ? result.detail
           : '';
       }
-      createIcons();
       return checkedCoverage;
-    }
-
-    function renderRecent(inquiry) {
-      recent.hidden = !inquiry;
-      if (!inquiry) return;
-
-      recent.querySelector('[data-contact-recent-id]').textContent = inquiry.id;
-      recent.querySelector('[data-contact-recent-topic]').textContent = '· ' + inquiry.topic;
-      const date = recent.querySelector('[data-contact-recent-date]');
-      date.dateTime = inquiry.timestamp;
-      date.textContent = formatRecallDate(new Date(inquiry.timestamp));
-      recent.querySelector('[data-pl-copy]').dataset.plCopy = inquiry.id;
-      recent.querySelector('.pl-contact-copy-status')?.replaceChildren();
-      createIcons();
-    }
-
-    function renderReceipt(inquiry) {
-      receipt.querySelector('[data-contact-confirm-id]').textContent = inquiry.id;
-      receipt.querySelector('[data-pl-copy]').dataset.plCopy = inquiry.id;
-      receipt.querySelector('.pl-contact-copy-status')?.replaceChildren();
-      receipt.querySelector('[data-contact-summary]').innerHTML = inquiryDetails(inquiry)
-        .map(([label, value]) => '<div><dt>' + escapeHtml(label) + '</dt><dd>' + escapeHtml(value) + '</dd></div>')
-        .join('');
-      form.hidden = true;
-      receipt.hidden = false;
-      window.PureLeeSupportDraft.offer(receipt, inquiry.id, inquiry.topic + '\n' + inquiry.message,
-        'topic and full message (including any personal details you typed in it)');
-      createIcons();
-
-      receipt.querySelector('h3').focus({ preventScroll: true });
-      receipt.scrollIntoView({ block: 'start' });
-    }
-
-    function resetInquiry() {
-      form.reset();
-      for (const field of form.querySelectorAll('[aria-invalid]')) setFieldError(field, '');
-      activateRadio(topicGroup.querySelector('[role="radio"]'));
-      renderCoverage();
-      receipt.hidden = true;
-      receipt.querySelector('[data-contact-summary]').replaceChildren();
-      receipt.querySelector('[data-summary-actions]')?.remove();
-      form.hidden = false;
-      name.focus();
     }
 
     function submitInquiry(event) {
@@ -186,35 +81,22 @@
         return;
       }
 
-      const saved = readInquiries();
-      const now = new Date();
-      const inquiry = {
-        id: generateReference(now, saved),
-        timestamp: now.toISOString(),
-        topic: topicGroup.querySelector('[aria-checked="true"]').textContent.trim(),
-        name: normalizedName,
-        mobile: normalizedMobile,
-        email: normalizedEmail,
-        pincode: pincode.value.trim(),
-        region: result.region,
-        model: model.value.trim(),
-        mode: '',
-        message: normalizedMessage
-      };
-      renderReceipt(inquiry);
+      const topic = topicGroup.querySelector('[aria-checked="true"]').textContent.trim();
+      window.PureLeeBusinessContact.openWhatsApp([
+        'Hi PureLee, I need help with the following:',
+        'Topic: ' + topic,
+        'Name: ' + normalizedName,
+        'Mobile: ' + normalizedMobile,
+        normalizedEmail && 'Email: ' + normalizedEmail,
+        'Pincode: ' + pincode.value.trim(),
+        model.value.trim() && 'Model: ' + model.value.trim(),
+        normalizedMessage
+      ].filter(Boolean).join('\n'));
     }
 
-    main.addEventListener('click', event => {
-      const copyButton = event.target.closest('button[data-pl-copy]');
-      if (copyButton) {
-        const label = copyButton.dataset.contactCopyLabel || 'Text';
-        window.PureLeeSupportDraft.copy(copyButton, copyButton.dataset.plCopy, label, copyButton.nextElementSibling);
-        return;
-      }
+    topicGroup.addEventListener('click', event => {
       const radio = event.target.closest('[role="radio"]');
       if (radio) activateRadio(radio);
-
-      if (event.target.closest('[data-contact-reset]')) resetInquiry();
     });
 
     form.addEventListener('keydown', event => {
@@ -245,24 +127,9 @@
       pincode.value = previous.pincode;
       renderCoverage(previous);
     }
-    renderRecent(readInquiries()[0]);
 
     form.hidden = false;
-    main.querySelectorAll('button[data-pl-copy]').forEach(button => {
-      const status = document.createElement('span');
-      status.className = 'pl-contact-copy-status';
-      status.setAttribute('role', 'status');
-      button.after(status);
-    });
-    main.querySelectorAll('.pl-contact-channel [data-pl-copy]').forEach(button => { button.hidden = false; });
-    createIcons();
   }
 
-  window.PureLeeContact = { copyText };
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initialize);
-  } else {
-    initialize();
-  }
+  initialize();
 })();

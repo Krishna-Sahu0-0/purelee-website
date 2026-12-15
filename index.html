@@ -38,8 +38,8 @@
   <link rel="stylesheet" href="assets/css/design-system.css?v=layout-8"/>
   <link rel="stylesheet" href="assets/css/navigation.css?v=layout-8"/>
   <link rel="stylesheet" href="assets/css/store-icons.css?v=layout-8"/>
-  <link rel="stylesheet" href="assets/css/cart.css?v=water-7"/>
-  <link rel="stylesheet" href="assets/css/wishlist-toast.css?v=layout-8"/>
+  <link rel="stylesheet" href="assets/css/cart.css?v=inquiry-9"/>
+  <link rel="stylesheet" href="assets/css/wishlist-toast.css?v=inquiry-9"/>
   <link rel="stylesheet" href="assets/css/hero.css?v=water-7"/>
   <link rel="stylesheet" href="assets/css/home-products.css?v=layout-8"/>
   <link rel="stylesheet" href="assets/css/quick-view.css?v=photos-3"/>
@@ -47,7 +47,7 @@
   <link rel="stylesheet" href="assets/css/filtration.css"/>
   <link rel="stylesheet" href="assets/css/iot-commercial.css?v=water-7"/>
   <link rel="stylesheet" href="assets/css/home-trust.css?v=water-7"/>
-  <link rel="stylesheet" href="assets/css/footer.css?v=layout-8"/>
+  <link rel="stylesheet" href="assets/css/footer.css?v=inquiry-9"/>
   <script src="assets/js/icons.js" defer></script>
   <script src="assets/js/business-contact.js?v=service-5" defer></script>
   <script src="assets/js/ui-core.js?v=service-1" defer></script>
@@ -57,10 +57,10 @@
   <script src="assets/js/filtration.js?v=home-7b" defer></script>
   <script src="assets/js/iot-commercial.js?v=water-7" defer></script>
   <script src="assets/js/home-trust.js?v=water-7" defer></script>
-  <script src="assets/js/footer.js?v=layout-8" defer></script>
+  <script src="assets/js/footer.js?v=inquiry-9" defer></script>
   <script src="assets/js/navigation.js?v=layout-8" defer></script>
-  <script src="assets/js/cart.js?v=water-7" defer></script>
-  <script src="assets/js/wishlist-toast.js?v=layout-8" defer></script>
+  <script src="assets/js/cart.js?v=inquiry-9" defer></script>
+  <script src="assets/js/wishlist-toast.js?v=inquiry-9" defer></script>
   <script src="assets/js/compare.js?v=layout-8" defer></script>
   <script src="assets/js/hero.js?v=water-7" defer></script>
   <script type="application/ld+json">
@@ -582,21 +582,19 @@
   <div class="pl-footer-container">
     <section class="pl-footer-callback" aria-labelledby="pl-footer-callback-title">
       <div class="pl-footer-callback-copy">
-        <span>Personal purifier guidance</span>
-        <h2 id="pl-footer-callback-title">Not sure which purifier suits your water TDS?</h2>
-        <p>Call PureLee for help. A callback draft stays on this page and does not request a call.</p>
+        <h2 id="pl-footer-callback-title">Need help choosing a purifier?</h2>
+        <p>Request a callback by WhatsApp or call us directly.</p>
         <a class="pl-btn pl-btn-aqua pl-footer-callback-call" href="tel:+919040643642">Call +91 90406 43642</a>
       </div>
       <form class="pl-footer-callback-form" data-pl-callback-form hidden>
         <label for="pl-callback-name">Name
-          <input id="pl-callback-name" type="text" name="callbackName" maxlength="100" autocomplete="off" placeholder="Your name" required aria-describedby="pl-callback-error"/>
+          <input id="pl-callback-name" type="text" name="callbackName" maxlength="100" autocomplete="name" placeholder="Your name" required aria-describedby="pl-callback-error"/>
         </label>
         <label for="pl-callback-phone">10-digit mobile number
-          <input id="pl-callback-phone" type="tel" name="callbackPhone" inputmode="numeric" autocomplete="off" placeholder="9876543210" pattern="[6-9][0-9]{9}" maxlength="10" required aria-describedby="pl-callback-error"/>
+          <input id="pl-callback-phone" type="tel" name="callbackPhone" inputmode="numeric" autocomplete="tel-national" placeholder="9876543210" pattern="[6-9][0-9]{9}" maxlength="10" required aria-describedby="pl-callback-error"/>
         </label>
-        <button class="pl-btn pl-btn-aqua" type="submit"><i data-lucide="file-text" aria-hidden="true"></i>Preview callback draft</button>
+        <button class="pl-btn pl-btn-aqua" type="submit"><span class="pl-wa-icon" aria-hidden="true"></span>WhatsApp for a callback</button>
         <p id="pl-callback-error" class="pl-footer-callback-error" data-pl-callback-error role="alert" aria-live="assertive" hidden></p>
-        <p data-pl-callback-status role="status"></p>
       </form>
     </section>
 
@@ -616,7 +614,7 @@
           <li><a href="#products" data-pl-filter-category="smart-ro">500-Series Smart RO</a></li>
           <li><a href="#products" data-pl-filter-category="copper-alkaline">Aqua 4070 Copper</a></li>
           <li><a href="#products" data-pl-filter-category="classic-ro">Classic RO</a></li>
-          <li><a href="#products" data-pl-filter-category="spares">6-Stage Replacement Filters</a></li>
+          <li><a href="#products" data-pl-filter-category="spares">Replacement filters</a></li>
           <li><a href="#commercial">UV &amp; Commercial RO Plants</a></li>
           <li><a href="compare.html">Compare Purifiers</a></li>
         </ul>
@@ -629,7 +627,7 @@
           <li><a href="#filtration">6-Stage Smart Filtration</a></li>
           <li><a href="#smart-iot">Smart IoT Overview</a></li>
           <li><a href="services.html#service-types">Installation &amp; Repair</a></li>
-          <li><a class="pl-footer-link-button" href="#services" data-pl-footer-service data-pl-open-service="Home Water TDS Testing"><i data-lucide="droplets" aria-hidden="true"></i>Request a Home TDS Test</a></li>
+          <li><a class="pl-footer-link-button" href="#services" data-pl-footer-service data-pl-open-service="Home Water TDS Testing"><i data-lucide="droplets" aria-hidden="true"></i>Request a TDS test</a></li>
         </ul>
       </nav>
 

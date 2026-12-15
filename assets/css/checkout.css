@@ -1121,6 +1121,8 @@
     padding: 28px;
   }
 
+  .pl-order-confirm-actions [data-chat-request] { grid-column: 1 / -1; }
+
   .pl-order-confirm-grid,
   .pl-order-confirm-actions {
     grid-template-columns: repeat(2, minmax(0, 1fr));

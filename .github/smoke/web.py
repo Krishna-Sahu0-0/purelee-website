@@ -346,6 +346,52 @@ def service_requests(page):
                "Test street #1 & 2", "532001", "9000000000", "IST", "Preferred visit:"))
 
 
+def contact_checks(page):
+    page.add_init_script("window.open = url => { window.chat = new URL(url); }")
+    page.goto(ORIGIN + "/contact.html?topic=service")
+    page.locator(".pl-contact-submit").click()
+    assert not page.evaluate("Boolean(window.chat)")
+    for field, value in (("name", "Test Person"), ("mobile", "9000000000"), ("pincode", "532001"),
+                         ("model", "Aqua 4070"), ("message", "Help with A+B & #1")):
+        page.locator("#pl-contact-" + field).fill(value)
+    page.locator(".pl-contact-submit").click()
+    assert page.evaluate("chat.origin + chat.pathname") == "https://wa.me/919040643642"
+    text = page.evaluate("chat.searchParams.get('text')")
+    assert all(item in text for item in ("RO Repair", "Help with A+B & #1", "Aqua 4070", "532001"))
+    page.evaluate("window.chat = null")
+    form = page.locator("[data-pl-callback-form]")
+    form.locator('[name="callbackName"]').fill("Test Person")
+    form.locator('[name="callbackPhone"]').fill("9000000000")
+    form.locator("button").click()
+    assert page.evaluate("chat.searchParams.get('text').includes('9000000000')")
+    assert "Test Person" in page.evaluate("chat.searchParams.get('text')")
+
+
+def checkout_message(page):
+    page.add_init_script("window.open = url => { window.chat = new URL(url); }")
+    page.goto(ORIGIN + "/shop.html")
+    page.locator('[data-add-to-cart="pl-aqua-4070-copper"]').first.press("Enter")
+    page.goto(ORIGIN + "/checkout.html")
+    for field, value in (("name", "Test Person"), ("phone", "9000000000"), ("pincode", "532001"),
+                         ("email", "test@example.org"), ("address", "Private Street 103"),
+                         ("city", "Srikakulam"), ("state", "Andhra Pradesh")):
+        page.locator("#pl-checkout-" + field).fill(value)
+    page.locator("[data-checkout-next]").first.click()
+    page.locator("[data-checkout-date]:enabled").last.click()
+    page.locator("[data-checkout-time]").first.click()
+    page.locator("[data-checkout-source]").first.click()
+    page.locator("#pl-checkout-notes").fill("Private notes")
+    page.locator("[data-checkout-next]").last.click()
+    page.locator('[name="pl-checkout-payment"]').first.check()
+    page.locator("[data-checkout-confirm]").click()
+    assert not page.evaluate("Boolean(window.chat)")
+    page.locator("[data-chat-request]").click()
+    assert page.evaluate("chat.origin + chat.pathname") == "https://wa.me/919040643642"
+    message = page.evaluate("chat.searchParams.get('text')")
+    assert "4070" in message and "532001" in message and "Preferred time" in message
+    assert not any(value in message for value in ("Private", "9000000000", "Test Person", "test@example.org"))
+
+
 def dates(page, day, ended):
     page.goto(ORIGIN + "/services.html")
     first = page.locator("[data-srv-date-list] button").first
@@ -380,6 +426,8 @@ def main():
                 run(browser, width, height, layout, path)
         for width, height in ((320, 568), (390, 640), (1024, 768)):
             run(browser, width, height, service_requests)
+            run(browser, width, height, contact_checks)
+            run(browser, width, height, checkout_message)
             run(browser, width, height, cart_checks)
             for fixture in (None, "auth-invalid", "auth-network", "empty", "permission", "network"):
                 run(browser, width, height, portal_checks, fixture, fixture=fixture)

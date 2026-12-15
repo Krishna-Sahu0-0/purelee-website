@@ -364,7 +364,7 @@
     return '<div role="group" class="pl-cart-summary" aria-label="Price breakdown">' +
         '<div class="pl-cart-summary-row"><span>Items Subtotal</span><strong>' + formatPrice(totals.subtotal) + '</strong></div>' +
         '<div class="pl-cart-summary-row is-saving"><span>Total Savings</span><strong>−' + formatPrice(savings) + '</strong></div>' +
-        '<div class="pl-cart-summary-row"><span>Delivery &amp; service charges</span><strong>Confirm by phone</strong></div></div>' +
+        '<div class="pl-cart-summary-row"><span>Delivery &amp; service charges</span><strong>Ask PureLee</strong></div></div>' +
       (pin ? '<p class="pl-cart-pincode">' + escapeHtml(pin) + '</p>' : '');
   }
 
@@ -375,12 +375,11 @@
     var checkoutAction = totals.itemCount
       ? '<a class="pl-btn pl-btn-primary pl-cart-checkout" href="checkout.html" data-pl-cart-checkout>Proceed to Checkout<i data-lucide="arrow-right" aria-hidden="true"></i></a>'
       : '';
-    var callAction = totals.itemCount
-      ? '<a class="pl-btn pl-cart-call" href="' + window.PureLeeBusinessContact.tel +
-        '"><i data-lucide="phone" aria-hidden="true"></i>Call About Your Cart</a>'
+    var contact = totals.itemCount
+      ? window.PureLeeBusinessContact.productContact(getDetailedItems().map(item => item.qty + ' × ' + item.shortName).join(', '))
       : '';
     return '<div class="pl-cart-summary-row is-total"><span>Item Total</span><strong>' + formatPrice(totals.subtotal) + '</strong></div>' +
-      '<div class="pl-cart-actions">' + checkoutAction + callAction + continueButton + '</div>';
+      '<div class="pl-cart-actions">' + checkoutAction + contact + continueButton + '</div>';
   }
 
   function render() {

@@ -12,7 +12,7 @@ Official website and IoT customer dashboard for **PureLee Water Purifiers** (Sri
 ### 1. Storefront & Service Landing Page (`index.html`)
 - **Product Showcase:** Highlights featured domestic RO+UV+UF+TDS models (`AQUA EDGE 7`, `AQUA NATURAL GRAND`, `AQUA ALFA`), UV purifiers, and Smart RO Water Purifiers.
 - **Services Overview:** Dedicated sections for Purifier Service, RO Spare Parts, Commercial RO Plants, and Brand-Based Service.
-- **Direct Contact & Navigation:** Sticky header navigation, one-tap phone call CTA (`+91 90406 43642`), location and directions by phone, and entry points to the Smart Purifier portal.
+- **Direct Contact & Navigation:** Sticky header navigation, one-tap phone and prefilled WhatsApp links (`+91 90406 43642`), location and directions by phone, and entry points to the Smart Purifier portal.
 - **Responsive Design:** Clean desktop and mobile layouts powered by shared CSS custom properties in `style.css`.
 
 ### 2. Customer Smart Purifier IoT Portal (`smart-purifier.html`)
@@ -98,9 +98,13 @@ Open in your browser:
 
 ---
 
+## Service, contact and callback requests
+
+The home service dialog, Services form, Contact form and callback form validate their fields before opening a prefilled WhatsApp chat. The handoff puts the entered details in a wa.me URL. The customer taps Send in WhatsApp and the team confirms any visit. PureLee does not receive a booking from the site itself.
+
 ## Checkout requests and privacy
 
-Checkout prepares a local enquiry. A reference identifies a preview in this browser only. PureLee receives nothing from the page. There is no merchant order, stock hold, appointment, payment or secure receipt. Copying puts an itemised request on the clipboard. Calling opens the phone handler with the support number only. Print includes the contact details shown in the preview.
+Checkout prepares a local enquiry. A reference identifies a preview in this browser only. PureLee receives nothing from the page. There is no merchant order, stock hold, appointment, payment or secure receipt. Copying puts an itemised request on the clipboard. Calling opens the phone handler with the support number only. The optional WhatsApp action opens the same itemised text for review, without the name, phone, street address, email or notes. The customer sends it in WhatsApp. Print includes the contact details shown in the preview.
 
 - The active page holds names, phone numbers, email, address, notes and payment preference in memory. These must be re-entered after reload. Browser autofill, clipboard contents and printed copies are controlled separately by the user and browser.
 - The tab can recover a six-digit PIN, preferred date and time, and water source from version 2 of `pl_checkout_draft` in session storage. The draft expires after 30 minutes without edits. The page checks the deadline on load and resume as well as while open. If browser storage fails, recovery is unavailable and a warning appears.

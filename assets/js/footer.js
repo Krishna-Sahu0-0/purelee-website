@@ -82,26 +82,6 @@
     var form = document.querySelector('[data-pl-callback-form]');
     if (!form) return;
     var attempted = false;
-    var status = form.querySelector('[data-pl-callback-status]');
-    var preview = document.createElement('div');
-    preview.className = 'pl-callback-preview';
-    preview.hidden = true;
-    preview.innerHTML =
-      '<p tabindex="-1"></p>' +
-      '<button class="pl-btn pl-btn-outline" type="button" data-copy-callback>Copy name and number</button>' +
-      '<button class="pl-btn pl-btn-outline" type="button" data-clear-callback>Clear draft</button>';
-    form.append(preview);
-    var message = preview.querySelector('p');
-    var copy = preview.querySelector('[data-copy-callback]');
-    var revision = 0;
-
-    function invalidate() {
-      revision++;
-      preview.hidden = true;
-      message.textContent = status.textContent = '';
-      copy.removeAttribute('aria-disabled');
-    }
-
     form.noValidate = true;
     form.addEventListener('submit', function (event) {
       event.preventDefault();
@@ -110,43 +90,21 @@
         form.querySelector('[aria-invalid="true"]')?.focus();
         return;
       }
-      if (!preview.hidden) return;
-      message.textContent = 'Please call me about choosing a purifier. My name is ' +
+      window.PureLeeBusinessContact.openWhatsApp(
+        'Hi PureLee, please call me about choosing a purifier. My name is ' +
         form.elements.callbackName.value.trim() + ' and my number is ' +
-        form.elements.callbackPhone.value.trim() + '.';
-      preview.hidden = false;
-      status.textContent = 'Unsent draft. Call PureLee on ' + window.PureLeeBusinessContact.display +
-        ' to ask for a callback. Copying only puts the text on your clipboard.';
-      message.focus();
+        form.elements.callbackPhone.value.trim() + '.'
+      );
     });
 
-    copy.addEventListener('click', async function () {
-      if (preview.hidden || copy.hasAttribute('aria-disabled')) return;
-      var current = revision;
-      copy.setAttribute('aria-disabled', 'true');
-      var copied = await window.PureLeeBusinessContact.copyText(message.textContent);
-      if (current !== revision) return;
-      status.textContent = (copied ? 'Copied to clipboard. ' : 'Copy unavailable. ') +
-        'Nothing was sent. Call ' + window.PureLeeBusinessContact.display + ' to request a callback.';
-      setTimeout(() => {
-        if (current === revision) copy.removeAttribute('aria-disabled');
-      }, 700);
+    form.addEventListener('input', function () {
+      if (attempted) validateCallback(form);
     });
-    function clear() {
-      invalidate();
+    window.addEventListener('pagehide', function () {
       attempted = false;
       form.reset();
       setCallbackError(form, '', false, false);
-    }
-    preview.querySelector('[data-clear-callback]').addEventListener('click', function () {
-      clear();
-      form.elements.callbackName.focus();
     });
-    form.addEventListener('input', function () {
-      invalidate();
-      if (attempted) validateCallback(form);
-    });
-    window.addEventListener('pagehide', clear);
     form.hidden = false;
   }
 

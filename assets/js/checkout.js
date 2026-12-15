@@ -822,7 +822,7 @@
 
   function requestText(request) {
     var lines = [
-      'PureLee order enquiry · local draft ' + request.orderId,
+      'Hi PureLee, I have an order enquiry. Reference ' + request.orderId,
       'Please confirm stock, delivery and any extra charges for PIN ' + request.customer.pincode + '.'
     ];
     request.items.forEach(function (item) {
@@ -895,17 +895,17 @@
           '<div class="pl-checkout-summary-total-row is-grand"><span>Item Total</span><strong>' + formatPrice(totals.grandTotal) + '</strong></div>' +
         '</div>' +
       '</section>' +
-      '<p class="pl-order-confirm-intro">Call PureLee at <strong>' + window.PureLeeBusinessContact.display +
-        '</strong> to confirm availability, charges and payment options.</p>' +
+      '<p class="pl-order-confirm-intro">Call or send the enquiry on WhatsApp to check availability and charges.</p>' +
       '<div class="pl-order-confirm-actions">' +
-        '<button class="pl-btn pl-btn-primary" type="button" data-copy-request><i data-lucide="copy" aria-hidden="true"></i>Copy order request</button>' +
+        '<button class="pl-btn pl-btn-primary" type="button" data-chat-request><span class="pl-wa-icon" aria-hidden="true"></span>Continue to WhatsApp</button>' +
+        '<button class="pl-btn pl-btn-outline" type="button" data-copy-request><i data-lucide="copy" aria-hidden="true"></i>Copy order request</button>' +
         '<a class="pl-btn pl-btn-call" href="' + window.PureLeeBusinessContact.tel +
           '"><i data-lucide="phone" aria-hidden="true"></i>Call to confirm</a>' +
         '<button class="pl-btn pl-btn-outline" type="button" data-edit-request>Edit request</button>' +
         '<button class="pl-btn pl-btn-outline" type="button" data-checkout-print><i data-lucide="printer" aria-hidden="true"></i>Print draft</button>' +
       '</div>' +
       '<div class="pl-request-copy">' +
-        '<p>Copy includes items, pincode and preferences. Your name, contact details, street address and notes stay out of the copied text.</p>' +
+        '<p>WhatsApp and Copy include your items, pincode and preferences. Your name, phone, email, street address and notes are excluded.</p>' +
         '<p role="status" data-copy-status></p>' +
         '<textarea readonly hidden aria-label="Order request to copy manually" rows="7"></textarea>' +
       '</div>';
@@ -1058,6 +1058,10 @@
     if (target.closest('[data-edit-request]')) {
       closeReview();
       scrollToCheckout();
+      return;
+    }
+    if (target.closest('[data-chat-request]') && reviewedRequest) {
+      window.PureLeeBusinessContact.openWhatsApp(requestText(reviewedRequest));
       return;
     }
     if (target.closest('[data-copy-request]')) {

@@ -275,7 +275,6 @@
     var totals = cart.getTotals();
     var required = [];
     if (totals.hasPurifier || totals.hasSpares) required.push('delivery');
-    if (totals.hasAmc) required.push('amc');
     return ui.coverageError(result, required);
   }
 
@@ -567,15 +566,12 @@
   }
 
   function itemSummaryMarkup(item) {
-    var imageMarkup = item.type === 'amc'
-      ? '<span class="pl-checkout-summary-item-icon"><i data-lucide="shield-check" aria-hidden="true"></i></span>'
-      : item.image
+    var imageMarkup = item.image
         ? '<img src="' + escapeHtml(item.image) + '" alt="" loading="lazy" decoding="async"/>'
         : '<span class="pl-checkout-summary-item-icon"><i data-lucide="droplets" aria-hidden="true"></i></span>';
     return '<div class="pl-checkout-summary-item">' + imageMarkup +
       '<span class="pl-checkout-summary-item-copy"><strong>' + escapeHtml(item.name || item.shortName) +
       '</strong><small>Qty ' + Number(item.qty || 1) + ' · SKU ' + escapeHtml(item.sku || item.id) +
-      (item.billing ? ' · ' + escapeHtml(item.billing === '2y' ? '2-Year AMC' : '1-Year AMC') : '') +
       '</small></span><strong class="pl-checkout-summary-item-price">' +
       formatPrice(item.lineTotal) + '</strong></div>';
   }
@@ -755,7 +751,6 @@
         id: item.id,
         key: item.key,
         type: item.type,
-        billing: item.billing || '',
         name: item.name,
         shortName: item.shortName,
         sku: item.sku,
@@ -792,8 +787,7 @@
         totalSavings: totals.totalSavings,
         grandTotal: totals.subtotal,
         hasPurifier: totals.hasPurifier,
-        hasSpares: totals.hasSpares,
-        hasAmc: totals.hasAmc
+        hasSpares: totals.hasSpares
       }
     };
     return freezeSnapshot(snapshot);
@@ -846,7 +840,6 @@
   function receiptItemMarkup(item) {
     return '<div class="pl-order-confirm-item"><span>' +
       escapeHtml(item.name) + '<br><small>SKU ' + escapeHtml(item.sku) +
-      (item.type === 'amc' ? ' · ' + escapeHtml(item.billing === '2y' ? '2-Year AMC' : '1-Year AMC') : '') +
       ' · Qty ' + Number(item.qty) + '</small></span><strong>' +
       formatPrice(item.lineTotal) + '</strong></div>';
   }

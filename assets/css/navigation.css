@@ -614,7 +614,7 @@
 
 /* The root scrollport accounts for the header for both anchors and keyboard focus. */
 :root :is(#main-content, #book-service, #spares-hub, #service-types, #quiz-start, #shop-search,
-    #filtration, #smart-iot, #commercial, #services, #amc, #contact, #contact-inquiry, .pl-amc-section) {
+    #filtration, #smart-iot, #commercial, #services, #contact, #contact-inquiry) {
   scroll-margin-block-start: 0;
 }
 

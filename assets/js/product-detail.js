@@ -244,8 +244,8 @@
     }
     return '<div class="pl-pdp-installation"><h3>Delivery and installation enquiries</h3>' +
       '<p>Call PureLee to confirm installation, delivery timing and water testing for your pincode.</p>' +
-      '<p>Includes the listed 1-year product warranty. Ask PureLee about annual maintenance plans and compatible replacement filters.</p>' +
-      '<a class="pl-btn pl-btn-outline" href="index.html#amc">Explore AMC Plans</a></div>';
+      '<p>Includes the listed 1-year product warranty. Check filter compatibility before ordering.</p>' +
+      '<a class="pl-btn pl-btn-outline" href="services.html">Service &amp; replacement filters</a></div>';
   }
 
   function renderDetails() {
@@ -256,7 +256,7 @@
     var tabs = [
       { id: 'specifications', label: 'Specifications' },
       { id: 'highlights', label: 'Highlights & Smart IoT' },
-      { id: 'installation', label: 'Installation, Warranty & AMC' }
+      { id: 'installation', label: 'Installation & warranty' }
     ];
     root.innerHTML =
       '<div class="pl-pdp-tabs" role="tablist" aria-label="Product information">' +

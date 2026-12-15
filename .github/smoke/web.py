@@ -15,7 +15,7 @@ PRODUCT = "/product.html?slug=purelee-elegant-501-mirror-black"
 COMPARE = "/compare.html?ids=pl-501-mirror-black,pl-aqua-4070-copper"
 PAGES = (
     "/", "/shop.html", PRODUCT, COMPARE, "/checkout.html", "/services.html",
-    "/amc.html", "/quiz.html", "/contact.html", "/smart-purifier.html", NESTED,
+    "/quiz.html", "/contact.html", "/smart-purifier.html", NESTED,
 )
 SIZES = (
     (320, 480), (320, 568), (390, 640), (560, 660), (768, 768), (900, 768),
@@ -63,7 +63,7 @@ window.supabase = {
 LANDMARKS = {
     "/": "#hero", "/shop.html": "[data-shop-card]", PRODUCT: "#pl-pdp-title",
     COMPARE: "#compare-specifications", "/checkout.html": "[data-checkout-empty]",
-    "/services.html": "[data-srv-date-list]", "/amc.html": "#pl-amc-plans-title",
+    "/services.html": "[data-srv-date-list]",
     "/quiz.html": "#pl-quiz-question-1", "/contact.html": "main h1",
     "/smart-purifier.html": "#main-content", NESTED: "main h1",
 }
@@ -299,8 +299,6 @@ def dates(page, day, ended):
         expect(first).to_contain_text("Ended")
     else:
         expect(first).to_be_enabled()
-    page.goto(ORIGIN + "/amc.html")
-    expect(page.locator("#pl-amc-date")).to_have_attribute("min", day)
 
 
 def run(browser, width, height, check, *args, **kwargs):
@@ -340,7 +338,7 @@ def main():
                 run(browser, 390, 640, dates, day, ended, zone=zone, instant=instant)
                 print(f"{zone} at {instant} date controls passed", flush=True)
         browser.close()
-    print("110 route/viewport checks, 21 cart/portal scenarios, three keyboard scenarios and four time fixtures passed.")
+    print("100 route/viewport checks, 21 cart/portal scenarios, three keyboard scenarios and four time fixtures passed.")
 
 
 if __name__ == "__main__":

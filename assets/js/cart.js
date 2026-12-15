@@ -46,17 +46,6 @@
     return catalog && typeof catalog.getById === 'function' ? catalog.getById(id) : null;
   }
 
-  function planFor(id) {
-    var plans = catalog && Array.isArray(catalog.amcPlans) ? catalog.amcPlans : [];
-    return plans.filter(function (plan) {
-      return plan.id === id;
-    })[0] || null;
-  }
-
-  function itemKey(item) {
-    return item.type === 'amc' ? 'amc:' + item.id + ':' + item.billing : item.id;
-  }
-
   function validQuantity(entry) {
     var value = Number(entry.qty);
     if (!Number.isFinite(value) || value <= 0) {
@@ -81,33 +70,17 @@
       if (!qty) {
         return;
       }
-      var normalizedEntry;
-      if (entry.type === 'amc') {
-        var plan = planFor(entry.id);
-        var billing = entry.billing === '2y' ? '2y' : entry.billing === '1y' ? '1y' : '';
-        if (!plan || !billing) {
-          return;
-        }
-        normalizedEntry = {
-          id: plan.id,
-          qty: qty,
-          type: 'amc',
-          billing: billing,
-          addedAt: typeof entry.addedAt === 'string' ? entry.addedAt : new Date().toISOString()
-        };
-      } else {
-        if (entry.type || !productFor(entry.id)) {
-          return;
-        }
-        normalizedEntry = {
-          id: entry.id,
-          qty: qty,
-          addedAt: typeof entry.addedAt === 'string' ? entry.addedAt : new Date().toISOString()
-        };
+      if (entry.type || !productFor(entry.id)) {
+        return;
       }
-      var key = itemKey(normalizedEntry);
+      var normalizedEntry = {
+        id: entry.id,
+        qty: qty,
+        addedAt: typeof entry.addedAt === 'string' ? entry.addedAt : new Date().toISOString()
+      };
+      var key = normalizedEntry.id;
       var existing = normalized.filter(function (item) {
-        return itemKey(item) === key;
+        return item.id === key;
       })[0];
       if (existing) {
         existing.qty = Math.min(10, existing.qty + qty);
@@ -129,47 +102,19 @@
   }
 
   function itemPrice(item) {
-    if (item.type === 'amc') {
-      var plan = planFor(item.id);
-      var term = plan && plan.terms.filter(function (candidate) {
-        return candidate.durationYears === (item.billing === '2y' ? 2 : 1);
-      })[0];
-      return term ? { price: term.price, mrp: term.mrp } : { price: 0, mrp: 0 };
-    }
     var product = productFor(item.id);
     return product ? { price: Number(product.price) || 0, mrp: Number(product.mrp) || 0 } : { price: 0, mrp: 0 };
   }
 
   function getDetailedItems() {
     return readItems().map(function (item) {
-      if (item.type === 'amc') {
-        var plan = planFor(item.id);
-        var pricing = itemPrice(item);
-        return {
-          key: itemKey(item),
-          id: item.id,
-          type: 'amc',
-          billing: item.billing,
-          qty: item.qty,
-          name: plan.name + ' AMC Plan',
-          shortName: plan.name + ' AMC',
-          sku: 'AMC-' + plan.id.toUpperCase() + '-' + (item.billing === '2y' ? '2Y' : '1Y'),
-          price: pricing.price,
-          mrp: pricing.mrp,
-          lineTotal: pricing.price * item.qty,
-          lineMrp: pricing.mrp * item.qty,
-          image: '',
-          icon: 'shield-check',
-          meta: (item.billing === '2y' ? '2-Year' : '1-Year') + ' billing cycle'
-        };
-      }
       var product = productFor(item.id);
       if (!product) {
         return null;
       }
       var productPricing = itemPrice(item);
       return {
-        key: itemKey(item),
+        key: item.id,
         id: item.id,
         type: product.category === 'spares' ? 'spare' : 'product',
         qty: item.qty,
@@ -195,7 +140,6 @@
       totals.subtotal += item.lineTotal;
       totals.mrpTotal += item.lineMrp;
       totals.totalSavings += Math.max(0, item.lineMrp - item.lineTotal);
-      totals.hasAmc = totals.hasAmc || item.type === 'amc';
       totals.hasSpares = totals.hasSpares || item.type === 'spare';
       totals.hasPurifier = totals.hasPurifier || item.type === 'product';
       return totals;
@@ -205,8 +149,7 @@
       mrpTotal: 0,
       totalSavings: 0,
       hasPurifier: false,
-      hasSpares: false,
-      hasAmc: false
+      hasSpares: false
     });
   }
 
@@ -250,37 +193,12 @@
     }
     readItems();
     var existing = items.filter(function (candidate) {
-      return candidate.type !== 'amc' && candidate.id === item.id;
+      return candidate.id === item.id;
     })[0];
     if (existing) {
       existing.qty = Math.min(10, existing.qty + count);
     } else {
       items.push(item);
-    }
-    return saveAndRender();
-  }
-
-  function addAmc(planId, billing) {
-    var plan = planFor(planId);
-    var cycle = billing === '2y' ? '2y' : billing === '1y' || billing == null ? '1y' : '';
-    if (!plan || !cycle) {
-      notify('That AMC plan is not available.');
-      return false;
-    }
-    readItems();
-    var existing = items.filter(function (item) {
-      return item.type === 'amc' && item.id === plan.id && item.billing === cycle;
-    })[0];
-    if (existing) {
-      existing.qty = Math.min(10, existing.qty + 1);
-    } else {
-      items.push({
-        id: plan.id,
-        qty: 1,
-        type: 'amc',
-        billing: cycle,
-        addedAt: new Date().toISOString()
-      });
     }
     return saveAndRender();
   }
@@ -295,7 +213,7 @@
     }
     readItems();
     var item = items.filter(function (candidate) {
-      return itemKey(candidate) === key || (candidate.type !== 'amc' && candidate.id === key);
+      return candidate.id === key;
     })[0];
     if (!item) {
       return false;
@@ -307,13 +225,13 @@
   function removeItem(key) {
     readItems();
     var removed = items.filter(function (item) {
-      return itemKey(item) === key || (item.type !== 'amc' && item.id === key);
+      return item.id === key;
     })[0];
     if (!removed) {
       return false;
     }
     var detailed = getDetailedItems().filter(function (item) {
-      return item.key === itemKey(removed);
+      return item.key === removed.id;
     })[0];
     removedSnapshot = detailed || null;
     window.clearTimeout(removedSnapshotTimeout);
@@ -321,7 +239,7 @@
       removedSnapshot = null;
     }, 2500);
     items = items.filter(function (item) {
-      return itemKey(item) !== itemKey(removed);
+      return item.id !== removed.id;
     });
     if (!saveAndRender()) {
       return false;
@@ -342,25 +260,8 @@
     return coverage ? 'Pincode ' + coverage.pincode + ' · ' + coverage.region + '. ' + coverage.detail : '';
   }
 
-  function recommendAmcPlan() {
-    var products = items.filter(function (item) {
-      return item.type !== 'amc';
-    }).map(function (item) {
-      return productFor(item.id);
-    }).filter(Boolean);
-    var plans = catalog && Array.isArray(catalog.amcPlans) ? catalog.amcPlans : [];
-    var planId = products.some(function (product) { return product.isSmartIoT; })
-      ? 'smart-iot-platinum'
-      : 'silver';
-    return plans.filter(function (plan) {
-      return plan.id === planId;
-    })[0] || plans[0] || null;
-  }
-
   function upsellItems() {
-    var presentIds = items.filter(function (item) {
-      return item.type !== 'amc';
-    }).map(function (item) {
+    var presentIds = items.map(function (item) {
       return item.id;
     });
     var suggestions = [];
@@ -370,8 +271,7 @@
           id: product.id,
           name: product.shortName || product.name,
           price: Number(product.price) || 0,
-          icon: icon || product.visualIcon || 'droplets',
-          action: 'product'
+          icon: icon || product.visualIcon || 'droplets'
         });
         presentIds.push(product.id);
       }
@@ -379,19 +279,6 @@
     var totals = getTotals();
     if (totals.hasPurifier) {
       addProduct(productFor('pl-spare-pre-filter-candle'), 'filter');
-      var plan = recommendAmcPlan();
-      if (plan && !items.some(function (item) { return item.type === 'amc' && item.id === plan.id && item.billing === '1y'; })) {
-        var term = plan.terms.filter(function (candidate) { return candidate.durationYears === 1; })[0];
-        if (term) {
-          suggestions.push({
-            id: plan.id,
-            name: plan.name + ' AMC · 1 Year',
-            price: term.price,
-            icon: 'shield-check',
-            action: 'amc'
-          });
-        }
-      }
     } else if (totals.hasSpares) {
       addProduct(productFor('pl-spare-6-stage-annual-kit'), 'package-check');
       addProduct(productFor('pl-501-mirror-black'), 'droplets');
@@ -400,14 +287,10 @@
   }
 
   function itemMarkup(item) {
-    var imageMarkup = item.type === 'amc'
-      ? '<span class="pl-cart-item-visual" aria-hidden="true"><i data-lucide="shield-check"></i></span>'
-      : '<a class="pl-cart-item-visual" href="' + escapeHtml(item.link) + '" aria-label="View ' + escapeHtml(item.name) + '">' +
+    var imageMarkup = '<a class="pl-cart-item-visual" href="' + escapeHtml(item.link) + '" aria-label="View ' + escapeHtml(item.name) + '">' +
         (item.image ? '<img src="' + escapeHtml(item.image) + '" alt="" loading="lazy" decoding="async">' : '<i data-lucide="' + escapeHtml(item.icon) + '" aria-hidden="true"></i>') +
         '</a>';
-    var title = item.type === 'amc'
-      ? '<span class="pl-cart-item-title">' + escapeHtml(item.name) + '</span>'
-      : '<a class="pl-cart-item-title" href="' + escapeHtml(item.link) + '">' + escapeHtml(item.name) + '</a>';
+    var title = '<a class="pl-cart-item-title" href="' + escapeHtml(item.link) + '">' + escapeHtml(item.name) + '</a>';
     return '<article class="pl-cart-item">' +
       imageMarkup +
       '<div class="pl-cart-item-content">' +
@@ -432,7 +315,7 @@
     return '<article class="pl-cart-upsell">' +
       '<span class="pl-cart-upsell-icon"><i data-lucide="' + escapeHtml(suggestion.icon) + '" aria-hidden="true"></i></span>' +
       '<span class="pl-cart-upsell-copy"><strong>' + escapeHtml(suggestion.name) + '</strong><span>' + formatPrice(suggestion.price) + '</span></span>' +
-      '<button type="button" data-pl-cart-upsell="' + escapeHtml(suggestion.id) + '" data-upsell-type="' + suggestion.action + '">' +
+      '<button type="button" data-pl-cart-upsell="' + escapeHtml(suggestion.id) + '">' +
         '<span aria-hidden="true">+</span> Add' +
       '</button>' +
     '</article>';
@@ -626,9 +509,7 @@
     var upsellButton = target.closest('[data-pl-cart-upsell]');
     if (upsellButton) {
       var upsellId = upsellButton.getAttribute('data-pl-cart-upsell');
-      if (upsellButton.getAttribute('data-upsell-type') === 'amc') {
-        if (addAmc(upsellId, '1y')) focusCartItem(itemKey({ id: upsellId, type: 'amc', billing: '1y' }), 1, -1);
-      } else if (addItem(upsellId)) {
+      if (addItem(upsellId)) {
         focusCartItem(upsellId, 1, -1);
       }
     }
@@ -669,7 +550,6 @@
     getDetailedItems: getDetailedItems,
     getTotals: getTotals,
     addItem: addItem,
-    addAmc: addAmc,
     updateQty: updateQty,
     removeItem: removeItem,
     clear: clear,

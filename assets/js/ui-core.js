@@ -75,8 +75,7 @@
   const serviceNames = {
     delivery: 'delivery',
     installation: 'installation',
-    service: 'technician visits',
-    amc: 'AMC'
+    service: 'technician visits'
   };
 
   // Pure lookup for saved PINs and drafts. 'valid' describes syntax only.

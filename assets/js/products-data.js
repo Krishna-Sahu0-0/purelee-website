@@ -880,42 +880,6 @@
     }
   ];
 
-  var AMC_PLANS = [
-    {
-      id: 'silver',
-      name: 'Silver',
-      description: 'Essential scheduled maintenance for compatible PureLee purifiers.',
-      isSmartIoT: false,
-      features: ['Preventive service visit', 'System cleaning and performance check', 'Local service support'],
-      terms: [
-        { durationYears: 1, price: 1499, mrp: 1799 },
-        { durationYears: 2, price: 2699, mrp: 3598 }
-      ]
-    },
-    {
-      id: 'gold',
-      name: 'Gold',
-      description: 'Expanded maintenance coverage with periodic water-quality checks.',
-      isSmartIoT: false,
-      features: ['Two scheduled service visits per year', 'Water TDS and system performance checks', 'Priority local service support'],
-      terms: [
-        { durationYears: 1, price: 2499, mrp: 2999 },
-        { durationYears: 2, price: 4499, mrp: 5998 }
-      ]
-    },
-    {
-      id: 'smart-iot-platinum',
-      name: 'Smart IoT Platinum',
-      description: 'Maintenance for compatible Smart IoT purifiers with connected filter tracking.',
-      isSmartIoT: true,
-      features: ['Scheduled preventive service', 'Smart IoT filter and TDS monitoring', 'Priority service coordination'],
-      terms: [
-        { durationYears: 1, price: 3499, mrp: 4199 },
-        { durationYears: 2, price: 6399, mrp: 8398 }
-      ]
-    }
-  ];
-
   function sortProducts(list, sort) {
     var sorted = list.slice();
     var comparators = {
@@ -1095,7 +1059,6 @@
     products: products,
     categories: CATEGORIES,
     sixStageFilters: SIX_STAGE_FILTERS,
-    amcPlans: AMC_PLANS,
     getAll: function () {
       return products.slice();
     },

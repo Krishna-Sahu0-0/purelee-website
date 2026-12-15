@@ -41,13 +41,12 @@ test('only exact, explicit service decisions count (synthetic policy)', () => {
   const { evaluatePincode } = loadUI();
   const fixture = {
     '123456': { delivery: true, service: false, installation: 'yes' },
-    '654321': { delivery: false, installation: false, service: false, amc: false }
+    '654321': { delivery: false, installation: false, service: false }
   };
   const result = evaluatePincode('123456', fixture);
   assert.equal(result.state, 'covered');
   assert.equal(result.services.delivery, 'covered');
   assert.equal(result.services.service, 'unavailable');
-  assert.equal(result.services.amc, 'pending');
   assert.equal(result.services.installation, 'pending');
   assert.equal(result.region, 'Covered: delivery');
   assert.match(result.detail, /Unavailable: technician visits/);
@@ -64,11 +63,11 @@ test('restoration is read-only and an explicit check saves only the PIN', () => 
 
 test('explicit denials apply only to the services requested in a draft', () => {
   const { evaluatePincode, coverageError } = loadUI();
-  const fixture = { '123456': { delivery: true, service: false, amc: false } };
+  const fixture = { '123456': { delivery: true, service: false } };
   const result = evaluatePincode('123456', fixture);
   assert.equal(coverageError(result, ['delivery']), '');
   assert.equal(coverageError(result, ['installation']), '');
-  assert.match(coverageError(result, ['delivery', 'amc']), /AMC/);
+  assert.match(coverageError(result, ['delivery', 'service']), /technician visits/);
   assert.match(coverageError(result, ['service']), /technician visits/);
   assert.match(coverageError(evaluatePincode('12345'), ['service']), /6-digit/);
 });

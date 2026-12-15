@@ -28,7 +28,7 @@
   white-space: normal;
 }
 
-.pl-srv-ticket, .pl-amc-receipt, .pl-contact-summary {
+.pl-srv-ticket, .pl-contact-summary {
   overflow-wrap: anywhere;
 }
 

@@ -209,7 +209,7 @@
   }
 
   function activeSectionId() {
-    var sectionIds = ['top', 'products', 'filtration', 'services', 'amc', 'contact'];
+    var sectionIds = ['top', 'products', 'filtration', 'services', 'contact'];
     var position = window.scrollY + (header?.offsetHeight || 0) + 24;
     var activeId = 'top';
 

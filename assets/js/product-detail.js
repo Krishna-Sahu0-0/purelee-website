@@ -288,7 +288,7 @@
 
   function relatedMarkup(item) {
     var price = Number(item.price);
-    var image = item.images && item.images.primary;
+    var image = item.category !== 'spares' && item.images && item.images.primary;
     var media = image
       ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(item.images.alt || item.name) + '" loading="lazy" decoding="async"/>'
       : '<i data-lucide="' + escapeHtml(item.visualIcon || 'droplets') + '" aria-hidden="true"></i>';

@@ -753,6 +753,7 @@
   }
 
   .pl-mobile-bar-item { min-height: 46px; }
+  .pl-header .pl-brand { flex-basis: 104px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

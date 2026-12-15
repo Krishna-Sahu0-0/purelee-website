@@ -1,3 +1,8 @@
+.pl-footer-container {
+  width: var(--pl-shell-inline-size);
+  margin-inline: auto;
+}
+
 .pl-footer {
   position: relative;
   overflow: hidden;

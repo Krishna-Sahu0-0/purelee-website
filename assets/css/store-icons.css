@@ -1,4 +1,4 @@
-/* Lucide replaces these empty i elements with SVGs when the CDN is available. */
+/* Lucide replaces these empty i elements with SVGs when the local icon script loads. */
 button i[data-lucide]::before,
 a i[data-lucide]::before {
   display: grid;

@@ -360,7 +360,7 @@
 
 .pl-product-media {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 44px;
+  grid-template-columns: minmax(0, 1fr) 48px;
   align-items: center;
   padding: 8px 12px 12px;
   gap: 6px;
@@ -540,8 +540,6 @@
 }
 
 @media (min-width: 560px) {
-
-
   .pl-series-actions .pl-home-wishlist {
     justify-self: stretch;
   }
@@ -566,12 +564,6 @@
   }
 }
 
-@media (min-width: 1200px) {
-  .pl-product-track {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .pl-product-track {
     scroll-behavior: auto;
@@ -582,13 +574,18 @@
   }
 }
 
+/* Keep the save button beside Add to Cart even on the smallest screens. */
 .pl-series-actions > :is(.pl-compare-btn, [data-quick-specs], a) {
   grid-column: 1 / -1;
 }
 
-@media (min-width: 380px) {
-  .pl-series-actions { grid-template-columns: repeat(2, minmax(0, 1fr)) 48px; }
+@media (min-width: 420px) {
+  .pl-series-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) 48px;
+  }
+
   .pl-series-actions > button.pl-compare-btn { grid-column: 2; }
-  .pl-series-actions > [data-quick-specs] { grid-column: 1; }
-  .pl-series-actions > a { grid-column: 2 / -1; }
+  .pl-series-actions > button[data-quick-specs] { grid-column: 1; }
+  .pl-series-actions > a.pl-btn { grid-column: 2 / -1; }
+  .pl-series-actions > .pl-btn { padding-inline: 8px; }
 }

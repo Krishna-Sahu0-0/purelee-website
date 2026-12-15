@@ -209,12 +209,16 @@
   box-shadow: var(--shadow-sm);
   scroll-snap-align: start;
 }
-.pl-rv-visual { position: relative; }
-.pl-rv-visual a { display: block; width: 100%; }
+.pl-rv-visual {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px;
+}
+.pl-rv-visual a { display: block; grid-column: 1 / -1; grid-row: 2; }
 .pl-rv-image { display: grid; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
-.pl-rv-iot, .pl-rv-heart { position: absolute; top: 7px; }
-.pl-rv-iot { left: 7px; background: var(--pl-aqua-100); }
-.pl-rv-heart { right: 7px; background: var(--pl-surface); box-shadow: var(--shadow-sm); }
+.pl-rv-iot { grid-row: 1; justify-self: start; background: var(--pl-aqua-100); }
+.pl-rv-heart { grid-area: 1 / 2; background: var(--pl-surface); box-shadow: var(--shadow-sm); }
 .pl-rv-heart.is-active { color: var(--pl-danger); }
 .pl-rv-heart.is-active svg { fill: currentColor; }
 .pl-rv-info { flex: 1; padding: 4px 2px 0; grid-template-rows: auto 1fr auto; }

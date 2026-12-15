@@ -148,7 +148,9 @@ def icon_fallbacks(page):
 
 
 def navigation_checks(page, path):
+    page.route("**/assets/js/icons.js", lambda route: route.abort())
     page.goto(ORIGIN + path)
+    icon_fallbacks(page)
     menu = page.locator(".pl-menu-toggle")
     if menu.is_visible():
         menu.press("Enter")
@@ -192,7 +194,8 @@ def layout(page, path):
     }"""), (path, "horizontal clipping")
     cart = page.locator(".pl-header [data-pl-cart-trigger]").first
     target(cart)
-    icon_fallbacks(page)
+    assert page.locator("i[data-lucide]").count() == 0, (path, "unrendered icon")
+    expect(page.locator(".pl-header [data-pl-cart-trigger] svg")).to_be_visible()
     expect(cart).to_have_accessible_name("Open cart")
     if page.viewport_size["width"] < 1024:
         expect(menu).to_be_visible()
@@ -383,7 +386,7 @@ def main():
             print(f"{width}×{height} cart and six portal scenarios passed", flush=True)
         for width, height, path in ((320, 480, "/"), (390, 640, NESTED), (1024, 768, "/")):
             run(browser, width, height, navigation_checks, path)
-            print(f"{width}×{height} keyboard navigation without CDN passed", flush=True)
+            print(f"{width}×{height} keyboard navigation without icon script passed", flush=True)
         for zone in ("Asia/Kolkata", "America/Los_Angeles"):
             for instant, day, ended in (
                 ("2026-12-12T15:30:00Z", "2026-12-12", True),

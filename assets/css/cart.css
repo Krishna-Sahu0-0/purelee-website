@@ -30,12 +30,12 @@
   overscroll-behavior: contain;
   color: var(--pl-slate-900);
   background: var(--pl-surface);
-  box-shadow: var(--shadow-lg);
   transform: translateX(102%);
   transition: transform 280ms cubic-bezier(0.2, 0.75, 0.25, 1);
 }
 
 .pl-cart-drawer.is-open {
+  box-shadow: var(--shadow-lg);
   transform: translateX(0);
 }
 

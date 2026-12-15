@@ -406,31 +406,15 @@
 }
 
 .pl-specialty-visual {
-  position: relative;
-  display: grid;
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  aspect-ratio: var(--pl-home-product-ratio);
-  overflow: hidden;
-  padding: 20px;
-  place-items: center;
-  background:
-    radial-gradient(ellipse at 50% 90%, rgb(255 255 255 / 0.78), transparent 55%),
-    var(--specialty-accent, linear-gradient(135deg, #e0f5fe, #fff));
-}
-
-.pl-specialty-visual img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center;
-  filter: drop-shadow(0 12px 15px rgb(6 21 41 / 0.12));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 20px;
+  background: var(--pl-water) bottom / 100% 90% no-repeat, var(--specialty-accent);
 }
 
 .pl-specialty-badge {
-  position: absolute;
-  top: 13px;
-  left: 13px;
   z-index: 1;
   padding: 7px 10px;
   border: 1px solid rgb(255 255 255 / 0.75);
@@ -442,9 +426,6 @@
 }
 
 .pl-specialty-icon {
-  position: absolute;
-  right: 16px;
-  bottom: 14px;
   display: grid;
   width: 39px;
   height: 39px;
@@ -661,9 +642,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .pl-specialty-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+  .pl-specialty-card:only-child { grid-column: 1 / -1; }
 
   .pl-commercial-banner {
     grid-template-columns: minmax(0, 1fr) auto;

@@ -46,7 +46,7 @@
 .pl-srv-hero {
   padding-block: clamp(10px, 2vw, 22px) clamp(20px, 3vw, 36px);
   color: var(--pl-navy-900);
-  background: linear-gradient(120deg, #ebf6fd, var(--pl-surface-soft) 70%);
+  background: var(--pl-water-surface);
   border-bottom: 1px solid var(--pl-slate-200);
 }
 

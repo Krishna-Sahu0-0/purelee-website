@@ -221,8 +221,6 @@
     var isCommercial = product.category === 'commercial';
     var badge = isCommercial ? 'Commercial Grade' : 'UV Protection';
     var icon = isCommercial ? 'factory' : 'sun';
-    var image = product.images && product.images.primary || '';
-    var alt = product.images && product.images.alt || product.name;
     var accent = product.visualAccent || 'linear-gradient(135deg, #E0F5FE, #FFFFFF)';
     var discount = catalog.getDiscountPercent(product);
     var mrp = Number(product.mrp);
@@ -231,7 +229,6 @@
     return '<article class="pl-specialty-card" data-specialty-card="' + escapeHtml(product.id) + '">' +
       '<div class="pl-specialty-visual" style="--specialty-accent:' + escapeHtml(accent) + '">' +
         '<span class="pl-specialty-badge">' + escapeHtml(badge) + '</span>' +
-        '<a class="pl-specialty-image-link" href="' + escapeHtml(productUrl(product)) + '" aria-label="' + escapeHtml('View details for ' + product.name) + '"><img src="' + escapeHtml(image) + '" alt="' + escapeHtml(alt) + '" loading="lazy" decoding="async"/></a>' +
         '<span class="pl-specialty-icon"><i data-lucide="' + escapeHtml(icon) + '" aria-hidden="true"></i></span>' +
       '</div>' +
       '<div class="pl-specialty-card-body">' +

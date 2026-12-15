@@ -48,33 +48,15 @@
 }
 
 .pl-service-card h3 {
-  margin-top: 17px;
+  margin: 14px 0 0;
   color: var(--pl-navy-950);
   font: 800 var(--text-lg) / 1.25 var(--font-display);
 }
 
 .pl-service-card p {
-  margin-top: 8px;
+  margin: 8px 0 18px;
   color: var(--pl-slate-600);
   font: 400 var(--text-sm) / 1.6 var(--font-body);
-}
-
-.pl-service-benefits {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 14px;
-}
-
-.pl-service-benefit {
-  display: inline-flex;
-  min-height: 28px;
-  align-items: center;
-  padding: 6px 9px;
-  border-radius: var(--radius-pill);
-  color: #17633a;
-  background: #eaf8ef;
-  font: 700 10px / 1.2 var(--font-body);
 }
 
 .pl-service-card .pl-btn {
@@ -83,10 +65,6 @@
   margin-top: auto;
   padding: 11px 15px;
   transform: none;
-}
-
-.pl-service-card .pl-service-book {
-  margin-top: 18px;
 }
 
 .pl-service-modal button:focus-visible,
@@ -244,7 +222,7 @@
   border: 1px solid rgb(15 61 138 / 0.12);
   border-radius: 24px 24px 0 0;
   color: var(--pl-slate-900);
-  background: #fff;
+  background: linear-gradient(165deg, #fff 25%, #effcff);
   box-shadow: 0 -18px 60px rgb(6 21 41 / 0.2);
   animation: pl-service-modal-in 180ms ease both;
 }
@@ -418,3 +396,17 @@
   .pl-service-dialog { overscroll-behavior: contain; box-sizing: border-box; }
   .pl-service-form :is(input, select) { box-sizing: border-box; min-width: 0; }
 }
+
+.pl-home-main > .pl-local-trust { padding-top: 0; }
+.pl-local-trust-copy { max-width: none; }
+.pl-local-trust-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--pl-water) center bottom / 100% 84% no-repeat;
+  opacity: .24;
+  pointer-events: none;
+}
+.pl-local-trust-copy { position: relative; }
+.pl-service-dialog-header :is(h2, p) { margin-block: 0 6px; }
+.pl-service-form :is(input, select) { font-size: 16px; }

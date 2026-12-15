@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 340" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="crest" x2="0" y2="1">
+      <stop stop-color="#3bb9e8" stop-opacity=".45"/>
+      <stop offset=".54" stop-color="#8de3ea" stop-opacity=".33"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".18"/>
+    </linearGradient>
+    <linearGradient id="light">
+      <stop stop-color="#fff" stop-opacity=".24"/>
+      <stop offset=".33" stop-color="#66d9f0" stop-opacity=".56"/>
+      <stop offset=".56" stop-color="#fff" stop-opacity=".85"/>
+      <stop offset=".91" stop-color="#43cac5" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".6"/>
+    </linearGradient>
+  </defs>
+  <path d="M-8 220Q234 339 601 206T1140 135Q1300 160 1448 35V342H-8Z" fill="url(#crest)"/>
+  <path d="M-8 220Q234 339 601 206T1140 135Q1300 160 1448 35" stroke="#fff" stroke-opacity=".78" stroke-width="3"/>
+  <path d="M-8 222Q235 367 608 211T1134 146Q1280 169 1448 42Q1300 161 1140 135Q968 73 601 206T-8 222" fill="url(#light)"/>
+  <path d="M-8 161C336 124 417 354 778 282S1201 69 1448 137V342H-8Z" fill="url(#crest)"/>
+  <path d="M-8 161C336 124 417 354 778 282S1201 69 1448 137C1180 86 1129 230 778 292S344 136-8 161Z" fill="url(#light)"/>
+  <path d="M-8 164C336 127 417 357 778 285S1201 72 1448 140" stroke="white" stroke-width="2" stroke-opacity=".85"/>
+  <path d="M-8 261C271 116 601 348 917 280S1280 171 1448 215V342H-8Z" fill="#fff" fill-opacity=".46"/>
+  <path d="M-8 259C271 114 601 346 917 278S1280 169 1448 213" stroke="url(#light)" stroke-width="2"/>
+</svg>

@@ -4,8 +4,8 @@
 }
 
 .pl-products-section + .pl-products-section {
-  margin-block-start: var(--pl-home-section-space);
-  padding-block-start: var(--pl-home-section-space);
+  margin-block-start: var(--pl-home-heading-space);
+  padding-block-start: var(--pl-home-heading-space);
   border-block-start: 1px solid var(--pl-slate-200);
 }
 
@@ -37,8 +37,7 @@
 }
 
 .pl-series-image-link,
-.pl-product-image-link,
-.pl-specialty-image-link {
+.pl-product-image-link {
   display: grid;
   width: 100%;
   min-width: 0;

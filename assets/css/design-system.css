@@ -4,6 +4,11 @@
   --pl-blue-700: #0F3D8A;
   --pl-aqua-500: #00A8E8;
   --pl-aqua-100: #E0F5FE;
+  --pl-water: url("../images/brand/water.svg");
+  --pl-water-surface:
+    var(--pl-water) center bottom / 100% 52% no-repeat,
+    radial-gradient(ellipse at 84% 45%, #bfeeea, transparent 45%),
+    linear-gradient(120deg, #f4fbff, #e4f6ff 55%, #cbebfc);
   --pl-eco-500: #22C55E;
   --pl-eco-600: #15803D;
   --pl-copper-500: #C87D32;
@@ -339,7 +344,7 @@ body[data-pl-modal-open] :is(.pl-drawer, .pl-drawer-backdrop, .pl-cart-drawer, .
     min-height: 44px;
   }
 
-  body#top :is(.pl-brand, .pl-shop-call, .pl-cart-item-title, .pl-srv-spare-title,
+  body#top :is(.pl-brand, .pl-cart-item-title, .pl-srv-spare-title,
       .pl-quiz-details-link, .pl-footer-live-link,
       .pl-srv-commercial-card > a, .pl-hero-iot-chip, input[type="range"]) {
     min-height: 44px;

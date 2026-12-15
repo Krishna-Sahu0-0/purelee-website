@@ -477,21 +477,6 @@
   border-radius: inherit;
 }
 
-/* Keep the product visible below the printed headings on the catalog posters. */
-.pl-shop-card-media img[src$="lineup-500-series.png"] {
-  object-fit: cover;
-  object-position: center 71%;
-}
-
-.pl-shop-card-media img[src$="product-winner-blue-503.png"],
-.pl-shop-card-media img[src$="product-copper-grey-4070.png"] {
-  inline-size: 79%;
-  object-fit: cover;
-  object-position: bottom;
-}
-
-.pl-shop-card-media img[src$="product-copper-grey-4070.png"] { inline-size: 76%; }
-
 .pl-shop-feature {
   display: grid;
   justify-items: center;

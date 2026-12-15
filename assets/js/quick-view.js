@@ -158,7 +158,7 @@
   }
 
   function imageCaption(src) {
-    return src?.endsWith('lineup-500-series.png') ? 'Representative image · 500 Series' : '';
+    return src?.endsWith('lineup-500-series.webp') ? 'Representative image · 500 Series' : '';
   }
 
   function moveThumbnail(event) {

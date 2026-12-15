@@ -32,8 +32,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center bottom;
+  object-fit: contain;
   border-radius: var(--radius-lg);
 }
 
@@ -62,26 +61,12 @@
   color: var(--pl-blue-700);
 }
 
-/* Give the posters a stable frame below their printed headings. */
 .pl-series-visual .pl-series-image-link,
 .pl-product-media .pl-product-image-link {
-  aspect-ratio: 1.06;
+  aspect-ratio: 1;
   height: auto;
   width: min(100%, 490px);
   border-radius: var(--radius-lg);
-}
-
-:is(.pl-series-image-link, .pl-product-image-link) img[src$="lineup-500-series.png"] {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1.445;
-  object-position: center 67%;
-}
-
-.pl-product-image-link img[src$="product-copper-grey-4070.png"] {
-  height: auto;
-  aspect-ratio: 1.01;
-  object-position: center bottom;
 }
 
 .pl-series-details {
@@ -394,8 +379,7 @@
   width: 100%;
   height: 100%;
   border-radius: var(--radius-md);
-  object-fit: cover;
-  object-position: center bottom;
+  object-fit: contain;
 }
 
 .pl-product-feature {

@@ -121,7 +121,7 @@
 }
 
 .pl-hero-stage {
-  inline-size: min(100%, 480px);
+  inline-size: min(100%, 360px, max(248px, 46svh));
   min-inline-size: 0;
   justify-self: center;
 }
@@ -129,7 +129,7 @@
 .pl-hero-artwork {
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  aspect-ratio: 1.22;
+  aspect-ratio: 3 / 4;
   border-radius: var(--radius-xl);
   background: var(--pl-slate-200);
   touch-action: pan-y pinch-zoom;
@@ -149,25 +149,11 @@
 
 .pl-hero-slide.is-active { visibility: visible; }
 
-/* Frame the products inside the original posters. The full artwork opens from the gallery. */
 .pl-hero-slide img {
   display: block;
   inline-size: 100%;
   block-size: 100%;
-  object-fit: cover;
-  object-position: center bottom;
-}
-
-#pl-hero-panel-0 img {
-  inline-size: 164%;
-  justify-self: end;
-  object-position: right 13%;
-}
-
-#pl-hero-panel-1 img {
-  inline-size: 118%;
-  justify-self: center;
-  object-position: center 67%;
+  object-fit: contain;
 }
 
 .pl-hero-gallery-tools,
@@ -271,8 +257,7 @@
   }
 
   .pl-hero-stage {
-    inline-size: min(100%, clamp(350px, 68svh, 620px));
-    justify-self: end;
+    inline-size: min(100%, clamp(304px, 47svh, 420px));
   }
 
   .pl-trust-grid {

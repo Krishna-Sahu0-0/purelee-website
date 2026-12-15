@@ -406,7 +406,7 @@
     }
 
     // The catalog uses the series poster as a placeholder even for unrelated parts.
-    var lineup = image.endsWith('lineup-500-series.png');
+    var lineup = image.endsWith('lineup-500-series.webp');
     var showImage = image && (!lineup || product.series === '500-series');
     var feature = product.category === 'spares' ? product.shortName : badges[1] || product.tag || category;
     var imageMarkup = showImage

@@ -160,7 +160,7 @@
   }
 
   var REPRESENTATIVE_LINEUP_IMAGE = {
-    primary: 'assets/images/brand/lineup-500-series.png',
+    primary: 'assets/images/brand/lineup-500-series.webp',
     gallery: [],
     alt: 'PureLee 500-Series purifier lineup shown as representative product imagery',
     objectPosition: 'center center'
@@ -287,8 +287,8 @@
       swatchHex: '#60B6E5',
       variantIds: seriesSiblings('pl-503-winner-blue'),
       images: {
-        primary: 'assets/images/brand/product-winner-blue-503.png',
-        gallery: ['assets/images/brand/lineup-500-series.png'],
+        primary: 'assets/images/brand/product-winner-blue-503.webp',
+        gallery: ['assets/images/brand/lineup-500-series.webp'],
         alt: 'PureLee Elegant 503 Winner Blue Smart RO purifier',
         objectPosition: 'center center'
       },
@@ -386,8 +386,8 @@
       swatchHex: '#8C8275',
       variantIds: [],
       images: {
-        primary: 'assets/images/brand/product-copper-grey-4070.png',
-        gallery: ['assets/images/brand/hero-lifestyle-aqua4070.png'],
+        primary: 'assets/images/brand/product-copper-grey-4070.webp',
+        gallery: ['assets/images/brand/hero-lifestyle-aqua4070.webp'],
         alt: 'PureLee Aqua 4070 3-in-1 Copper Smart Water Purifier in Titanium Champagne Grey',
         objectPosition: 'center center'
       },
@@ -753,7 +753,7 @@
       swatchHex: null,
       variantIds: [],
       images: {
-        primary: 'assets/images/brand/lineup-500-series.png',
+        primary: 'assets/images/brand/lineup-500-series.webp',
         gallery: [],
         alt: 'PureLee purifier lineup shown as representative artwork; use the filter icon for this replacement part',
         objectPosition: 'center center'
@@ -813,7 +813,7 @@
     swatchHex: null,
     variantIds: [],
     images: {
-      primary: 'assets/images/brand/lineup-500-series.png',
+      primary: 'assets/images/brand/lineup-500-series.webp',
       gallery: [],
       alt: 'PureLee purifier lineup shown as representative artwork for the 6-stage service kit',
       objectPosition: 'center center'

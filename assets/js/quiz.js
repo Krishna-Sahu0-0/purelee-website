@@ -281,7 +281,7 @@
       : '';
     if (best) {
       return '<figure class="pl-quiz-best-media">' + placeholder + photo +
-        (image?.endsWith('lineup-500-series.png') ? '<figcaption>Representative image · 500 Series</figcaption>' : '') +
+        (image?.endsWith('lineup-500-series.webp') ? '<figcaption>Representative image · 500 Series</figcaption>' : '') +
         '</figure>';
     }
     return '<a class="pl-quiz-runner-media" href="' + escapeHtml(href) + '" aria-label="View ' +

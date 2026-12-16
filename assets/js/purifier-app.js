@@ -67,6 +67,7 @@
     tdsRecoveryText: document.getElementById("tdsRecoveryText"),
     pumpStatusValue: document.getElementById("pumpStatusValue"),
     pumpStatusDesc: document.getElementById("pumpStatusDesc"),
+    filterStatus: document.getElementById("filterStatus"),
     prePct: document.getElementById("prePct"),
     preRem: document.getElementById("preRem"),
     preBar: document.getElementById("preBar"),
@@ -381,22 +382,25 @@
     }
   }
 
-  function updateFilterCard(remEl, pctEl, barEl, noteEl, remaining, limit, isExpired, expiredText) {
+  function updateFilterRow(remEl, pctEl, barEl, noteEl, remaining, limit, isExpired, expiredText) {
     const rem = Math.max(0, Number(remaining || 0));
     const pct = Math.max(0, Math.min(100, (rem / limit) * 100));
+    const percent = pct > 0 && pct < 1 ? "<1%" : pct.toFixed(0) + "%";
 
-    remEl.textContent = rem.toFixed(0) + " L left";
-    pctEl.textContent = pct.toFixed(0) + "%";
+    remEl.textContent = Math.round(rem).toLocaleString("en-IN") + " L";
     barEl.style.width = pct.toFixed(1) + "%";
 
     barEl.className = "sp-bar-fill";
     if (isExpired || pct <= 0) {
       barEl.classList.add("bar-bad");
+      pctEl.textContent = "Due · " + percent;
       noteEl.textContent = expiredText;
     } else if (pct < 20) {
       barEl.classList.add("bar-warn");
+      pctEl.textContent = "Low · " + percent;
       noteEl.textContent = "Low remaining life \u2014 plan service soon";
     } else {
+      pctEl.textContent = percent + " left";
       noteEl.textContent = "Healthy filter capacity remaining";
     }
   }
@@ -446,13 +450,18 @@
       return;
     }
     if (readingStatus || !activeView?.live || !isDeviceOnline(latestTelemetry)) {
-      clearReadings(readingStatus || (activeView?.live
-        ? "No recent heartbeat. Showing last known readings."
-        : "Showing last known readings until live updates resume."));
+      const stale = activeView?.live;
+      clearReadings(
+        readingStatus || (stale ? "No recent heartbeat. Showing last known readings."
+          : "Showing last known readings until live updates resume."),
+        readingStatus || (stale ? "No recent heartbeat. Filter readings paused."
+          : "Filter readings paused until live updates resume.")
+      );
       els.tdsValue.textContent = (latestTelemetry.tds_ppm ?? "—") + " ppm";
       els.kpiTotal.textContent = (latestTelemetry.total_litres ?? "—") + " L";
       return;
     }
+    els.filterStatus.textContent = "";
     renderAlerts(latestTelemetry);
 
     const t = latestTelemetry;
@@ -500,7 +509,7 @@
       els.pumpStatusDesc.textContent = "Standby / service lock";
     }
 
-    updateFilterCard(
+    updateFilterRow(
       els.preRem,
       els.prePct,
       els.preBar,
@@ -511,7 +520,7 @@
       "Pre-filter due (Red LED blinking \u2014 pump continues)"
     );
 
-    updateFilterCard(
+    updateFilterRow(
       els.sedRem,
       els.sedPct,
       els.sedBar,
@@ -522,7 +531,7 @@
       "Sediment filter due (Red LED blinking \u2014 pump continues)"
     );
 
-    updateFilterCard(
+    updateFilterRow(
       els.preCarbRem,
       els.preCarbPct,
       els.preCarbBar,
@@ -533,7 +542,7 @@
       "Pre-Carbon due (Red LED blinking \u2014 pump continues)"
     );
 
-    updateFilterCard(
+    updateFilterRow(
       els.postCarbRem,
       els.postCarbPct,
       els.postCarbBar,
@@ -544,7 +553,7 @@
       "Post-Carbon due (Red LED blinking \u2014 pump continues)"
     );
 
-    updateFilterCard(
+    updateFilterRow(
       els.ufRem,
       els.ufPct,
       els.ufBar,
@@ -555,7 +564,7 @@
       "UF Membrane due (Red LED blinking \u2014 pump continues)"
     );
 
-    updateFilterCard(
+    updateFilterRow(
       els.uvRem,
       els.uvPct,
       els.uvBar,
@@ -860,7 +869,7 @@
     }
   }
 
-  function clearReadings(message) {
+  function clearReadings(message, filterMessage = message) {
     els.alertsContainer.replaceChildren();
     els.tdsValue.className = els.pumpStatusValue.className = "sp-status-val";
     els.kpiTotal.textContent = els.kpiFlow.textContent = els.tdsValue.textContent = "—";
@@ -869,9 +878,10 @@
     els.pumpStatusValue.textContent = "—";
     els.pumpStatusDesc.textContent = message;
     showHardwareState("neutral", "neutral", "off", "Service LED: Unknown");
+    els.filterStatus.textContent = filterMessage;
     for (const key of ["pre", "sed", "preCarb", "postCarb", "uf", "uv"]) {
-      els[key + "Rem"].textContent = els[key + "Pct"].textContent = "—";
-      els[key + "Note"].textContent = message;
+      els[key + "Rem"].textContent = "—";
+      els[key + "Pct"].textContent = els[key + "Note"].textContent = "";
       const bar = els[key + "Bar"];
       bar.style.width = "0%";
       bar.className = "sp-bar-fill";

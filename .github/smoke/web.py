@@ -31,8 +31,9 @@ window.PURELEE_SUPABASE_CONFIG = {
 SDK_FIXTURE = """
 window.supabase = {
   createClient() {
-    const signedIn = ['empty', 'permission', 'network'].includes(window.fixture);
+    const signedIn = ['empty', 'permission', 'network', 'filters'].includes(window.fixture);
     const session = signedIn ? {user: {id: 'fixture-user'}} : null;
+    let latest = {device_id: 'fixture', last_seen_at: new Date(Date.now() - 3600000).toISOString()};
     return {
       auth: {
         getSession: async () => ({data: {session}}),
@@ -42,14 +43,35 @@ window.supabase = {
           return {error: {code: 'invalid_credentials', status: 400}};
         }
       },
+      channel() {
+        return {
+          on(event, {table}, notify) {
+            if (table === 'telemetry_latest') window.reportReadings = values => {
+              latest = {...latest, ...values, last_seen_at: new Date().toISOString()};
+              notify({new: latest});
+            };
+            return this;
+          },
+          subscribe(notify) { notify('SUBSCRIBED'); }
+        };
+      },
+      removeChannel() {},
       from(table) {
-        if (table !== 'customer_devices') throw new Error('Unexpected fixture table');
+        if (table !== 'customer_devices' && window.fixture !== 'filters') throw new Error('Unexpected fixture table');
         return {
           select() { return this; },
+          eq() { return this; },
+          gte() { return this; },
+          limit() { return this; },
+          maybeSingle() { return this; },
           order() { return this; },
           async abortSignal() {
             if (window.fixture === 'network') throw new TypeError('Fixture offline');
             if (window.fixture === 'permission') return {error: {code: '42501'}};
+            if (window.fixture === 'filters') {
+              if (table === 'customer_devices') return {data: [{device_id: 'fixture', device_name: 'Kitchen RO'}]};
+              if (table === 'telemetry_latest') return {data: latest};
+            }
             return {data: []};
           }
         };
@@ -338,6 +360,49 @@ def portal_checks(page, fixture):
         expect(page.locator("#deviceContent")).to_be_hidden()
 
 
+def filter_checks(page):
+    page.goto(ORIGIN + "/smart-purifier.html")
+    panel = page.get_by_role("region", name="6-Stage Filter Health")
+    rows = panel.locator("details")
+    expect(rows).to_have_count(6)
+    expect(panel.get_by_role("status")).to_contain_text("No recent heartbeat")
+    expect(panel.locator(".sp-filter-reading")).to_have_text(["—"] * 6)
+    page.evaluate("""reportReadings({
+      pump_running: true, pre_remaining_l: 2300, sediment_rem_l: 600, pre_carbon_rem_l: 0,
+      pre_carbon_expired: true, post_carbon_rem_l: 6500, uf_rem_l: 3250, uv_remaining_l: 5800
+    })""")
+    expect(panel.get_by_role("status")).to_be_empty()
+    expect(panel.locator(".sp-filter-reading small")).to_have_text(
+        ["66% left", "Low · 10%", "Due · 0%", "100% left", "50% left", "83% left"])
+    expect(panel.locator("#preRem")).to_have_text("2,300 L")
+    assert rows.evaluate_all("""rows => rows.every((row, index) => {
+      const bar = row.querySelector('.sp-bar-track').getBoundingClientRect();
+      const reading = row.querySelector('.sp-filter-reading').getBoundingClientRect();
+      const name = row.querySelector('strong').getBoundingClientRect();
+      const slug = new URL(row.querySelector('a').href).searchParams.get('slug');
+      return !row.open && row.offsetHeight >= 44 && row.offsetHeight <= 62 &&
+        row.scrollWidth <= row.clientWidth && name.right <= bar.left &&
+        bar.width >= 48 && bar.right <= reading.left &&
+        window.PureLeeCatalog.getBySlug(slug)?.specs.filterStage === index + 1;
+    })"""), "Clipped filter row or wrong replacement"
+    for row in rows.all():
+        summary = row.locator("summary")
+        summary.press("Enter")
+        expect(row.get_by_role("link", name="Order replacement", exact=False)).to_be_visible()
+        summary.press("Space")
+        expect(row.locator("a")).to_be_hidden()
+    page.evaluate("window.dispatchEvent(new Event('offline'))")
+    expect(panel.get_by_role("status")).to_contain_text("paused")
+    expect(panel.locator(".sp-filter-reading")).to_have_text(["—"] * 6)
+    expect(panel.locator(".bar-warn, .bar-bad")).to_have_count(0)
+    page.evaluate("window.dispatchEvent(new Event('online'))")
+    expect(panel.locator("#preRem")).to_have_text("2,300 L")
+    page.evaluate("reportReadings({pre_remaining_l: 3500, uv_remaining_l: 0, uv_due: true})")
+    expect(panel.locator("#prePct")).to_have_text("100% left")
+    expect(panel.locator("#uvPct")).to_have_text("Due · 0%")
+    expect(page.locator("#hwLedIndicator")).to_have_attribute("data-led-state", "solid")
+
+
 def service_requests(page):
     # Capture the handoff entirely in this tab. Never open WhatsApp with fixture data.
     page.add_init_script("window.open = url => { window.chat = new URL(url); }")
@@ -458,7 +523,8 @@ def main():
             run(browser, width, height, cart_checks)
             for fixture in (None, "auth-invalid", "auth-network", "empty", "permission", "network"):
                 run(browser, width, height, portal_checks, fixture, fixture=fixture)
-            print(f"{width}×{height} cart and six portal scenarios passed", flush=True)
+            run(browser, width, height, filter_checks, fixture="filters")
+            print(f"{width}×{height} cart and seven portal scenarios passed", flush=True)
         for width, height, path in ((320, 480, "/"), (390, 640, NESTED), (1024, 768, "/")):
             run(browser, width, height, navigation_checks, path)
             print(f"{width}×{height} keyboard navigation without icon script passed", flush=True)
@@ -470,7 +536,7 @@ def main():
                 run(browser, 390, 640, dates, day, ended, zone=zone, instant=instant)
                 print(f"{zone} at {instant} date controls passed", flush=True)
         browser.close()
-    print("100 route/viewport checks, nine messaging scenarios, 21 cart/portal scenarios, three keyboard scenarios and four time fixtures passed.")
+    print("100 route/viewport checks, nine messaging scenarios, 24 cart/portal scenarios, three keyboard scenarios and four time fixtures passed.")
 
 
 if __name__ == "__main__":

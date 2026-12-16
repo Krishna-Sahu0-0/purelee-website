@@ -737,7 +737,7 @@
         },
         elements: { point: { radius: 2, hoverRadius: 5 }, line: { borderWidth: 2 } },
         scales: {
-          x: { ticks, grid: { display: false } },
+          x: { ticks: { ...ticks, autoSkipPadding: 16 }, grid: { display: false } },
           y: { ticks, grid, beginAtZero: true, position: "left", title: { display: true, text: "ppm", font: tickFont } },
           y1: {
             beginAtZero: true,

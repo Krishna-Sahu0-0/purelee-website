@@ -235,6 +235,11 @@ def layout(page, path):
           .every(url => url.pathname === location.pathname ||
             !url.pathname.startsWith('/smoke/deep/'))"""), "Nested 404 resolves links into the missing directory"
     if path == "/":
+        location = page.locator(".pl-announcement-location")
+        expect(location).to_be_visible()
+        expect(location).to_have_text("Srikakulam, Andhra Pradesh")
+        for control in page.locator(".pl-announcement :is(a, button)").all():
+            target(control)
         for index in (1, 0):
             tab = page.locator(f"#pl-hero-tab-{index}")
             tab.click()

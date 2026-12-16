@@ -821,8 +821,23 @@
 .pl-product-contact [data-lucide] { width: 16px; height: 16px; }
 
 @media (max-width: 540px) {
-  .pl-announcement-location { display: none; }
-  .pl-announcement-inner { padding-block: 0; }
+  .pl-announcement-inner {
+    gap: 0;
+    padding-block: 0;
+    padding-inline: max(6px, env(safe-area-inset-left)) env(safe-area-inset-right);
+  }
+  .pl-announcement-message {
+    width: min(100%, 32em);
+    gap: 0 clamp(6px, 5vw - 10px, 14px);
+    font-size: clamp(.6875rem, 3vw, .75rem);
+  }
+  .pl-announcement-location {
+    flex: 1 1 7.75em;
+    text-wrap: balance;
+    line-height: 1.25;
+    color: var(--pl-aqua-100);
+  }
+  .pl-announcement-message a { gap: 4px; }
   .pl-mobile-bar .pl-whatsapp { flex-grow: 1.4; flex-basis: 24%; }
   .pl-mobile-bar-item { padding-inline: 0; }
 }
